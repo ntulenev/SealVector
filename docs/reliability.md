@@ -102,11 +102,11 @@ Run from the repository root with .NET 10. Large and stress runs are opt-in and
 can take minutes and several GB of RAM.
 
 ```powershell
-dotnet build src/Benchmarks -c Release
+dotnet build src/SealVector.Benchmarks -c Release
 foreach ($profile in 'small','medium','large','stress') {
-    dotnet run --no-build -c Release --project src/Benchmarks -- --scale $profile
+    dotnet run --no-build -c Release --project src/SealVector.Benchmarks -- --scale $profile
 }
-dotnet run --no-build -c Release --project src/Benchmarks -- --mixed
+dotnet run --no-build -c Release --project src/SealVector.Benchmarks -- --mixed
 ```
 
 Windows, Intel Core i7-1255U, SDK 10.0.404, Release. Other development work ran on

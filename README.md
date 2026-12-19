@@ -287,20 +287,20 @@ testing, concurrency results and instructions for reproducing each run.
 
 ### Tests and experiments
 
-The Sports CLI runs the [labeled cases](src/Sports/corpus.json) outside the browser.
+The Playground.Sports CLI runs the [labeled cases](src/Playground.Sports/corpus.json) outside the browser.
 See the [measured results](docs/results.md) for the offline comparison.
 Live runs require `OPENAI_API_KEY` and incur charges.
 
 | Command | What it does |
 | --- | --- |
 | `dotnet test src` | Runs the xUnit suite, including in-process HTTP checks |
-| `dotnet run --project src/Sports` | Replays captured team searches |
-| `dotnet run -c Release --project src/Sports -- --compare --study` | Runs the full offline comparison, including the 1,000-player benchmark |
-| `dotnet run --project src/Sports -- --live --compare` | Sends the sports names to four OpenAI embedding configurations |
-| `dotnet run --project src/Sports -- --review` | Requests live second opinions for unresolved compatible candidates |
-| `dotnet run -c Release --project src/Benchmarks -- --filter "*" --job short --inProcess` | Measures five scan implementations with BenchmarkDotNet |
+| `dotnet run --project src/Playground.Sports` | Replays captured team searches |
+| `dotnet run -c Release --project src/Playground.Sports -- --compare --study` | Runs the full offline comparison, including the 1,000-player benchmark |
+| `dotnet run --project src/Playground.Sports -- --live --compare` | Sends the sports names to four OpenAI embedding configurations |
+| `dotnet run --project src/Playground.Sports -- --review` | Requests live second opinions for unresolved compatible candidates |
+| `dotnet run -c Release --project src/SealVector.Benchmarks -- --filter "*" --job short --inProcess` | Measures five scan implementations with BenchmarkDotNet |
 
-Run `dotnet run --project src/Sports -- --hybrid` to check player names within a team
+Run `dotnet run --project src/Playground.Sports -- --hybrid` to check player names within a team
 and position, competition names within a sport and format, and compatible squad matches.
 Missing or ambiguous keys require review. Add `--review` to request paid chat review
 of unresolved team shortlists.
@@ -340,9 +340,9 @@ directories alone. Deletion bypasses the recycle bin. The next build recreates t
 | [Playground.Routing](src/Playground.Routing) | HTTP endpoints and request and response mappings |
 | [Playground.Infrastructure](src/Playground.Infrastructure) | Seed data, captured embeddings and provider adapters |
 | [Playground](src/Playground) | Web host, DI composition, telemetry and browser modules |
-| [Sports](src/Sports) | Labeled corpus, replay, study and review evaluation |
-| [Benchmarks](src/Benchmarks) | BenchmarkDotNet scans and allocation diagnostics |
-| [Rules](src/Rules) | Shared Roslyn errors, adapted from SimpleAgent |
+| [Playground.Sports](src/Playground.Sports) | Labeled corpus, replay, study and review evaluation |
+| [SealVector.Benchmarks](src/SealVector.Benchmarks) | BenchmarkDotNet scans and allocation diagnostics |
+| [SealVector.Rules](src/SealVector.Rules) | Shared Roslyn errors, adapted from SimpleAgent |
 | [SealVector.Tests](src/SealVector.Tests) | xUnit correctness, storage, mapping and API tests |
 
 Start with [the architecture guide](docs/architecture.md) and [repository instructions](AGENTS.md).
@@ -406,7 +406,7 @@ through the [architecture diagrams](docs/architecture.md#runtime-architecture).
 For **Man Utd** in the bundled 256-dimensional replay, Manchester United scores 0.86713. Manchester United Women
 scores 0.72500 and Manchester United U19 scores 0.69125. The first link has a confirmed alias and
 matching attributes. The other squads have different identities. Cosine similarity is not a probability.
-The [labeled cases](src/Sports/corpus.json) include a women's team arriving under the bare
+The [labeled cases](src/Playground.Sports/corpus.json) include a women's team arriving under the bare
 name “Manchester United” and two inputs that should remain unmatched.
 
 ### Offline and live runs
@@ -487,10 +487,10 @@ up to five eligible candidates to OpenAI. A model suggestion always needs operat
 
 In the two applications, [shared registration methods](src/SealVector.Embeddings/Hosting/EmbeddingServices.cs)
 encapsulate the options validation, HTTP factory and decoder setup shown above.
-[Sports composition](src/Sports/Hosting/Composition.cs) registers only the clients requested
+[Playground.Sports composition](src/Playground.Sports/Hosting/Composition.cs) registers only the clients requested
 by the CLI flags. A replay-only run creates neither a live embedding provider nor a chat client.
 
-The Sports experiment adds a separate, optional identity check. A high score alone could link
+The Playground.Sports experiment adds a separate, optional identity check. A high score alone could link
 a youth squad to the senior side. [IdentityRules](src/SealVector.Resolution/Matching/IdentityRules.cs) checks
 sport, country, age and gender and looks for a unique exact name or confirmed alias.
 When `--review` is enabled and a case is unresolved, [Review](src/SealVector.Resolution/Matching/Review.cs)

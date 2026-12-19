@@ -6,13 +6,13 @@
 !src/Directory.*
 !src/**/*.csproj
 !src/**/*.cs
-!src/Rules/*.md
+!src/SealVector.Rules/*.md
 !src/Playground/appsettings.json
 !src/Playground/wwwroot/**
-!src/Sports/corpus.json
-!src/Sports/replay/text-embedding-3-small-256.json.gz
+!src/Playground.Sports/corpus.json
+!src/Playground.Sports/replay/text-embedding-3-small-256.json.gz
 src/**/bin
 src/**/obj
 src/SealVector.Tests
-src/Benchmarks
+src/SealVector.Benchmarks
 src/**/.sealvector

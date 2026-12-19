@@ -28,6 +28,8 @@ public sealed class ProjectBoundaryTests
         var packages = versions.Descendants("PackageVersion").Select(Include).ToHashSet();
         foreach (var (name, file) in projects)
         {
+            Assert.Equal(name, file.Directory!.Name);
+            Assert.Matches(@"^(SealVector|Playground)(\.|$)", name);
             var (allowed, dependencies) = _boundaries[name];
             var project = XDocument.Load(file.FullName);
             foreach (var item in project.Descendants("ProjectReference"))
@@ -54,7 +56,7 @@ public sealed class ProjectBoundaryTests
         foreach (var (name, boundary) in _boundaries)
         {
             // Neither the compiler plug-in nor the benchmark executable is loaded by the test host.
-            if (name is "Rules" or "Benchmarks")
+            if (name is "SealVector.Rules" or "SealVector.Benchmarks")
             {
                 continue;
             }
@@ -128,12 +130,12 @@ public sealed class ProjectBoundaryTests
         [RESOLUTION] = ([MODELS, PORTS, EMBEDDINGS, CONTRACTS], ["Microsoft.Extensions.AI.OpenAI"]),
         ["Playground"] = ([CORE, MODELS, PORTS, LOGIC, ADAPTERS, ROUTES, EMBEDDINGS, RESOLUTION, CONTRACTS],
             ["OpenTelemetry.Extensions.Hosting", "OpenTelemetry.Exporter.OpenTelemetryProtocol"]),
-        ["Sports"] = ([MODELS, PORTS, EMBEDDINGS, RESOLUTION, CONTRACTS],
+        ["Playground.Sports"] = ([MODELS, PORTS, EMBEDDINGS, RESOLUTION, CONTRACTS],
             ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting"]),
-        ["Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
-        ["Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),
+        ["SealVector.Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
+        ["SealVector.Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),
         ["SealVector.Tests"] = ([CORE, MODELS, PORTS, LOGIC, STORE, TRANSPORT, EMBEDDINGS, CLIENT,
-            "Playground", "Sports", RESOLUTION, CONTRACTS, ADAPTERS, ROUTES],
+            "Playground", "Playground.Sports", RESOLUTION, CONTRACTS, ADAPTERS, ROUTES],
             ["coverlet.collector", "Microsoft.AspNetCore.Mvc.Testing", "Microsoft.NET.Test.Sdk",
                 "xunit", "xunit.runner.visualstudio"])
     };

@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SealVector.Resolution" />
-    <InternalsVisibleTo Include="Sports" />
+    <InternalsVisibleTo Include="Playground.Sports" />
     <InternalsVisibleTo Include="Playground" />
     <InternalsVisibleTo Include="Playground.Routing" />
     <InternalsVisibleTo Include="SealVector.Tests" />

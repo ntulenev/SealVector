@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 function Invoke-Study([string] $Option, [string] $Profile) {
-    $csv = dotnet run -c Release --no-build --project src/Benchmarks -- $Option $Profile
+    $csv = dotnet run -c Release --no-build --project src/SealVector.Benchmarks -- $Option $Profile
     if ($LASTEXITCODE) { throw "Benchmark failed for $Option $Profile." }
     $csv | Set-Content -Encoding utf8 -LiteralPath "artifacts/performance/$Profile.csv"
     $csv | ConvertFrom-Csv

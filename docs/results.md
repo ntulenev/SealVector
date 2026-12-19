@@ -1,6 +1,6 @@
 # SealVector v1.0.0 · experiment report
 
-19 December 2026 · [Full offline output](study.txt) · [Labeled sports data](../src/Sports/corpus.json)
+19 December 2026 · [Full offline output](study.txt) · [Labeled sports data](../src/Playground.Sports/corpus.json)
 
 **Decision.** Use Flat, Float32, cosine and text-embedding-3-small at 256 dimensions for the
 sports demo. All 14 known targets reached the top five. A wider vector or the larger model
@@ -18,7 +18,7 @@ compilation disabled and a process limit of six logical processors.
 ```powershell
 $env:DOTNET_TieredCompilation = '0'
 $env:DOTNET_PROCESSOR_COUNT = '6'
-dotnet run -c Release --project src/Sports -- --compare --study
+dotnet run -c Release --project src/Playground.Sports -- --compare --study
 ```
 
 Run from a directory without local replay overrides. The console uses files under
@@ -70,7 +70,7 @@ iterations. Each method scored 4,096 rows of width 256 with seed 42. The first r
 the query. The measurement includes the score checksum and excludes heap selection.
 
 ```sh
-dotnet run -c Release --project src/Benchmarks -- --filter "*" --job short --inProcess
+dotnet run -c Release --project src/SealVector.Benchmarks -- --filter "*" --job short --inProcess
 ```
 
 | Scan | Mean | Standard deviation | Allocated per scan |

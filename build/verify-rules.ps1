@@ -67,8 +67,8 @@ internal static class TeamLookup
     private static TeamId Copy(TeamId id) => id;
 }
 '@
-    Test-Rule Sports $identity @()
-    Test-Rule Sports ($identity.Replace('player.Team', 'player.Id')) @('CS0019', 'CS1503')
+    Test-Rule Playground.Sports $identity @()
+    Test-Rule Playground.Sports ($identity.Replace('player.Team', 'player.Id')) @('CS0019', 'CS1503')
     $record = @'
 namespace SealVector;
 
@@ -282,9 +282,9 @@ internal static class TeamSource
     Test-Rule SealVector ($read.Replace('File.ReadAllText', 'Path.GetFileName')) @()
     Test-Rule SealVector.Transport ($read.Replace('System.IO.File.ReadAllText(path)',
         'System.Text.Json.JsonSerializer.Serialize(path)')) @('SV018')
-    Test-Rule Sports $read @('SV020') 'Matching'
-    Test-Rule Sports $read @('SV020') 'Roster'
-    Test-Rule Sports $read @() 'Storage'
+    Test-Rule Playground.Sports $read @('SV020') 'Matching'
+    Test-Rule Playground.Sports $read @('SV020') 'Roster'
+    Test-Rule Playground.Sports $read @() 'Storage'
     Test-Rule SealVector.Resolution $read @('SV020') 'Matching'
     Test-Rule SealVector.Resolution $read @() 'Adapters'
     Test-Rule SealVector.Logic ($read.Replace('System.IO.File.ReadAllText(path)',

@@ -60,8 +60,8 @@ faiss-cpu 1.16.1 and NumPy 2.5.5. The graph runner writes the exact float32
 inputs to ignored files in `artifacts`. No provider requests are needed.
 
 ```sh
-dotnet run -c Release --project src/Benchmarks -- --graph sports
-dotnet run -c Release --project src/Benchmarks -- --graph medium
+dotnet run -c Release --project src/SealVector.Benchmarks -- --graph sports
+dotnet run -c Release --project src/SealVector.Benchmarks -- --graph medium
 python -m pip install faiss-cpu==1.16.1 numpy==2.5.5
 python build/faiss-reference.py
 ```

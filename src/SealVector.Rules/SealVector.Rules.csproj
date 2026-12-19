@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>SealVector.Build</RootNamespace>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
@@ -9,17 +10,18 @@
   </ItemGroup>
   <!-- Compile a bootstrap copy so the normal compilation checks the analyzer itself. -->
   <Target Name="BootstrapRules" Condition="'$(DesignTimeBuild)' != 'true'"
-          Inputs="@(Compile);$(MSBuildProjectFullPath)" Outputs="$(IntermediateOutputPath)bootstrap/Rules.dll">
+          Inputs="@(Compile);$(MSBuildProjectFullPath)"
+          Outputs="$(IntermediateOutputPath)bootstrap/$(MSBuildProjectName).dll">
     <MakeDir Directories="$(IntermediateOutputPath)bootstrap" />
     <Csc Sources="@(Compile)" References="@(ReferencePathWithRefAssemblies)"
-         OutputAssembly="$(IntermediateOutputPath)bootstrap/Rules.dll"
+         OutputAssembly="$(IntermediateOutputPath)bootstrap/$(MSBuildProjectName).dll"
          TargetType="Library" Nullable="enable" LangVersion="$(LangVersion)"
          NoConfig="true" NoStandardLib="true" Deterministic="true" DisabledWarnings="$(NoWarn)" />
   </Target>
   <Target Name="CheckRules" BeforeTargets="CoreCompile" DependsOnTargets="BootstrapRules">
     <ItemGroup>
-      <Analyzer Include="$(IntermediateOutputPath)bootstrap/Rules.dll"
-                Condition="'$(DesignTimeBuild)' != 'true' or Exists('$(IntermediateOutputPath)bootstrap/Rules.dll')" />
+      <Analyzer Include="$(IntermediateOutputPath)bootstrap/$(MSBuildProjectName).dll"
+                Condition="'$(DesignTimeBuild)' != 'true' or Exists('$(IntermediateOutputPath)bootstrap/$(MSBuildProjectName).dll')" />
     </ItemGroup>
   </Target>
 </Project>

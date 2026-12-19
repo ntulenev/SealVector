@@ -83,7 +83,7 @@ internal static class GraphStudy
 
     private static (float[][] Rows, float[][] Queries) Replay()
     {
-        const string FILE = "src/Sports/replay/text-embedding-3-small-256.json.gz";
+        const string FILE = "src/Playground.Sports/replay/text-embedding-3-small-256.json.gz";
         using var stream = new GZipStream(File.OpenRead(FILE), CompressionMode.Decompress);
         using var document = JsonDocument.Parse(stream);
         var vectors = document.RootElement.GetProperty("batch").GetProperty("vectors").Deserialize<float[][]>()!;
