@@ -28,7 +28,6 @@ public static class FlatIndex
             }
             heap.Offer(Neighbor.Evaluate(row, query, metric));
         }
-        return heap.Drain().Select(n => new Hit(n.Row.Id, n.Row.Text, n.Row.Metadata,
-            metric == DistanceMetric.Euclidean ? -n.Quality : n.Quality)).ToArray();
+        return heap.Drain(metric);
     }
 }

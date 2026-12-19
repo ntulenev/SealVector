@@ -51,11 +51,9 @@ public sealed class PackedIndex
         for (var i = 0; i < _ids.Length; i++)
         {
             Decode(i, buffer);
-            var score = SimdMath.Measure(query, buffer, _metric);
-            heap.Offer(new Neighbor(_ids[i], _metric == DistanceMetric.Euclidean ? -score : score));
+            heap.Offer(Neighbor.Evaluate(_ids[i], query, buffer, _metric));
         }
-        return heap.Drain().Select(n => new Hit(n.Row.Id, n.Row.Text, n.Row.Metadata,
-            _metric == DistanceMetric.Euclidean ? -n.Quality : n.Quality)).ToArray();
+        return heap.Drain(_metric);
     }
 
     private void Encode(ReadOnlySpan<float> values, Span<byte> target)

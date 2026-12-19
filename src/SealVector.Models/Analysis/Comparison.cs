@@ -20,9 +20,42 @@ public static class Comparison
         ArgumentOutOfRangeException.ThrowIfZero(queries.Count);
         var baseline = new VectorIndex(spec with { Index = IndexType.Flat });
         baseline.UpsertBatch(rows);
+        // Apply the collection's last-write-wins policy before building any measured index.
+        var active = baseline.Snapshot();
         var truth = Neighbors(baseline, queries, topK);
         var measurements = new List<Measurement>();
-        var payload = (long)rows.Count * spec.Space.Dimensions * sizeof(float);
+        var payload = (long)active.Length * spec.Space.Dimensions * sizeof(float);
+        foreach (var (plan, measureChurn) in Plans(baseline.Spec))
+        {
+            var start = Stopwatch.GetTimestamp();
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var index = new VectorIndex(plan);
+            index.UpsertBatch(active);
+            index.Rebuild();
+            var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+            var duration = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            measurements.Add(Time(Describe(plan), q => index.SearchVector(q, topK), queries, truth,
+                payload, bytes, duration, index.ClusterSizes()));
+            if (measureChurn)
+            {
+                Churn(index, active, queries, topK, truth, measurements, payload);
+            }
+        }
+        foreach (var precision in Enum.GetValues<Precision>())
+        {
+            var start = Stopwatch.GetTimestamp();
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var index = new PackedIndex(active, precision, spec.Metric);
+            var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+            var duration = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            measurements.Add(Time($"Packed · {precision}", q => index.Search(q, topK), queries, truth,
+                index.PayloadBytes, bytes, duration, []));
+        }
+        return measurements.ToArray();
+    }
+
+    private static IEnumerable<(CollectionSpec Spec, bool MeasureChurn)> Plans(CollectionSpec spec)
+    {
         const int CLUSTERS = 8;
         const int PAIR = 2;
         const int NARROW = 8;
@@ -34,48 +67,25 @@ public static class Comparison
         var ivf = spec with { Index = IndexType.Ivf, Clusters = CLUSTERS };
         var graph = spec with { Index = IndexType.Hnsw, M = LINKS, EfConstruction = BUILD, EfSearch = NARROW };
         var dense = graph with { M = MORE_LINKS, EfConstruction = DEEP_BUILD, EfSearch = WIDE };
-        var plans = new (string Name, CollectionSpec Spec)[]
-        {
-            ("Flat", baseline.Spec),
-            ("IVF · p1", ivf with { NProbe = 1 }),
-            ("IVF · p2", ivf with { NProbe = PAIR }),
-            ("IVF · p8", ivf with { NProbe = CLUSTERS }),
-            ("HNSW · 4/24/8", graph),
-            ("HNSW · 4/24/32", graph with { EfSearch = WIDE }),
-            ("HNSW · 12/24/32", dense with { EfConstruction = BUILD }),
-            ("HNSW · 12/64/32", dense)
-        };
-        foreach (var (name, plan) in plans)
-        {
-            var start = Stopwatch.GetTimestamp();
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            var index = new VectorIndex(plan);
-            index.UpsertBatch(rows);
-            index.Rebuild();
-            var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-            var duration = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-            measurements.Add(Time(name, q => index.SearchVector(q, topK), queries, truth, payload, bytes,
-                duration, index.ClusterSizes()));
-            if (plan == dense)
-            {
-                Churn(index, rows, queries, topK, measurements, payload);
-            }
-        }
-        foreach (var precision in Enum.GetValues<Precision>())
-        {
-            var start = Stopwatch.GetTimestamp();
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            var index = new PackedIndex(rows, precision, spec.Metric);
-            var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-            var duration = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-            measurements.Add(Time($"Packed · {precision}", q => index.Search(q, topK), queries, truth,
-                index.PayloadBytes, bytes, duration, []));
-        }
-        return measurements.ToArray();
+        yield return (spec, false);
+        yield return (ivf with { NProbe = 1 }, false);
+        yield return (ivf with { NProbe = PAIR }, false);
+        yield return (ivf with { NProbe = CLUSTERS }, false);
+        yield return (graph, false);
+        yield return (graph with { EfSearch = WIDE }, false);
+        yield return (dense with { EfConstruction = BUILD }, false);
+        yield return (dense, true);
     }
 
+    private static string Describe(CollectionSpec spec) => spec.Index switch
+    {
+        IndexType.Ivf => $"IVF · p{spec.NProbe}",
+        IndexType.Hnsw => $"HNSW · {spec.M}/{spec.EfConstruction}/{spec.EfSearch}",
+        _ => "Flat"
+    };
+
     private static void Churn(VectorIndex index, IReadOnlyList<VectorRecord> rows, IReadOnlyList<float[]> queries,
-        int topK, List<Measurement> results, long payload)
+        int topK, HashSet<string>[] truth, List<Measurement> results, long payload)
     {
         const int STRIDE = 5;
         var before = GC.GetAllocatedBytesForCurrentThread();
@@ -87,9 +97,6 @@ public static class Comparison
         }
         var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
         var duration = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        var exact = new VectorIndex(index.Spec with { Index = IndexType.Flat });
-        exact.UpsertBatch(rows);
-        var truth = Neighbors(exact, queries, topK);
         results.Add(Time("HNSW · churn", q => index.SearchVector(q, topK), queries, truth,
             payload, bytes, duration, []));
         before = GC.GetAllocatedBytesForCurrentThread();
