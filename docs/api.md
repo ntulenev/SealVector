@@ -118,6 +118,8 @@ from embedded code. Use a trusted writable root. The root contains one folder pe
 The manifest `collection.json` stores format version, complete settings, count and a generation GUID.
 All data files live in the generation folder. A save closes the files before replacing the
 manifest. Obsolete generations are retained. The API offers no automatic cleanup or write-ahead log.
+Stores in one process serialize only manifest reads and replacements. Separate processes must
+coordinate access to the same snapshot directory, especially on Windows.
 
 | File | Encoding |
 | --- | --- |

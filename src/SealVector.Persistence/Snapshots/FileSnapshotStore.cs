@@ -49,7 +49,10 @@ public sealed class FileSnapshotStore : ISnapshotStore
         }
         var pending = Path.Combine(path, MANIFEST);
         File.WriteAllText(pending, JsonSerializer.Serialize(header));
-        File.Move(pending, Path.Combine(directory, MANIFEST), true);
+        lock (_manifestGate)
+        {
+            File.Move(pending, Path.Combine(directory, MANIFEST), true);
+        }
     }
 
     /// <inheritdoc/>
@@ -70,7 +73,13 @@ public sealed class FileSnapshotStore : ISnapshotStore
 
     private static VectorIndex ReadGeneration(string directory)
     {
-        var json = File.ReadAllText(Path.Combine(directory, MANIFEST));
+        // Windows can reject a replacement while another store holds the destination open.
+        // Only serialize access to the manifest. Each published generation stays immutable.
+        string json;
+        lock (_manifestGate)
+        {
+            json = File.ReadAllText(Path.Combine(directory, MANIFEST));
+        }
         var header = JsonSerializer.Deserialize<SnapshotHeader>(json, _format);
         if (header?.Version != VERSION || header.Count < 0 || header.Spec?.Space is null
             || header.Generation == Guid.Empty)
@@ -142,5 +151,6 @@ public sealed class FileSnapshotStore : ISnapshotStore
     private const string VECTORS = "vectors.bin";
     private const string LABELS = "metadata.jsonl";
     private static readonly JsonSerializerOptions _format = new() { RespectRequiredConstructorParameters = true };
+    private static readonly Lock _manifestGate = new();
     private readonly string _root;
 }
