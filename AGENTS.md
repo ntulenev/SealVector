@@ -46,6 +46,11 @@ documentation, screenshots and commit messages. Use teams, championships and pla
 - Inject service interfaces through explicit constructors. Register and resolve by interface, even
   for a single implementation. Construct registered services at composition, in DI callbacks or in
   a dedicated factory returning the interface. Models, requests and results are values.
+- Keep DI lookups in the entry point, composition and registration callbacks. Share host setup
+  through focused registration methods. Keep each web catalog and replay scoped to one host.
+  Test offline, embedding-only and chat-only startup and the identity of shared instances.
+  Update cross-project service mappings in [RegistrationRules](src/Rules/RegistrationRules.cs)
+  when adding a service registered in another assembly.
 - Guard required references before use with `ArgumentNullException.ThrowIfNull` or a stronger
   applicable guard. Pass required `ILogger` or `ILogger<T>` explicitly when logging. Guard the
   logger before work or storage, in the receiving constructor for a delegated call.

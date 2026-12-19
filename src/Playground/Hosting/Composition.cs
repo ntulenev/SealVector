@@ -24,17 +24,22 @@ internal static class Composition
             services.AddKeyedSingleton<IEmbeddingProvider, OfflineProvider>(SportsProvider.HOSTED);
         }
         services.AddSingleton<IEmbeddingProvider, SportsProvider>();
-        services.AddSingleton<ISearchService, SearchService>();
         services.AddSingleton<ICapturedEmbeddings, CapturedEmbeddings>();
         services.AddSingleton<ICatalogSeed, SportsSeed>();
-        services.AddSingleton<IImportService, ImportService>();
-        services.AddSingleton<ICollectionAnalysis, CollectionAnalysis>();
+        RegisterOperations(services);
         services.AddSingleton<IVectorCatalog>(sp =>
         {
             IVectorCatalog catalog = new VectorDatabase();
             sp.GetRequiredService<ICatalogSeed>().Populate(catalog);
             return catalog;
         });
+    }
+
+    internal static void RegisterOperations(IServiceCollection services)
+    {
         services.AddSingleton<IIndexLookup>(sp => sp.GetRequiredService<IVectorCatalog>());
+        services.AddSingleton<IImportService, ImportService>();
+        services.AddSingleton<ISearchService, SearchService>();
+        services.AddSingleton<ICollectionAnalysis, CollectionAnalysis>();
     }
 }

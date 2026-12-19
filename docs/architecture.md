@@ -67,6 +67,27 @@ complete canonical squads and references. Players, teams and championships have 
 An incomplete incoming `Squad` can still be ranked but cannot confirm a match. Only a
 `TeamLabel` enters matching or chat review. The expected `TeamId` stays in the evaluation case.
 
+## Dependency injection and service lifetimes
+
+The two composition roots share [credential validation and HTTP registration](../src/SealVector.Embeddings/Hosting/EmbeddingServices.cs).
+Only a host reads raw configuration. A live mode requires validated `IOptions<OpenAiOptions>` at startup.
+Application services receive their dependencies through interfaces. A keyed provider is selected by
+the web host. The router sees the captured data through `ICapturedEmbeddings`. Only the catalog factory
+uses `ICatalogSeed` to populate an empty catalog.
+
+| Owner | Lifetime | Registration and purpose |
+| --- | --- | --- |
+| [Playground](../src/Playground/Hosting/Composition.cs) | Singleton per host | `IVectorCatalog` and `IIndexLookup` resolve to the same catalog. Each host owns an independent immutable replay. |
+| Playground | Singleton per host | Search, import and analysis keep operation state in local variables. Providers use the same host's replay. |
+| [Sports](../src/Sports/Hosting/Composition.cs) | Singleton per host | `ISportsStore` owns the paths. `--live` or `--refresh-extra` enables an embedding provider. Only `--review` enables chat. |
+| Sports | Transient | Each `IExperimentRunner` receives the store and the enabled provider capabilities at construction. An incompatible plan fails before reading the corpus. |
+
+In a replay-only Sports run, the container holds no live embedding client or chat reviewer.
+The Playground binds its hosted fallback to an offline refusal unless explicitly enabled.
+[CompositionTests](../src/SealVector.Tests/Architecture/CompositionTests.cs) start isolated hosts,
+resolve each mode and test invalid credentials without sending network requests. The operation tests
+reuse the web application's service registrations with a recording provider and an empty catalog.
+
 ## How a team reaches the index
 
 1. [CollectionRoutes](../src/Playground/Routing/CollectionRoutes.cs) converts each wire document to
@@ -136,10 +157,10 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 | SV014 | Narrow mutable collection contracts and protect retained storage |
 | SV015 | Name repeated JSON fields and shared protocol values |
 | SV016 | Allow partial types with a generated companion |
-| SV017 | Construct registered services at composition or in factories |
+| SV017 | Construct registered services in composition or factories, including cross-project services |
 | SV018 | Keep I/O and binary codecs out of the facade, Models, Abstractions and Transport |
 | SV019 | Name application diagnostic codes |
-| SV020 | Keep infrastructure calls out of Logic, sports domain folders and Playground/Search |
+| SV020 | Keep infrastructure calls and DI lookups out of Logic and sports workflows |
 | SV021 | Cancel a supported asynchronous text read directly |
 
 SV014 keeps the published array signatures for `IVectorDatabase.Names()`, `EmbeddingBatch.Vectors`,

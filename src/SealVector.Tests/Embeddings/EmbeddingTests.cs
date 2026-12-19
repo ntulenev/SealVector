@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+
 using SealVector.Embeddings;
 
 namespace SealVector.Tests;
@@ -14,7 +16,8 @@ public sealed class EmbeddingTests
         using var response = new StringContent($$$"""
             {"data":[{"index":1,"embedding":[0,1]},{"index":{{{index}}},"embedding":[1,0]}],"usage":{"prompt_tokens":7}}
             """);
-        IEmbeddingDecoder decoder = new EmbeddingDecoder();
+        using var host = TestHost.Build();
+        var decoder = host.Services.GetRequiredService<IEmbeddingDecoder>();
         if (!valid)
         {
             await Assert.ThrowsAsync<InvalidDataException>(() => decoder.DecodeAsync(response, 2, 2, default));

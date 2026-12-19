@@ -59,6 +59,28 @@ internal static class IndexLookup
 '@
     Test-Rule SealVector.Models $record @()
     Test-Rule SealVector.Models ($record.Replace('RecordId id', 'CollectionName id')) @('CS1503')
+    $lookup = @'
+namespace SealVector;
+
+/// <summary>Validates injected lookup dependencies.</summary>
+internal static class CatalogAccess
+{
+    internal static object? Resolve(IServiceProvider services) => services.GetService(typeof(IIndexLookup));
+}
+'@
+    Test-Rule SealVector.Logic $lookup @('SV020')
+    Test-Rule SealVector.Logic ($lookup.Replace('IServiceProvider services', 'IIndexLookup catalog').Replace('services.GetService(typeof(IIndexLookup))', 'catalog')) @()
+    $manual = @'
+namespace SealVector.Tests;
+
+internal static class SearchConsumer
+{
+    internal static ISearchService Create(IIndexLookup lookup, IEmbeddingProvider provider) =>
+        new SearchService(lookup, provider);
+}
+'@
+    Test-Rule SealVector.Tests $manual @('SV017')
+    Test-Rule SealVector.Tests ($manual.Replace('SearchConsumer', 'SearchFactory')) @()
     $bare = 'internal sealed class Team { public void Add() { } }'
     Test-Rule SealVector $bare @('SV001')
     Test-Rule SealVector.Tests $bare @()
