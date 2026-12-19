@@ -199,7 +199,8 @@ the new assemblies. Use NuGet restore or publish the consuming application to re
 ```sh
 dotnet build src -c Release
 pwsh -File build/measure-coverage.ps1
-pwsh -File build/coverage.ps1 -MinimumBranchCoverage 95
+pwsh -File build/coverage.ps1 -MinimumBranchCoverage 100
+pwsh -File build/verify-performance.ps1
 dotnet format src/SealVector.slnx whitespace --verify-no-changes --no-restore
 dotnet run -c Release --no-build --project src/Sports -- --compare --study
 pwsh -File build/verify-rules.ps1
@@ -214,11 +215,15 @@ The measurement script restores the local Coverlet tool and runs the full suite.
 flat and SIMD arithmetic tests in a process with hardware intrinsics disabled. Both runs use
 the same Release assemblies. Coverlet merges the hits using the native coverage file.
 CI uploads the default and combined Cobertura reports under `artifacts/coverage`. The summary
-reads the newest report. The build requires at least 95% branch coverage overall,
+reads the newest report. The build requires 100% combined branch coverage overall,
 calculated from the covered and total branch counts before rounding. Run the script without
 `-MinimumBranchCoverage` to print the report alone. Browser tests, analyzer probes and the standalone benchmark
 run separately and contribute no hits to these percentages.
 The [coverage review](coverage.md) explains the eight final branches and how to reproduce the measurements.
+
+The [performance check](reliability.md#search-regression-checks) runs two offline studies.
+A separate CI job starts [the Compose stack](compose.md), checks the search dashboard and
+trace export, then removes the job's containers and volumes.
 
 Playwright starts the app and refreshes the screenshots under docs. The publish check accepts
 `-Live` to test an uncached name with a configured API key. The rules script also accepts

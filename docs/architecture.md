@@ -4,6 +4,84 @@ SealVector is an embedded .NET engine with two applications. The Playground host
 catalog over HTTP. Sports measures ranking and entity resolution against a labeled dataset.
 Both can run offline. The engine can run in a third application without either host.
 
+## Runtime architecture
+
+Follow a search from the browser or a client. The host wires the services below in
+[Composition](../src/Playground/Hosting/Composition.cs). The arrows show runtime calls.
+The [dependency table](#dependency-map) lists compile-time references.
+
+```mermaid
+flowchart TD
+    Browser[Sports portal] --> HTTP[Playground HTTP routes]
+    SDK[Typed .NET client] --> HTTP
+    HTTP --> Resolution[Team resolution]
+    CLI[Sports CLI] --> Rules[Shared identity rules]
+    Resolution --> Rules
+    Resolution --> Search[Measured search]
+    HTTP --> Search
+    Search --> Engine[Search service]
+    Search -. Optional OTLP .-> Collector[Collector]
+    HTTP --> Import[Import service]
+    Import --> Provider{Embedding provider}
+    Engine --> Provider
+    Provider --> Local[Captured labels or local trigrams]
+    Provider -->|Live enabled| API[OpenAI embeddings]
+    Import --> Catalog[In-memory catalog]
+    Engine --> Catalog
+    Embedded[Embedded .NET caller] --> Catalog
+    Catalog --> Index[VectorIndex aggregate]
+    Index --> Strategy[Flat, IVF or HNSW]
+    Embedded -->|Explicit save or load| Store[Snapshot store]
+    Store --> Disk[Generation files]
+```
+
+Every host owns its own catalog or study inputs. The Playground populates the catalog
+from the sports replay on startup. The embedded caller controls when a snapshot is saved.
+The [Compose diagram](compose.md) follows the optional telemetry path to Grafana.
+
+## Incoming team resolution
+
+```mermaid
+sequenceDiagram
+    actor Operator
+    participant UI as Resolution tab
+    participant R as TeamResolver
+    participant S as Search service
+    participant I as IdentityRules
+    participant C as Chat reviewer
+    Operator->>UI: Select a provider example
+    UI->>R: POST /api/resolution
+    R->>S: Hybrid search of teams
+    S-->>R: Ranked hits with scores and metadata
+    R->>I: Check all four attributes and identity
+    I-->>R: Eligibility and unique match if present
+    R-->>UI: Confirmation, conflicts and alternatives
+    alt Confirmed alias or exact name
+        UI-->>Operator: Inspect the confirmed team
+    else Unresolved with eligible candidates
+        opt Review enabled and requested
+            Operator->>UI: Request AI review
+            UI->>R: POST with review=true
+            R->>S: Refresh candidates
+            R->>I: Recheck identity
+            opt Still unresolved with a compatible shortlist
+                R->>C: Label, attributes and up to five eligible teams
+                C-->>R: Proposed ID or abstention and usage
+                R->>R: Reject IDs outside the shortlist
+            end
+            R-->>UI: Updated evidence and optional suggestion
+        end
+        Operator->>UI: Link or keep separate for this comparison
+    else Incomplete or conflicting squad
+        UI-->>Operator: Inspect missing or conflicting attributes
+    end
+```
+
+The [resolver](../src/SealVector.Resolution/Matching/TeamResolver.cs) considers at most
+100 ranked teams. The [reviewer](../src/SealVector.Resolution/Adapters/ChatTeamReviewer.cs)
+uses `gpt-4.1-mini` for explicitly requested reviews. It cannot change a catalog record.
+The CLI evaluates the same rules against labeled data and keeps the answer key outside the prompt.
+
 ## Dependency map
 
 The solution groups projects by responsibility. The table uses short names for the

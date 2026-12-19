@@ -13,6 +13,27 @@ runs passed after the fix. Coordinate independent processes externally.
 coordinates, permutations, tied players, SIMD boundaries, scale and symmetry against
 an independent arithmetic implementation. Seeds are fixed for repeatable failures.
 
+## Search regression checks
+
+Build in Release, then run `pwsh -File build/verify-performance.ps1`. The two CSV reports
+under `artifacts/performance` also travel with each CI run as the **performance** artifact.
+
+* The sports replay measures 15 queries against 24 captured team vectors. All 12 graph
+  configurations must reach every team in an exhaustive walk. At search width 8 at least
+  74 of the 75 exact neighbors must survive. At widths of 32 and above all 75 must survive.
+* The seeded 1,000-player study checks six strategies against 100 held-out queries.
+  The [script](../build/verify-performance.ps1) sets a recall floor per strategy and
+  caps vector bytes and allocated bytes during construction. The allocation limits
+  allow roughly 25% above the observed Release builds. For 256 coordinates, a packed
+  Int8 row uses 256 bytes plus four bytes for its scale. The full payload is 260,000 bytes.
+* Shared runners report latency without enforcing a wall-clock limit. For a stable machine
+  you can add `-MaximumP95Ms 10` to require every strategy in the small player study to
+  finish its 95th percentile query within 10 ms. Choose the limit from repeated local runs.
+
+The larger [HNSW and FAISS comparison](graph.md) is a separate manual experiment.
+The browser comparison uses stored rows as queries and includes self matches.
+Use the held-out studies for conclusions about retrieval quality.
+
 ## Mutation tests
 
 Run one suite at a time in a clean checkout. Stryker instruments build outputs during

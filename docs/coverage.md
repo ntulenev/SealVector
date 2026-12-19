@@ -1,9 +1,18 @@
-# Branch coverage review for v1.4.17
+# Branch coverage
+
+## Release 1.12
+
+The normal suite exercises 939 of 940 branches. Running the arithmetic cases again
+with hardware intrinsics disabled covers the scalar path and brings the combined total
+to 940 of 940. The scope includes the shared Resolution library. CI now enforces 100%
+combined branch coverage. The [verification commands](api.md#verification) reproduce it.
+
+## Branch coverage review for v1.4.17
 
 The combined Release report covers **826 of 826 branches and 1,760 of 1,760 lines** in
 eight libraries and two hosts. The [assembly filters](../build/coverage.runsettings) are
 unchanged. The test project, analyzer probes, standalone benchmarks and browser tests stay
-outside that measurement. CI continues to check the overall 95% branch floor using raw counts.
+outside that measurement. That release enforced a 95% branch floor using raw counts.
 
 | Release suite | v1.4.7 | v1.4.13 | v1.4.17 default | v1.4.17 combined |
 | --- | ---: | ---: | ---: | ---: |
