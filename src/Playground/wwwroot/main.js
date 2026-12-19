@@ -185,18 +185,25 @@ async function navigate(reset = false) {
   if (page === 'collections') showRecords()
   else if (views[page]) await views[page](base(),records,info())
   else if (records.length) {
-    const raw = space.model === 'custom' && records.find(r => r.text === $('#text').value)
-    await search(raw ? (await api(base() + '/record?id=' + encodeURIComponent(raw.id))).vector : undefined)
+    await runQuery()
   } else {
     $('#rows').replaceChildren(node('p','Import records in Collections to start searching.','empty'))
     $('#timing').textContent = $('#count').textContent = ''
     $('#details').hidden = true
   }
 }
-action('#query',async () => {
+async function runQuery() {
   const text = $('#text').value.trim()
-  await search(text.startsWith('[') ? JSON.parse(text) : undefined)
-})
+  const raw = info().spec.space.model === 'custom' && records.find(r => r.text === text)
+  if (raw) {
+    const current = revision
+    const row = await api(base() + '/record?id=' + encodeURIComponent(raw.id))
+    if (current === revision) await search(row.vector)
+  } else {
+    await search(text.startsWith('[') ? JSON.parse(text) : undefined)
+  }
+}
+action('#query',runQuery)
 action('#create', async form => {
   const data = new FormData(form)
   const name = data.get('name')
@@ -221,7 +228,7 @@ $('#filters').onchange = () => {
   const count = Object.keys(filters()).length
   $('#toggle').lastChild.textContent = count ? 'Filters (' + count + ')' : 'Filters'
   showError()
-  search()
+  runQuery().catch(showError)
 }
 collection.onchange = () => navigate(true).catch(showError)
 window.onhashchange = () => navigate().catch(showError)

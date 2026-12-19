@@ -2,6 +2,39 @@ namespace SealVector.Tests;
 
 public sealed class SnapshotTests
 {
+    [Theory]
+    [InlineData(IndexType.Ivf)]
+    [InlineData(IndexType.Hnsw)]
+    public void ApproximateIndexesRestoreAndRecoverFromTruncatedCache(IndexType type)
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var teams = new VectorCollection(new(new("test", 2), DistanceMetric.Euclidean, type));
+            for (var i = 0; i < 50; i++)
+            {
+                teams.UpsertVector(new($"club{i}", "Club", [i, 1]));
+            }
+            teams.Rebuild();
+            var expected = teams.SearchVector([13, 1], 5).Select(x => x.Id).ToArray();
+            SnapshotStore.Save(root.FullName, "clubs", teams);
+            var saved = root.GetFiles("index.bin", SearchOption.AllDirectories).Single();
+            for (var pass = 0; pass < 2; pass++)
+            {
+                var restored = SnapshotStore.Load(root.FullName, "clubs");
+                Assert.Equal(expected, restored.SearchVector([13, 1], 5).Select(x => x.Id));
+                restored.UpsertVector(new("new", "Chelsea", [12.5f, 1]));
+                Assert.Equal("new", restored.SearchVector([12.5f, 1], 1).Single().Id);
+                using var output = saved.OpenWrite();
+                output.SetLength(19);
+            }
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
     [Fact]
     public void ReopensLatestGenerationOfflineAndDetectsTruncation()
     {

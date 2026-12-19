@@ -12,6 +12,67 @@ internal sealed class HnswIndex
         }
     }
 
+    internal HnswIndex(CollectionSpec spec, IReadOnlyList<VectorRecord> rows, BinaryReader reader)
+    {
+        _spec = spec;
+        var nodes = new GraphNode[rows.Count];
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var level = reader.ReadInt32();
+            if (level != NextLevel())
+            {
+                throw new InvalidDataException("Unexpected graph level.");
+            }
+            nodes[i] = new GraphNode(rows[i], level);
+            _active.Add(rows[i].Id, nodes[i]);
+            if (_entry is null || _entry.Level < level)
+            {
+                _entry = nodes[i];
+            }
+        }
+        foreach (var node in nodes)
+        {
+            for (var layer = 0; layer <= node.Level; layer++)
+            {
+                var degree = reader.ReadInt32();
+                if (degree < 0 || degree > Capacity(layer))
+                {
+                    throw new InvalidDataException("Invalid graph degree.");
+                }
+                for (var edge = 0; edge < degree; edge++)
+                {
+                    var position = reader.ReadInt32();
+                    if ((uint)position >= nodes.Length || nodes[position].Level < layer || nodes[position] == node)
+                    {
+                        throw new InvalidDataException("Invalid graph edge.");
+                    }
+                    node.Links[layer].Add(nodes[position]);
+                }
+            }
+        }
+    }
+
+    internal void Write(BinaryWriter writer, IReadOnlyList<VectorRecord> rows)
+    {
+        var nodes = rows.Select(r => _active[r.Id]).ToArray();
+        var positions = nodes.Select((n, i) => (n, i)).ToDictionary();
+        foreach (var node in nodes)
+        {
+            writer.Write(node.Level);
+        }
+        foreach (var node in nodes)
+        {
+            foreach (var links in node.Links)
+            {
+                writer.Write(links.Count);
+                foreach (var adjacent in links)
+                {
+                    writer.Write(positions[adjacent]);
+                }
+            }
+        }
+    }
+
     internal void Delete(string id)
     {
         if (_active.Remove(id, out var node))
@@ -23,12 +84,23 @@ internal sealed class HnswIndex
     internal void Insert(VectorRecord row)
     {
         Delete(row.Id);
+        var level = NextLevel();
+        var node = new GraphNode(row, level);
+        Link(row, node, level);
+    }
+
+    private int NextLevel()
+    {
         var level = 0;
         while (level < LEVEL_LIMIT && _random.Next(_spec.M) == 0)
         {
             level++;
         }
-        var node = new GraphNode(row, level);
+        return level;
+    }
+
+    private void Link(VectorRecord row, GraphNode node, int level)
+    {
         var start = _entry;
         _active.Add(row.Id, node);
         if (start is null)
@@ -81,7 +153,7 @@ internal sealed class HnswIndex
     internal IEnumerable<VectorRecord> Probe(ReadOnlySpan<float> query, int width)
     {
         var current = _entry;
-        if (current is null)
+        if (current is null || _active.Count == 0)
         {
             return [];
         }
@@ -89,7 +161,8 @@ internal sealed class HnswIndex
         {
             current = Greedy(query, current, layer);
         }
-        return Walk(query, current, 0, width).Where(n => !n.Deleted).Select(n => n.Row);
+        var results = Walk(query, current, 0, width, liveOnly: true);
+        return results.Select(n => n.Row);
     }
 
     private GraphNode Greedy(ReadOnlySpan<float> query, GraphNode start, int layer)
@@ -114,14 +187,18 @@ internal sealed class HnswIndex
         return current;
     }
 
-    private GraphNode[] Walk(ReadOnlySpan<float> query, GraphNode start, int layer, int width)
+    private GraphNode[] Walk(ReadOnlySpan<float> query, GraphNode start, int layer, int width,
+        bool liveOnly = false)
     {
         var visited = new HashSet<GraphNode> { start };
         var frontier = new PriorityQueue<GraphNode, Neighbor>(_bestFirst);
         var retained = new PriorityQueue<GraphNode, Neighbor>();
         var initial = Evaluate(start, query);
         frontier.Enqueue(start, initial);
-        retained.Enqueue(start, initial);
+        if (!liveOnly || !start.Deleted)
+        {
+            retained.Enqueue(start, initial);
+        }
         while (frontier.TryDequeue(out var current, out var score))
         {
             retained.TryPeek(out _, out var worst);
@@ -140,6 +217,10 @@ internal sealed class HnswIndex
                 if (retained.Count < width || candidate.CompareTo(worst) > 0)
                 {
                     frontier.Enqueue(neighbor, candidate);
+                    if (liveOnly && neighbor.Deleted)
+                    {
+                        continue;
+                    }
                     retained.Enqueue(neighbor, candidate);
                     if (retained.Count > width)
                     {

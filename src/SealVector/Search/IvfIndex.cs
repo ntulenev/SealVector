@@ -43,6 +43,54 @@ internal sealed class IvfIndex
         }
     }
 
+    internal IvfIndex(CollectionSpec spec, IReadOnlyList<VectorRecord> rows, BinaryReader reader)
+    {
+        var count = Math.Min(spec.Clusters, rows.Count);
+        _centers = new float[count][];
+        _lists = new List<VectorRecord>[count];
+        var seen = new HashSet<int>();
+        for (var i = 0; i < count; i++)
+        {
+            _centers[i] = Enumerable.Range(0, spec.Space.Dimensions).Select(_ => reader.ReadSingle()).ToArray();
+            _lists[i] = [];
+            var size = reader.ReadInt32();
+            if (size < 0 || size > rows.Count || !_centers[i].All(float.IsFinite))
+            {
+                throw new InvalidDataException("Invalid partition.");
+            }
+            for (var j = 0; j < size; j++)
+            {
+                var position = reader.ReadInt32();
+                if ((uint)position >= rows.Count || !seen.Add(position))
+                {
+                    throw new InvalidDataException("Invalid inverted list.");
+                }
+                _lists[i].Add(rows[position]);
+            }
+        }
+        if (seen.Count != rows.Count)
+        {
+            throw new InvalidDataException("Incomplete partitions.");
+        }
+    }
+
+    internal void Write(BinaryWriter writer, IReadOnlyList<VectorRecord> rows)
+    {
+        var positions = rows.Select((r, i) => (r.Id, i)).ToDictionary();
+        for (var c = 0; c < _centers.Length; c++)
+        {
+            foreach (var coordinate in _centers[c])
+            {
+                writer.Write(coordinate);
+            }
+            writer.Write(_lists[c].Count);
+            foreach (var row in _lists[c])
+            {
+                writer.Write(positions[row.Id]);
+            }
+        }
+    }
+
     internal int[] Sizes => _lists.Select(items => items.Count).ToArray();
 
     internal IEnumerable<VectorRecord> Probe(ReadOnlySpan<float> query, int nprobe)

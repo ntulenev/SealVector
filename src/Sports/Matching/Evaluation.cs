@@ -53,7 +53,7 @@ internal static class Evaluation
         var first = mapped.Count(p => p.Second[0].Id == p.First.Expected);
         var top = mapped.Count(p => p.Second.Take(K).Any(h => h.Id == p.First.Expected));
         var mistakes = mapped.Where(p => p.Second[0].Id != p.First.Expected)
-            .Select(p => $"{p.First.Text} -> {p.Second[0].Text}");
+            .Select(p => $"{p.First.Text} (expected {p.First.Expected}) -> {p.Second[0].Text}");
         Console.WriteLine($"{name}: Top-1 {first}/{mapped.Length}, Top-5 {top}/{mapped.Length}");
         Console.WriteLine(string.Join(", ", mistakes));
     }

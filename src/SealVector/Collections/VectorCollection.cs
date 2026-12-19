@@ -159,12 +159,31 @@ public sealed class VectorCollection
                 IndexType.Hnsw => (_graph ??= new HnswIndex(Spec, _rows.Values)).Probe(query, Math.Max(width, topK)),
                 _ => _rows.Values
             };
-            if (filter is { Count: > 0 })
+            var hits = FlatIndex.Rank(ApplyFilter(rows, filter), query, topK, Spec.Metric);
+            if (Spec.Index == IndexType.Hnsw && hits.Length < Math.Min(topK, _rows.Count))
             {
-                rows = rows.Where(r => filter.All(p => r.Metadata.TryGetValue(p.Key, out var value)
-                    && value == p.Value));
+                // A narrow frontier can be exhausted by tombstones or filter conflicts.
+                return FlatIndex.Rank(ApplyFilter(_rows.Values, filter), query, topK, Spec.Metric);
             }
-            return FlatIndex.Rank(rows, query, topK, Spec.Metric);
+            return hits;
+        }
+    }
+
+    private static IEnumerable<VectorRecord> ApplyFilter(IEnumerable<VectorRecord> rows,
+        IReadOnlyDictionary<string, string>? filter) =>
+        filter is not { Count: > 0 } ? rows
+            : rows.Where(r => filter.All(p => r.Metadata.TryGetValue(p.Key, out var value) && value == p.Value));
+
+    internal void RestoreIndex(BinaryReader reader)
+    {
+        var rows = Snapshot();
+        if (Spec.Index == IndexType.Ivf)
+        {
+            _ivf = new IvfIndex(Spec, rows, reader);
+        }
+        else if (Spec.Index == IndexType.Hnsw)
+        {
+            _graph = new HnswIndex(Spec, rows, reader);
         }
     }
 

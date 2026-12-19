@@ -35,6 +35,20 @@ public static class SnapshotStore
                 metadata.WriteLine(JsonSerializer.Serialize(new StoredLabel(i, row.Id, row.Text, row.Metadata)));
             }
         }
+        if (collection.Spec.Index != IndexType.Flat)
+        {
+            // Build from active rows only so a persisted graph contains no deleted vectors.
+            using var index = new BinaryWriter(File.Create(Path.Combine(path, INDEX)));
+            index.Write(header.Generation.ToByteArray());
+            if (collection.Spec.Index == IndexType.Ivf)
+            {
+                new IvfIndex(records, collection.Spec.Clusters).Write(index, records);
+            }
+            else
+            {
+                new HnswIndex(collection.Spec, records).Write(index, records);
+            }
+        }
         var pending = Path.Combine(path, MANIFEST);
         File.WriteAllText(pending, JsonSerializer.Serialize(header));
         File.Move(pending, Path.Combine(directory, MANIFEST), true);
@@ -82,9 +96,27 @@ public static class SnapshotStore
         {
             throw new InvalidDataException("Unexpected trailing metadata.");
         }
+        var indexPath = Path.Combine(path, INDEX);
+        if (header.Spec.Index != IndexType.Flat && File.Exists(indexPath))
+        {
+            try
+            {
+                using var index = new BinaryReader(File.OpenRead(indexPath));
+                var generation = header.Generation.ToByteArray();
+                if (index.ReadBytes(generation.Length).SequenceEqual(generation))
+                {
+                    collection.RestoreIndex(index);
+                }
+            }
+            catch (Exception ex) when (ex is EndOfStreamException or InvalidDataException)
+            {
+                collection.Rebuild();
+            }
+        }
         return collection;
     }
 
+    private const string INDEX = "index.bin";
     private const int VERSION = 1;
     private const uint MAGIC = 0x31564553;
     private const string MANIFEST = "collection.json";

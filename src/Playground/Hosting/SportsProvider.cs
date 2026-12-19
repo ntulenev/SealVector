@@ -16,6 +16,10 @@ internal sealed class SportsProvider : IEmbeddingProvider
         CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (texts.Any(string.IsNullOrWhiteSpace))
+        {
+            throw new ArgumentException("Enter non-empty labels.");
+        }
         if (space.Model == LOCAL)
         {
             return Task.FromResult(new EmbeddingBatch(texts.Select(t => Encode(t, space.Dimensions)).ToArray(), 0));
@@ -24,7 +28,21 @@ internal sealed class SportsProvider : IEmbeddingProvider
         {
             return Task.FromResult(new EmbeddingBatch(texts.Select(t => SportsSeed.Vectors[t].ToArray()).ToArray(), 0));
         }
-        return _live.GenerateBatchAsync(space, texts, token);
+        return GenerateLiveAsync(space, texts, token);
+    }
+
+    private async Task<EmbeddingBatch> GenerateLiveAsync(VectorSpace space, IReadOnlyList<string> texts,
+        CancellationToken token)
+    {
+        try
+        {
+            return await _live.GenerateBatchAsync(space, texts, token);
+        }
+        catch (InvalidOperationException)
+        {
+            throw new InvalidOperationException(
+                "Choose a captured label, use local-trigrams or restart with EnableOpenAI=true.");
+        }
     }
 
     private static float[] Encode(string text, int width)

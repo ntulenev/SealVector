@@ -5,6 +5,7 @@ let selected = 0
 export async function explore(base, records, info) {
   const panel = $('#explorer')
   panel.replaceChildren(node('p','Calculating projection…'))
+  if (!records.length) { panel.replaceChildren(node('p','Import records in Collections first.')); return }
   const points = await api(base + '/projection')
   const rows = new Map(records.map(row => [row.id,row]))
   const chart = node('div',null,'chart')
@@ -67,6 +68,7 @@ export async function compare(base, records) {
   const heading = node('div',null,'summary')
   heading.append(node('h2','Recall against Flat · K = 5'),run)
   panel.replaceChildren(node('p','Comparing local indexes…','empty'))
+  if (!records.length) { panel.replaceChildren(node('p','Import records in Collections first.','empty')); return }
   const rows = await api(base + '/benchmarks')
   const table = node('table')
   const header = node('tr')
