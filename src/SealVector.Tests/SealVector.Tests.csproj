@@ -12,6 +12,7 @@
     <ProjectReference Include="../SealVector.Logic/SealVector.Logic.csproj" />
     <ProjectReference Include="../SealVector.Persistence/SealVector.Persistence.csproj" />
     <ProjectReference Include="../SealVector/SealVector.csproj" />
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />

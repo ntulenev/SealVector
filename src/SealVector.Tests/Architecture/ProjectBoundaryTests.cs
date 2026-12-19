@@ -101,6 +101,7 @@ public sealed class ProjectBoundaryTests
         ["Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),
         ["SealVector.Tests"] = ([CORE, MODELS, PORTS, LOGIC, STORE, TRANSPORT, EMBEDDINGS, CLIENT,
             "Playground", "Sports"],
-            ["Microsoft.AspNetCore.Mvc.Testing", "Microsoft.NET.Test.Sdk", "xunit", "xunit.runner.visualstudio"])
+            ["coverlet.collector", "Microsoft.AspNetCore.Mvc.Testing", "Microsoft.NET.Test.Sdk",
+                "xunit", "xunit.runner.visualstudio"])
     };
 }
