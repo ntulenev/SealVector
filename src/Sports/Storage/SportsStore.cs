@@ -17,8 +17,11 @@ internal sealed class SportsStore : ISportsStore
     }
 
     /// <inheritdoc/>
-    public Task<Corpus> LoadCorpusAsync(CancellationToken token) =>
-        ReadFileAsync<Corpus>(Path.Combine(_assets, CORPUS), token);
+    public async Task<Corpus> LoadCorpusAsync(CancellationToken token)
+    {
+        var file = await ReadFileAsync<CorpusFile>(Path.Combine(_assets, CORPUS), token);
+        return file.Resolve();
+    }
 
     /// <inheritdoc/>
     public Task<string[]> LoadTranslationsAsync(CancellationToken token) =>
