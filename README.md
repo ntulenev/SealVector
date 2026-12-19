@@ -90,7 +90,7 @@ the default `teams` collection with live OpenAI access enabled. Only the OpenAI 
 Import a CSV or JSON file in **Collections**. The browser sends the rows to
 `POST /api/collections/teams/records`. For example, a batch can contain a supplied vector,
 a captured label like **Manchester United** and a new label like **Harbor Athletic**.
-Only **Harbor Athletic** needs a live embedding.
+On a cold cache, only **Harbor Athletic** needs a live embedding.
 
 ```mermaid
 sequenceDiagram
@@ -108,7 +108,8 @@ sequenceDiagram
     opt Rows without coordinates
         Write->>Router: Labels only
         Router->>Router: Reuse captured vectors
-        opt Uncaptured labels
+        Router->>Router: Check the host cache by model, width and exact label
+        opt Missing from replay and cache
             Router->>Provider: Batch missing labels
             Provider->>API: POST /v1/embeddings
             API-->>Provider: Vectors and token usage
@@ -148,6 +149,8 @@ sequenceDiagram
         Search->>Router: Embed query text
         alt Captured label such as Man Utd
             Router-->>Search: Saved vector, zero tokens
+        else Repeated live label in the host cache
+            Router-->>Search: Cached vector, zero tokens
         else New label such as Man Un
             Router->>Provider: Embed Man Un
             Provider->>API: POST /v1/embeddings
@@ -162,7 +165,10 @@ sequenceDiagram
     Index->>Index: Select candidates
     Index->>Index: Apply filters
     Index->>Index: Rank by cosine
-    Index-->>Search: Up to five scored teams
+    Index-->>Search: Filtered vector shortlist
+    opt Hybrid text search
+        Search->>Search: Combine label and vector similarity, then take top K
+    end
     Search-->>UI: Hits, timings and usage
     UI->>UI: Show ranked teams
 ```
@@ -171,6 +177,46 @@ sequenceDiagram
 [VectorIndex](src/SealVector.Models/Collections/VectorIndex.cs) scans all teams by default.
 IVF and HNSW narrow the candidate set before filtering and scoring. Stored teams stay on the server.
 In offline mode, an uncaptured label in this collection returns an error before writing or ranking.
+
+### Hybrid ranking and identity checks
+
+Vector ranking is the default. To try the hybrid scorer with the .NET client, run
+the Playground and use the same search endpoint with the optional flag.
+
+```csharp
+using SealVector.Client;
+
+using var http = new HttpClient { BaseAddress = new Uri("http://127.0.0.1:5274/") };
+var client = new VectorClient(http);
+var senior = new Dictionary<string, string> { ["age"] = "Senior", ["gender"] = "Men" };
+var request = new SearchRequest("Man Utd", TopK: 5, Filter: senior) { Hybrid = true };
+var result = await client.SearchAsync("teams", request);
+foreach (var hit in result.Hits)
+{
+    Console.WriteLine($"{hit.Text}  raw {hit.Score:F3}  label {hit.Hybrid!.Lexical:F3}  total {hit.Hybrid.Combined:F3}");
+}
+```
+
+The HTTP equivalent adds `"hybrid": true` to a text query. The index applies hard filters
+and returns up to `max(50, topK)` candidates. Hybrid mode accepts 1–100 results.
+[HybridRanking](src/SealVector.Models/Search/HybridRanking.cs) averages two signals
+and breaks ties by ordinal record ID. The original metric remains in `score`.
+
+* Vector similarity uses `(cosine + 1) / 2`, `0.5 + atan(dot) / π` or `1 / (1 + distance)`.
+* Label similarity uses one minus Levenshtein distance divided by the longer normalized
+  length. Case and punctuation are ignored. Empty normalized labels and labels over
+  256 UTF-16 code units contribute zero.
+
+This score orders candidates. It cannot certify identity or recover candidates outside
+the shortlist. In the compact replay, vector search placed 13 of 14 known teams first.
+Normalized hybrid placed 12 first. Both found 14 in the top five before squad filtering.
+
+Run `dotnet run --project src/Sports -- --hybrid` to check player names within a team
+and position, competition names within a sport and format, and compatible squad matches.
+Missing or ambiguous keys require review. Add `--review` to request paid chat review
+of unresolved team shortlists. For fixtures, import [events.json](examples/events.json)
+into a local-trigrams collection and filter on home, away, competition and UTC kickoff.
+The same clubs can play twice in one week.
 
 ### What goes to OpenAI
 
@@ -278,7 +324,11 @@ encapsulate the options validation, HTTP factory and decoder setup shown above.
 by the CLI flags. A replay-only run creates neither a live embedding provider nor a chat client.
 
 The Playground's [provider router](src/Playground/Embedding/SportsProvider.cs) reuses captured
-labels and sends only missing labels to OpenAI when enabled. The console example above calls
+labels and checks a [per-host cache](src/Playground/Embedding/CachedEmbeddings.cs)
+before calling OpenAI. It retains up to 256 exact labels of at most 512 UTF-16 code units
+and their vectors in memory, keyed by model and dimensions, until FIFO eviction or restart.
+Live batches share one gate so concurrent misses cannot double bill a successful fill.
+Unrelated live queries can wait behind a slow request. Failed responses are never stored. The console example above calls
 the hosted provider directly. Neither path needs a chat completion to compute similarity.
 
 The Sports experiment adds a separate, optional identity check. A high score alone could link
@@ -357,6 +407,9 @@ xychart-beta
     y-axis "Recall (%)" 0 --> 100
     bar [100, 30, 0, 100, 100, 99]
 ```
+
+At [one million players](docs/benchmarks/stress.csv) with 256 features, Int8 returned
+498 of 500 exact neighbors in 260 MB of vector payload. The narrow graph returned two.
 
 The [reliability report](docs/reliability.md) includes raw measurements, mutation
 testing, concurrency results and instructions for reproducing each run.

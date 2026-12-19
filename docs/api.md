@@ -90,6 +90,11 @@ the collection defaults. IVF counts only populated partitions toward the probe b
 Identical vectors can leave some trained partitions empty. Filters require all specified
 key-value pairs to match.
 The response includes `hits`, `embeddingMs`, `searchMs` and `tokens`.
+Add `"hybrid": true` to a text query with at most 100 results to rerank a filtered
+vector shortlist of up to `max(50, topK)` records. Each hit retains its raw `score`
+and adds `hybrid.vector`, `hybrid.lexical` and `hybrid.combined` in the range [0, 1].
+The last value determines rank, with ties sorted by ordinal ID. See the
+[scoring example](../README.md#hybrid-ranking-and-identity-checks).
 Missing attributes fail a filter. A hit includes ID, source text, metadata and raw score.
 Bad requests return 400, missing records 404, conflicts 409 and provider failures 502.
 The live server can send text to OpenAI and charge the configured account.
