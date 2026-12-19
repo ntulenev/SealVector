@@ -162,7 +162,7 @@ the new assemblies. Use NuGet restore or publish the consuming application to re
 ```sh
 dotnet build src -c Release
 dotnet test src/SealVector.Tests -c Release --no-build --collect "XPlat Code Coverage" --settings build/coverage.runsettings --results-directory artifacts/coverage
-pwsh -File build/coverage.ps1
+pwsh -File build/coverage.ps1 -MinimumBranchCoverage 95
 dotnet format src/SealVector.slnx whitespace --verify-no-changes --no-restore
 dotnet run -c Release --no-build --project src/Sports -- --compare --study
 pwsh -File build/verify-rules.ps1
@@ -175,7 +175,9 @@ npm test
 
 The test project uses Coverlet as a private build dependency. The coverage summary reads the newest
 Cobertura report under `artifacts/coverage`. CI uploads the XML and reports line and branch coverage
-for the eight libraries and two hosts. Browser tests, analyzer probes and the standalone benchmark
+for the eight libraries and two hosts. The build requires at least 95% branch coverage overall,
+calculated from the covered and total branch counts before rounding. Run the script without
+`-MinimumBranchCoverage` to print the report alone. Browser tests, analyzer probes and the standalone benchmark
 run separately and contribute no hits to these percentages.
 
 Playwright starts the app and refreshes the screenshots under docs. The publish check accepts

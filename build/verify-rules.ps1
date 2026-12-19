@@ -209,17 +209,20 @@ internal sealed class TeamError
     Test-Rule SealVector.Embeddings ($badProtocol.Replace('ReadToEndAsync(token)', 'ReadToEndAsync().WaitAsync(token)')) @(
         'SV015','SV019','SV021')
 
+    # Keep the registration local to the probe. SV017 correlates implementations across the project.
+    $standings = @('internal interface IStandings { }', 'internal sealed class Standings : IStandings { }')
     $di = @'
 using Microsoft.Extensions.DependencyInjection;
 
 internal static class Register
 {
-    internal static void Add(IServiceCollection services) => services.AddSingleton<IDisposable, MemoryStream>();
+    internal static void Add(IServiceCollection services) => services.AddSingleton<IStandings, Standings>();
 }
 '@
-    Test-Rule SealVector.Tests $di @()
+    Test-Rule SealVector.Tests ($standings + $di) @()
     Test-Rule SealVector.Tests @(
-        $di.Replace('IDisposable, MemoryStream', 'MemoryStream')
+        $standings
+        $di.Replace('IStandings, Standings', 'Standings')
         'interface ITeam { } interface ILeague { }'
         'partial class Club { internal const int COUNT = 2; internal int Size() => COUNT; }'
         'class Games { internal Task Play() => Task.Delay(50); }'
