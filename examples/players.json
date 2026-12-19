@@ -1,0 +1,98 @@
+[
+  {
+    "id": "player-0",
+    "text": "Alex Ward",
+    "metadata": {
+      "team": "Manchester United",
+      "position": "Goalkeeper"
+    }
+  },
+  {
+    "id": "player-1",
+    "text": "Jamie Park",
+    "metadata": {
+      "team": "Manchester United",
+      "position": "Forward"
+    }
+  },
+  {
+    "id": "player-2",
+    "text": "Maya Stone",
+    "metadata": {
+      "team": "Manchester United Women",
+      "position": "Goalkeeper"
+    }
+  },
+  {
+    "id": "player-3",
+    "text": "Lena Brooks",
+    "metadata": {
+      "team": "Manchester United Women",
+      "position": "Forward"
+    }
+  },
+  {
+    "id": "player-4",
+    "text": "Eli Ward",
+    "metadata": {
+      "team": "Manchester United U19",
+      "position": "Goalkeeper"
+    }
+  },
+  {
+    "id": "player-5",
+    "text": "Jo Carter",
+    "metadata": {
+      "team": "Manchester United U19",
+      "position": "Forward"
+    }
+  },
+  {
+    "id": "player-6",
+    "text": "Sam Gray",
+    "metadata": {
+      "team": "Manchester United U21",
+      "position": "Goalkeeper"
+    }
+  },
+  {
+    "id": "player-7",
+    "text": "Ari Scott",
+    "metadata": {
+      "team": "Manchester United U21",
+      "position": "Forward"
+    }
+  },
+  {
+    "id": "player-8",
+    "text": "Rory Hall",
+    "metadata": {
+      "team": "Manchester City",
+      "position": "Goalkeeper"
+    }
+  },
+  {
+    "id": "player-9",
+    "text": "Will Reed",
+    "metadata": {
+      "team": "Manchester City",
+      "position": "Forward"
+    }
+  },
+  {
+    "id": "player-10",
+    "text": "Dan Dale",
+    "metadata": {
+      "team": "Leeds United",
+      "position": "Goalkeeper"
+    }
+  },
+  {
+    "id": "player-11",
+    "text": "Sam Ward",
+    "metadata": {
+      "team": "Leeds United",
+      "position": "Forward"
+    }
+  }
+]

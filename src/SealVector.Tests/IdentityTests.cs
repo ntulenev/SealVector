@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+
 using Sports;
 
 namespace SealVector.Tests;
@@ -10,7 +11,10 @@ public sealed class IdentityTests
     {
         var attributes = new Dictionary<string, string>
         {
-            ["country"] = "England", ["sport"] = "Football", ["gender"] = "Men", ["age"] = "Senior"
+            ["country"] = "England",
+            ["sport"] = "Football",
+            ["gender"] = "Men",
+            ["age"] = "Senior"
         }.ToImmutableDictionary();
         var source = new Example("Man. Utd", "mun", attributes);
         var target = new Hit("mun", "Manchester United", attributes, 1);

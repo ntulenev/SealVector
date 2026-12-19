@@ -1,4 +1,5 @@
 using System.Diagnostics;
+
 using SealVector;
 using SealVector.Client;
 

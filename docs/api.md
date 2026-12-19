@@ -1,0 +1,146 @@
+# Embedded, HTTP and storage reference
+
+## Collections
+
+A collection fixes its model, dimension, metric and index. Use names matching
+`[a-z][a-z0-9_-]{0,63}`. Record keys are ordinal, case-sensitive, nonblank strings.
+Upserts replace the entire record. Imports validate all vectors before committing.
+The final occurrence of a duplicate ID wins. Reads return immutable documents.
+Concurrent reads and mutations take a per-collection lock. Embedding happens outside that lock.
+
+```csharp
+using SealVector;
+
+var spec = new CollectionSpec(new VectorSpace("text-embedding-3-small", 256),
+    DistanceMetric.Cosine, IndexType.Ivf, Clusters: 8, NProbe: 2);
+var teams = new VectorCollection(spec);
+```
+
+For text pass an `IEmbeddingProvider` to `UpsertAsync(provider, id, text, metadata)`
+or `SearchAsync(provider, query, topK, filter)`. A batch returns ordered vectors
+and token usage. A custom provider can run entirely offline. For an OpenAI example see
+[composition](../src/Sports/Hosting/Composition.cs) and [the runner](../src/Sports/Program.cs).
+Use raw vector operations without provider registration. Store raw vectors from the
+same embedding space as the collection.
+
+## Local HTTP server
+
+Run `dotnet run --project src/Playground -- --urls http://127.0.0.1:5274`.
+Every path below starts with `/api/collections`. Send JSON using camelCase.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/` | List names, settings and counts |
+| PUT | `/{name}` | Create from a collection definition |
+| DELETE | `/{name}` | Drop from memory |
+| POST | `/{name}/records` | Upsert a document array, returning billed token count |
+| GET | `/{name}/records` | List documents without vector payloads |
+| GET | `/{name}/record?id=mun` | Retrieve one document including coordinates |
+| DELETE | `/{name}/record?id=mun` | Remove one document |
+| POST | `/{name}/search` | Search by text or vector |
+| GET | `/{name}/projection` | Two-dimensional PCA points |
+| GET | `/{name}/benchmarks` | Local comparison for the selected collection |
+
+A typical definition follows. Metrics are 0 cosine, 1 dot product and 2 Euclidean.
+Indexes are 0 Flat, 1 IVF and 2 HNSW. The host allows widths through 8,192.
+Interactive analysis accepts 1–2,000 documents.
+
+```json
+{
+  "space": { "model": "local-trigrams", "dimensions": 256 },
+  "metric": 0, "index": 2, "clusters": 8, "nProbe": 2,
+  "m": 12, "efConstruction": 64, "efSearch": 32
+}
+```
+
+The `custom` model accepts explicit vectors. Import JSON with rows like
+`{"id":"mun","text":"Manchester United","vector":[1,0],"metadata":{"age":"Senior"}}`
+into a two-dimensional collection. CSV requires id and text. Other columns are
+metadata strings. CSV imports need a text provider. An existing row with the same
+identifier is replaced. Enter a JSON array in the query field for vector search.
+
+```sh
+curl -s http://127.0.0.1:5274/api/collections/teams/search \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"Man Utd","topK":5,"filter":{"gender":"Men","age":"Senior"}}'
+```
+
+Supply exactly one of `text` or `vector`. Optional `probes` and `efSearch` override
+the collection defaults. Filters require all specified key-value pairs to match.
+The response includes `hits`, `embeddingMs`, `searchMs` and `tokens`.
+Missing attributes fail a filter. A hit includes ID, source text, metadata and raw score.
+Bad requests return 400, missing records 404, conflicts 409 and provider failures 502.
+The live server can send text to OpenAI and charge the configured account.
+Keep it bound to loopback. The server does not implement authentication or quotas.
+
+## Typed SDK
+
+```csharp
+using SealVector;
+using SealVector.Client;
+
+using var http = new HttpClient { BaseAddress = new Uri("http://127.0.0.1:5274/") };
+var client = new VectorClient(http);
+await client.CreateAsync("clubs", new CollectionSpec(new VectorSpace("custom", 2)));
+await client.UpsertAsync("clubs", [new Document("mun", "Manchester United", Vector: [1, 0])]);
+var response = await client.SearchAsync("clubs", new SearchRequest(Vector: [1, 0]));
+Console.WriteLine(response.Hits[0].Text);
+await client.DeleteAsync("clubs", "mun");
+await client.DropAsync("clubs");
+```
+
+## Snapshot format v1
+
+Call `SnapshotStore.Save(root, name, collection)` and `SnapshotStore.Load(root, name)`
+from embedded code. Use a trusted writable root. The root contains one folder per collection.
+The manifest `collection.json` stores format version, complete settings, count and a generation GUID.
+All data files live in the generation folder. A save closes the files before replacing the
+manifest. Obsolete generations are retained. The API offers no automatic cleanup or write-ahead log.
+
+| File | Encoding |
+| --- | --- |
+| `vectors.bin` | Little-endian UInt32 magic 0x31564553, Int32 version, width and row count, then row-major IEEE Float32 |
+| `metadata.jsonl` | UTF-8, one JSON object per vector with position, key, label and attributes |
+| `index.bin` | Optional derived cache, starting with the 16 generation bytes in .NET GUID order |
+
+The IVF cache stores every centroid followed by its list length and zero-based row indices.
+The graph cache stores levels in row order followed by adjacency counts and neighbor indices
+for each row and layer. Counts, levels and indices are Int32. A missing or truncated cache can
+be rebuilt. Snapshots compact deleted vertices by constructing a fresh graph. An approximate
+ranking may therefore change after loading a graph that previously contained tombstones.
+The vector file and labels are authoritative. Structural checks detect inconsistent headers,
+lengths and row positions. There is no checksum for arbitrary byte corruption.
+
+## Packages
+
+```sh
+dotnet pack src/SealVector -c Release -o artifacts/packages
+dotnet pack src/SealVector.Client -c Release -o artifacts/packages
+dotnet pack src/SealVector.Embeddings -c Release -o artifacts/packages
+```
+
+Use the output directory as a local NuGet source alongside nuget.org. The SDK and embedding
+adapter reference the core package. The Roslyn project remains a private build dependency.
+
+## Verification
+
+```sh
+dotnet build src -c Release
+dotnet test src/SealVector.Tests -c Release --no-build
+pwsh -File build/verify-rules.ps1
+pwsh -File build/verify-publish.ps1
+cd tests
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Playwright starts the app and refreshes the screenshots under docs. The publish check accepts
+`-Live` to test an uncached name with a configured API key. The rules script also accepts
+`-MSBuild` followed by the full Visual Studio MSBuild executable path.
+
+The analyzer targets netstandard2.0. Shared targets add it after evaluating `IsTestProject`.
+A bootstrap compilation lets the project analyze itself. Tests retain the dependency,
+ordering and single-type rules. They allow undocumented declarations and literal test data.
+Keep raw configuration in `Hosting/Composition.cs`. Validate options on startup. See
+[diagnostics](../src/Rules/AnalyzerReleases.Shipped.md) for all rule IDs.

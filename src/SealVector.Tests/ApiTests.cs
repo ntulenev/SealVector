@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Testing;
+
 using SealVector.Client;
 
 namespace SealVector.Tests;

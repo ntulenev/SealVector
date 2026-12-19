@@ -1,6 +1,8 @@
 using System.Buffers;
 using System.IO.MemoryMappedFiles;
+
 using BenchmarkDotNet.Attributes;
+
 using SealVector;
 
 namespace Benchmarks;

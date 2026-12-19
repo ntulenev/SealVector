@@ -1,54 +1,54 @@
 text-embedding-3-small / 256D / 177 source tokens / live=False
 Unit vector check: max difference 0.0005863, Top-5 changes 0
 Embeddings: Top-1 13/14, Top-5 14/14
-Manchester United -> Manchester United
+Manchester United (expected mun-w) -> Manchester United
 Levenshtein: Top-1 11/14, Top-5 13/14
-Man Utd -> Atlanta United, MUFC -> Bayern Munich, Manchester United -> Manchester United
+Man Utd (expected mun) -> Atlanta United, MUFC (expected mun) -> Bayern Munich, Manchester United (expected mun-w) -> Manchester United
 Hybrid: Top-1 12/14, Top-5 14/14
-MUFC -> United FC, Manchester United -> Manchester United
+MUFC (expected mun) -> United FC, Manchester United (expected mun-w) -> Manchester United
 Rules: correct 4/4, deferred 12, false links on absent 0
-Cosine p95 9.30 us
-DotProduct p95 7.70 us
+Cosine p95 11.90 us
+DotProduct p95 8.50 us
 Variant | recall | p50 us | p95 us | vector bytes | build allocated | build ms
-Flat | 1.0000 | 2.90 | 8.60 | 24576 | 2392 | 0.479
-IVF · p1 | 0.4125 | 2.10 | 23.00 | 24576 | 14264 | 6.507
-IVF · p2 | 0.6750 | 2.70 | 15.30 | 24576 | 14240 | 0.429
-IVF · p8 | 1.0000 | 4.20 | 17.70 | 24576 | 14240 | 0.085
-HNSW · 4/24/8 | 0.9875 | 6.50 | 12.00 | 24576 | 75936 | 23.456
-HNSW · 4/24/32 | 1.0000 | 12.80 | 19.00 | 24576 | 75512 | 0.211
-HNSW · 12/24/32 | 1.0000 | 15.10 | 17.70 | 24576 | 81160 | 0.346
-HNSW · 12/64/32 | 1.0000 | 14.60 | 15.70 | 24576 | 80912 | 0.167
-HNSW · churn | 1.0000 | 18.40 | 20.80 | 24576 | 28976 | 0.601
-HNSW · rebuilt | 1.0000 | 17.70 | 65.80 | 24576 | 78496 | 0.150
-Packed · Float32 | 1.0000 | 3.10 | 4.30 | 24576 | 30736 | 11.556
-Packed · Half | 1.0000 | 12.00 | 13.30 | 12288 | 18424 | 0.132
-Packed · Int8 | 1.0000 | 7.00 | 8.30 | 6240 | 12376 | 0.059
+Flat | 1.0000 | 3.50 | 25.80 | 24576 | 2392 | 0.650
+IVF · p1 | 0.4125 | 2.80 | 9.30 | 24576 | 14264 | 9.261
+IVF · p2 | 0.6750 | 3.70 | 12.90 | 24576 | 14240 | 0.144
+IVF · p8 | 1.0000 | 4.60 | 11.30 | 24576 | 14240 | 0.074
+HNSW · 4/24/8 | 0.9875 | 11.10 | 32.60 | 24576 | 75936 | 36.816
+HNSW · 4/24/32 | 1.0000 | 16.20 | 27.40 | 24576 | 75512 | 0.266
+HNSW · 12/24/32 | 1.0000 | 18.50 | 22.30 | 24576 | 81160 | 0.219
+HNSW · 12/64/32 | 1.0000 | 19.20 | 23.80 | 24576 | 80912 | 0.183
+HNSW · churn | 1.0000 | 25.10 | 30.90 | 24576 | 28976 | 0.894
+HNSW · rebuilt | 1.0000 | 18.60 | 20.90 | 24576 | 78496 | 0.184
+Packed · Float32 | 1.0000 | 3.80 | 4.80 | 24576 | 30736 | 4.223
+Packed · Half | 1.0000 | 14.90 | 15.70 | 12288 | 18424 | 0.111
+Packed · Int8 | 1.0000 | 8.80 | 9.70 | 6240 | 12376 | 0.074
 Partition sizes: 7, 2, 4, 1, 1, 1, 4, 4
 2D Euclidean recall against original Euclidean: 0.6250
 Synthetic player features: 1000 x 64, 50 queries, seed 101
 Variant | recall | p50 us | p95 us | vector bytes | build allocated | build ms
-Flat | 1.0000 | 29.20 | 34.00 | 256000 | 110336 | 0.119
-IVF · p1 | 0.3120 | 6.70 | 12.50 | 256000 | 157680 | 4.223
-IVF · p2 | 0.4920 | 12.30 | 40.20 | 256000 | 157680 | 5.419
-IVF · p8 | 1.0000 | 30.70 | 42.30 | 256000 | 157928 | 3.428
-HNSW · 4/24/8 | 0.1880 | 12.50 | 36.10 | 256000 | 13531064 | 45.917
-HNSW · 4/24/32 | 0.4400 | 27.70 | 66.40 | 256000 | 13531312 | 33.302
-HNSW · 12/24/32 | 0.8880 | 49.90 | 76.40 | 256000 | 19964008 | 53.121
-HNSW · 12/64/32 | 0.9120 | 44.70 | 62.40 | 256000 | 38771344 | 78.163
-HNSW · churn | 0.8720 | 46.50 | 65.70 | 256000 | 10016656 | 17.883
-HNSW · rebuilt | 0.9120 | 47.50 | 78.80 | 256000 | 38660736 | 84.473
-Packed · Float32 | 1.0000 | 34.80 | 40.50 | 256000 | 384376 | 0.376
-Packed · Half | 1.0000 | 128.10 | 156.80 | 128000 | 256376 | 0.782
-Packed · Int8 | 0.9920 | 63.20 | 77.30 | 68000 | 196376 | 0.583
+Flat | 1.0000 | 36.70 | 66.60 | 256000 | 110336 | 0.120
+IVF · p1 | 0.3120 | 7.20 | 8.50 | 256000 | 157680 | 4.548
+IVF · p2 | 0.4920 | 12.90 | 24.70 | 256000 | 157680 | 4.527
+IVF · p8 | 1.0000 | 48.00 | 140.50 | 256000 | 157928 | 4.965
+HNSW · 4/24/8 | 0.1880 | 15.40 | 25.10 | 256000 | 13531064 | 41.738
+HNSW · 4/24/32 | 0.4400 | 38.10 | 65.00 | 256000 | 13531312 | 34.251
+HNSW · 12/24/32 | 0.8880 | 65.40 | 188.60 | 256000 | 19964008 | 54.591
+HNSW · 12/64/32 | 0.9120 | 64.00 | 102.20 | 256000 | 38771344 | 117.445
+HNSW · churn | 0.9000 | 73.90 | 123.10 | 256000 | 10016904 | 28.156
+HNSW · rebuilt | 0.9120 | 59.70 | 86.10 | 256000 | 38660736 | 104.131
+Packed · Float32 | 1.0000 | 46.20 | 86.60 | 256000 | 384376 | 0.487
+Packed · Half | 1.0000 | 152.20 | 242.00 | 128000 | 256376 | 0.675
+Packed · Int8 | 0.9920 | 82.30 | 117.00 | 68000 | 196376 | 0.940
 Partition sizes: 117, 141, 148, 124, 121, 88, 141, 120
 2D Euclidean recall against original Euclidean: 0.0106
 Context and translation tokens 673
 With context: Top-1 14/14, Top-5 14/14
 
 English to translated: Top-1 13/24, Top-5 17/24
-Manchester United U21 -> FC United of Manchester, Manchester City -> Manchester United, Leeds United -> United FC, Newcastle United -> United FC, West Ham United -> Chelsea, Sheffield United -> United FC, Cambridge United -> Chelsea, D.C. United -> Chelsea, Atlanta United -> Chelsea, Melbourne United -> Chelsea, Paris Saint-Germain -> Manchester United
+Manchester United U21 (expected mun-21) -> FC United of Manchester, Manchester City (expected mci) -> Manchester United, Leeds United (expected lee) -> United FC, Newcastle United (expected new) -> United FC, West Ham United (expected whu) -> Chelsea, Sheffield United (expected shu) -> United FC, Cambridge United (expected cam) -> Chelsea, D.C. United (expected dc) -> Chelsea, Atlanta United (expected atl) -> Chelsea, Melbourne United (expected mu) -> Chelsea, Paris Saint-Germain (expected psg) -> Manchester United
 Translated to English: Top-1 21/24, Top-5 23/24
-Sheffield United -> Newcastle United, Cambridge United -> Melbourne United, D.C. United -> Newcastle United
+Sheffield United (expected shu) -> Newcastle United, Cambridge United (expected cam) -> Melbourne United, D.C. United (expected dc) -> Newcastle United
 Man Utd                   expected=mun     rank=1 nearest=Manchester United
   0.86713  Manchester United               confirmed alias
   0.72500  Manchester United Women         gender
@@ -73,14 +73,14 @@ Paris SG                  expected=psg     rank=1 nearest=Paris Saint-Germain
 text-embedding-3-small / 512D / 177 source tokens / live=False
 Unit vector check: max difference 0.0004723, Top-5 changes 0
 Embeddings: Top-1 13/14, Top-5 14/14
-Manchester United -> Manchester United
+Manchester United (expected mun-w) -> Manchester United
 Levenshtein: Top-1 11/14, Top-5 13/14
-Man Utd -> Atlanta United, MUFC -> Bayern Munich, Manchester United -> Manchester United
+Man Utd (expected mun) -> Atlanta United, MUFC (expected mun) -> Bayern Munich, Manchester United (expected mun-w) -> Manchester United
 Hybrid: Top-1 13/14, Top-5 14/14
-Manchester United -> Manchester United
+Manchester United (expected mun-w) -> Manchester United
 Rules: correct 4/4, deferred 12, false links on absent 0
-Cosine p95 5.00 us
-DotProduct p95 4.00 us
+Cosine p95 10.30 us
+DotProduct p95 12.70 us
 Man Utd                   expected=mun     rank=1 nearest=Manchester United
   0.86161  Manchester United               confirmed alias
   0.71230  FC United of Manchester         review
@@ -105,14 +105,14 @@ Paris SG                  expected=psg     rank=1 nearest=Paris Saint-Germain
 text-embedding-3-small / 1536D / 177 source tokens / live=False
 Unit vector check: max difference 0.0005479, Top-5 changes 0
 Embeddings: Top-1 13/14, Top-5 14/14
-Manchester United -> Manchester United
+Manchester United (expected mun-w) -> Manchester United
 Levenshtein: Top-1 11/14, Top-5 13/14
-Man Utd -> Atlanta United, MUFC -> Bayern Munich, Manchester United -> Manchester United
+Man Utd (expected mun) -> Atlanta United, MUFC (expected mun) -> Bayern Munich, Manchester United (expected mun-w) -> Manchester United
 Hybrid: Top-1 13/14, Top-5 14/14
-Manchester United -> Manchester United
+Manchester United (expected mun-w) -> Manchester United
 Rules: correct 4/4, deferred 12, false links on absent 0
-Cosine p95 13.50 us
-DotProduct p95 10.20 us
+Cosine p95 17.90 us
+DotProduct p95 16.60 us
 Man Utd                   expected=mun     rank=1 nearest=Manchester United
   0.84991  Manchester United               confirmed alias
   0.68537  FC United of Manchester         review
@@ -137,14 +137,14 @@ Paris SG                  expected=psg     rank=1 nearest=Paris Saint-Germain
 text-embedding-3-large / 256D / 177 source tokens / live=False
 Unit vector check: max difference 0.0007759, Top-5 changes 0
 Embeddings: Top-1 12/14, Top-5 14/14
-MUFC -> United FC, Manchester United -> Manchester United
+MUFC (expected mun) -> United FC, Manchester United (expected mun-w) -> Manchester United
 Levenshtein: Top-1 11/14, Top-5 13/14
-Man Utd -> Atlanta United, MUFC -> Bayern Munich, Manchester United -> Manchester United
+Man Utd (expected mun) -> Atlanta United, MUFC (expected mun) -> Bayern Munich, Manchester United (expected mun-w) -> Manchester United
 Hybrid: Top-1 12/14, Top-5 14/14
-MUFC -> United FC, Manchester United -> Manchester United
+MUFC (expected mun) -> United FC, Manchester United (expected mun-w) -> Manchester United
 Rules: correct 4/4, deferred 12, false links on absent 0
-Cosine p95 4.70 us
-DotProduct p95 3.10 us
+Cosine p95 4.50 us
+DotProduct p95 4.90 us
 Man Utd                   expected=mun     rank=1 nearest=Manchester United
   0.92181  Manchester United               confirmed alias
   0.81118  United FC                       country

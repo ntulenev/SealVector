@@ -1,0 +1,36 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: dotnet build src -c Release
+      - run: dotnet test src/SealVector.Tests -c Release --no-build
+      - run: dotnet format src/SealVector.slnx whitespace --verify-no-changes --no-restore
+      - run: dotnet run -c Release --no-build --project src/Sports -- --compare --study
+      - run: pwsh -File build/verify-rules.ps1
+      - run: pwsh -File build/verify-publish.ps1
+      - name: Test the browser workflow
+        working-directory: tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+      - name: Pack libraries
+        run: |
+          dotnet pack src/SealVector -c Release -o artifacts/packages
+          dotnet pack src/SealVector.Embeddings -c Release -o artifacts/packages
+          dotnet pack src/SealVector.Client -c Release -o artifacts/packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/packages/*.nupkg
