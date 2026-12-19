@@ -27,12 +27,7 @@ public sealed class OpenAiProvider : IEmbeddingProvider
         CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        ArgumentNullException.ThrowIfNull(texts);
-        ArgumentNullException.ThrowIfNull(space);
-        if (!OpenAiOptions.Supports(space) || texts.Count == 0 || texts.Any(string.IsNullOrWhiteSpace))
-        {
-            throw new ArgumentException("Expected a supported vector space and non-empty labels.");
-        }
+        var payload = new EmbeddingRequest(space, texts);
         if (string.IsNullOrWhiteSpace(_key))
         {
             throw new InvalidOperationException("Set OPENAI_API_KEY to enable hosted embeddings.");
@@ -40,23 +35,16 @@ public sealed class OpenAiProvider : IEmbeddingProvider
         using var client = _clients.CreateClient(nameof(OpenAiProvider));
         using var request = new HttpRequestMessage(HttpMethod.Post, ENDPOINT)
         {
-            Content = JsonContent.Create(new
-            {
-                model = space.Model,
-                dimensions = space.Dimensions,
-                input = texts,
-                encoding_format = FORMAT
-            })
+            Content = JsonContent.Create(payload)
         };
         request.Headers.Authorization = new AuthenticationHeaderValue(SCHEME, _key);
         using var response = await client.SendAsync(request, token);
         response.EnsureSuccessStatusCode();
-        return await _decoder.DecodeAsync(response.Content, texts.Count, space.Dimensions, token);
+        return await _decoder.DecodeAsync(response.Content, payload.Input.Length, payload.Dimensions, token);
     }
 
     private const string ENDPOINT = "https://api.openai.com/v1/embeddings";
     private const string SCHEME = "Bearer";
-    private const string FORMAT = "float";
     private readonly string? _key;
     private readonly IHttpClientFactory _clients;
     private readonly IEmbeddingDecoder _decoder;

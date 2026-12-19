@@ -1,0 +1,83 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+
+using Microsoft.Extensions.DependencyInjection;
+
+using SealVector.Embeddings;
+
+namespace SealVector.Tests;
+
+public sealed class ProviderRequestTests
+{
+    [Fact]
+    public async Task RequestOwnsItsInputsUntilDecodingCompletesAsync()
+    {
+        var labels = new List<string> { "Harbor Athletic", "York City" };
+        async Task<HttpResponseMessage> RespondAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            labels.Clear();
+            var content = Assert.IsAssignableFrom<HttpContent>(request.Content);
+            var body = await content.ReadFromJsonAsync<JsonElement>(token);
+            Assert.Equal(["Harbor Athletic", "York City"],
+                body.GetProperty("input").EnumerateArray().Select(value => value.GetString()));
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""
+                    {"data":[{"index":1,"embedding":[0,1]},{"index":0,"embedding":[1,0]}],"usage":{"prompt_tokens":4}}
+                    """)
+            };
+        }
+        await using var container = Build(RespondAsync);
+        var provider = container.GetRequiredService<IEmbeddingProvider>();
+        var result = await provider.GenerateBatchAsync(new(OpenAiOptions.SMALL, 2), labels, default);
+        Assert.Equal(4, result.InputTokens);
+        Assert.Equal([1f, 0f], result.Vectors[0]);
+        Assert.Equal([0f, 1f], result.Vectors[1]);
+    }
+
+    [Theory]
+    [InlineData("custom", 2, "York City")]
+    [InlineData("text-embedding-3-small", 1537, "York City")]
+    [InlineData("text-embedding-3-large", 3073, "York City")]
+    [InlineData("text-embedding-3-small", 256, " ")]
+    public async Task InvalidInputFailsBeforeTransportAsync(string model, int width, string label)
+    {
+        await using var container = Build((_, _) => throw new InvalidOperationException("Unexpected HTTP call."));
+        var provider = container.GetRequiredService<IEmbeddingProvider>();
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            provider.GenerateBatchAsync(new(model, width), [label], default));
+    }
+
+    [Fact]
+    public async Task CallerCancellationReachesPendingTransportAsync()
+    {
+        using var source = new CancellationTokenSource();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        async Task<HttpResponseMessage> WaitAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            entered.SetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            throw new InvalidOperationException("Transport completed without cancellation.");
+        }
+        await using var container = Build(WaitAsync);
+        var provider = container.GetRequiredService<IEmbeddingProvider>();
+        var pending = provider.GenerateAsync(new(OpenAiOptions.LARGE, 256), "York City", source.Token);
+        await entered.Task.WaitAsync(_deadline);
+        await source.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending.WaitAsync(_deadline));
+    }
+
+    private static ServiceProvider Build(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send)
+    {
+        var services = new ServiceCollection();
+        services.AddOpenAiAccess("test-key");
+        services.AddEmbeddingTransport();
+        services.AddHttpClient(nameof(OpenAiProvider))
+            .ConfigurePrimaryHttpMessageHandler(() => new EmbeddingHandler(send));
+        services.AddSingleton<IEmbeddingProvider, OpenAiProvider>();
+        return services.BuildServiceProvider();
+    }
+
+    private static readonly TimeSpan _deadline = TimeSpan.FromSeconds(10);
+}

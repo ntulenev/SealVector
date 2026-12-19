@@ -7,6 +7,23 @@ namespace SealVector.Tests;
 public sealed class EmbeddingTests
 {
     [Theory]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("""{"data":[],"usage":{"prompt_tokens":0}}""")]
+    [InlineData("""{"data":[{"index":0,"embedding":[1,0]}]}""")]
+    [InlineData("""{"data":[{"index":0,"embedding":[1,0]}],"usage":{"prompt_tokens":-1}}""")]
+    [InlineData("""{"data":[{"embedding":[1,0]}],"usage":{"prompt_tokens":1}}""")]
+    [InlineData("""{"data":[{"index":0,"embedding":[1]}],"usage":{"prompt_tokens":1}}""")]
+    [InlineData("""{"data":[{"index":0,"embedding":null}],"usage":{"prompt_tokens":1}}""")]
+    public async Task RejectsMissingUsageAndMalformedCoordinatesAsync(string body)
+    {
+        using var content = new StringContent(body);
+        using var host = TestHost.Build();
+        var decoder = host.Services.GetRequiredService<IEmbeddingDecoder>();
+        await Assert.ThrowsAsync<InvalidDataException>(() => decoder.DecodeAsync(content, 1, 2, default));
+    }
+
+    [Theory]
     [InlineData(0, true)]
     [InlineData(1, false)]
     [InlineData(-1, false)]
