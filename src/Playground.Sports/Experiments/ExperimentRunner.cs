@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Options;
+
 using SealVector;
 
 namespace Sports;
@@ -19,12 +21,22 @@ internal sealed class ExperimentRunner : IExperimentRunner
     /// <param name="reviewers">
     /// One reviewer when chat review is enabled.
     /// </param>
+    /// <param name="report">
+    /// Presentation destination for measurements and matching decisions.
+    /// </param>
+    /// <param name="spaces">
+    /// Vector spaces selected at host composition.
+    /// </param>
     public ExperimentRunner(ISportsStore store, IEnumerable<IEmbeddingProvider> providers,
-        IEnumerable<ITeamReviewer> reviewers)
+        IEnumerable<ITeamReviewer> reviewers, IExperimentReport report, IOptions<ExperimentSpaces> spaces)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(providers);
         ArgumentNullException.ThrowIfNull(reviewers);
+        ArgumentNullException.ThrowIfNull(report);
+        ArgumentNullException.ThrowIfNull(spaces);
+        _report = report;
+        _spaces = spaces.Value;
         _store = store;
         _provider = providers.SingleOrDefault();
         _reviewer = reviewers.SingleOrDefault();
@@ -47,37 +59,36 @@ internal sealed class ExperimentRunner : IExperimentRunner
             : null;
         if (plan.Hybrid)
         {
-            Evaluation.ShowIdentities(corpus);
+            Evaluation.ShowIdentities(corpus, _report);
         }
         var labels = corpus.Labels();
-        foreach (var space in plan.Spaces())
+        foreach (var space in _spaces.Select(plan.Compare))
         {
             token.ThrowIfCancellationRequested();
             var batch = live is not null
                 ? await RefreshAsync(live, space, labels, [], token)
                 : await _store.ReadAsync(space, labels, 0, token);
             token.ThrowIfCancellationRequested();
-            Console.WriteLine($"{space.Model} / {space.Dimensions}D / {batch.InputTokens} source tokens " +
-                $"/ live={plan.Live}");
+            _report.Batch(space, batch.InputTokens, plan.Live);
             var vectors = labels.Zip(batch.Vectors).ToDictionary();
             var teams = corpus.Teams.Select(t =>
                 new VectorRecord(t.Id.Value, t.Text, vectors[t.Text], t.Squad.Attributes())).ToArray();
             var queries = corpus.Queries.Select(q => vectors[q.Text]).ToArray();
             if (plan.Study)
             {
-                Evaluation.Report(corpus.Queries, teams, queries, space);
-                if (space == ExperimentPlan.Primary)
+                Evaluation.Report(corpus.Queries, teams, queries, space, _report);
+                if (space == _spaces.Primary)
                 {
                     await StudyPrimaryAsync(corpus, teams, queries, extra, token);
                 }
             }
-            if (space == ExperimentPlan.Primary && _reviewer is not null)
+            if (space == _spaces.Primary && _reviewer is not null)
             {
-                await ReviewReport.RunAsync(_reviewer, corpus.Queries, teams, queries, Console.Out, token,
+                await ReviewReport.RunAsync(_reviewer, corpus.Queries, teams, queries, _report, token,
                     plan.Hybrid);
             }
             token.ThrowIfCancellationRequested();
-            Evaluation.ShowRankings(corpus.Queries, teams, queries, plan.Hybrid);
+            Evaluation.ShowRankings(corpus.Queries, teams, queries, plan.Hybrid, _report);
         }
     }
 
@@ -85,17 +96,17 @@ internal sealed class ExperimentRunner : IExperimentRunner
         TranslationRefresh? refresh, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var space = ExperimentPlan.Primary;
-        Study.Indexes(space, teams, queries);
+        var space = _spaces.Primary;
+        Study.Indexes(space, teams, queries, _report);
         token.ThrowIfCancellationRequested();
-        Study.Synthetic();
+        Study.Synthetic(_report);
         token.ThrowIfCancellationRequested();
         var inputs = Study.ContextLabels(corpus);
         var extra = refresh is null
             ? await _store.ReadAsync(space, inputs, teams.Length, token)
             : await RefreshAsync(refresh.Provider, space, inputs, refresh.Translations, token);
         token.ThrowIfCancellationRequested();
-        Study.Extras(corpus, teams, inputs.Length, extra);
+        Study.Extras(corpus, teams, inputs.Length, extra, _report);
     }
 
     private async Task<string[]> LoadTranslationsAsync(int teamCount, CancellationToken token)
@@ -116,10 +127,12 @@ internal sealed class ExperimentRunner : IExperimentRunner
     {
         var batch = await provider.GenerateBatchAsync(space, [.. labels, .. translations], token);
         token.ThrowIfCancellationRequested();
-        await _store.SaveAsync(new Replay(space, labels, batch), translations.Length, token);
+        await _store.SaveAsync(space, labels, batch, translations.Length, token);
         return batch;
     }
 
+    private readonly IExperimentReport _report;
+    private readonly ExperimentSpaces _spaces;
     private readonly ISportsStore _store;
     private readonly IEmbeddingProvider? _provider;
     private readonly ITeamReviewer? _reviewer;

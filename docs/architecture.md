@@ -86,6 +86,8 @@ sequenceDiagram
     end
 ```
 
+The resolver passes the incoming spelling to search. Only the captured embedding adapter
+looks up the bundled transliteration of Bayern München. Other providers receive the original label.
 The [resolver](../src/SealVector.Resolution/Matching/TeamResolver.cs) considers at most
 100 ranked teams. The [reviewer](../src/SealVector.Resolution/Adapters/ChatTeamReviewer.cs)
 uses `gpt-4.1-mini` for explicitly requested reviews. It cannot change a catalog record.
@@ -250,7 +252,10 @@ state and validate graph topology or partition membership before accepting it. T
 `SnapshotStore.Save` and `Load` methods delegate to this adapter.
 See [the API guide](api.md) for the file format and recovery limits.
 
-The Playground.Sports host injects `ISportsStore`. A local cache takes precedence over bundled compressed
+The runner passes a vector space, public labels and an embedding batch to
+[ISportsStore](../src/Playground.Sports/Experiments/ISportsStore.cs).
+[SportsStore](../src/Playground.Sports/Storage/SportsStore.cs) owns the replay file representation
+and snapshots labels and coordinates before writing. A local cache takes precedence over bundled compressed
 fixtures. A mismatched cache fails explicitly. Reads verify the model, width, ordered labels and
 batch shape. Translated labels stay private, so the extra replay checks their count and dimensions.
 Refresh it when translations change. A temporary file protects the previous cache during writes.
@@ -260,8 +265,11 @@ submitting any labels, even when `--live` also refreshes the base roster. The tr
 go to the embedding provider along with the context labels. Only the context labels and the
 resulting vectors and token count go into the extra replay.
 
-The [experiment plan](../src/Playground.Sports/Experiments/ExperimentPlan.cs) selects the model and width
-for each run. Comparison mode evaluates all four spaces. Index experiments, translation tests
+The [host](../src/Playground.Sports/Hosting/Composition.cs) supplies typed vector spaces and
+registers [TextExperimentReport](../src/Playground.Sports/Reporting/TextExperimentReport.cs).
+The workflow reports rankings and measurements through `IExperimentReport`.
+Only the host selects OpenAI models and the text output destination.
+Comparison mode evaluates all four spaces. Index experiments, translation tests
 and chat review run only on the primary 256-dimensional space. Playground.Sports measures `VectorIndex`
 directly so it needs no dependency on the embedded catalog facade.
 

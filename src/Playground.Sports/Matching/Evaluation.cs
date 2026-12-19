@@ -15,14 +15,16 @@ internal static class Evaluation
     /// <param name="corpus">
     /// Validated teams, competitions, players and example queries.
     /// </param>
-    internal static void ShowIdentities(Corpus corpus)
+    /// <param name="report">
+    /// Presentation destination for the computed results.
+    /// </param>
+    internal static void ShowIdentities(Corpus corpus, IExperimentReport report)
     {
         var players = corpus.Players.Count(p =>
             IdentityRules.ConfirmPlayer(p.Text, p.Team, p.Position, corpus.Players) == p.Id);
         var competitions = corpus.Championships.Count(c =>
             IdentityRules.ConfirmChampionship(c.Text, c.Sport, c.Format, corpus.Championships) == c.Id);
-        Console.WriteLine($"Unique roster keys: players {players}/{corpus.Players.Length}, " +
-            $"championships {competitions}/{corpus.Championships.Length}");
+        report.Roster(players, corpus.Players.Length, competitions, corpus.Championships.Length);
     }
 
     /// <summary>
@@ -40,8 +42,11 @@ internal static class Evaluation
     /// <param name="hybrid">
     /// Whether to combine text and vector scores.
     /// </param>
+    /// <param name="report">
+    /// Presentation destination for the computed results.
+    /// </param>
     internal static void ShowRankings(IReadOnlyList<Example> cases, IReadOnlyList<VectorRecord> teams,
-        float[][] queries, bool hybrid)
+        float[][] queries, bool hybrid, IExperimentReport report)
     {
         for (var i = 0; i < cases.Count; i++)
         {
@@ -53,30 +58,27 @@ internal static class Evaluation
                     DistanceMetric.Cosine, K);
                 if (hits.Length == 0)
                 {
-                    Console.WriteLine($"{query.Text,-25} manual review required");
+                    report.Deferred(query.Source);
                     continue;
                 }
             }
             var rank = Array.FindIndex(hits, h => h.Id == query.Expected?.Value) + 1;
-            Console.WriteLine($"{query.Text,-25} expected={query.Expected?.Value,-7} rank={rank} " +
-                $"nearest={hits[0].Text}");
+            report.Rank(query, rank, hits[0]);
             if (i == 0)
             {
-                ShowCandidates(query.Source, hits);
+                ShowCandidates(query.Source, hits, report);
             }
         }
     }
 
-    private static void ShowCandidates(TeamLabel source, Hit[] hits)
+    private static void ShowCandidates(TeamLabel source, Hit[] hits, IExperimentReport report)
     {
         var confirmed = IdentityRules.Confirm(source, hits);
         var attributes = source.Squad.Attributes();
         foreach (var hit in hits)
         {
             var conflicts = attributes.Except(hit.Metadata).Select(pair => pair.Key);
-            var reason = hit.Id == confirmed?.Value ? "confirmed alias"
-                : string.Join(", ", conflicts.DefaultIfEmpty("review"));
-            Console.WriteLine($"  {hit.Score:F5}  {hit.Text,-30}  {reason}");
+            report.Candidate(hit, hit.Id == confirmed?.Value, conflicts);
         }
     }
 
@@ -95,8 +97,11 @@ internal static class Evaluation
     /// <param name="space">
     /// Model and vector width used by the experiment.
     /// </param>
+    /// <param name="report">
+    /// Presentation destination for the computed results.
+    /// </param>
     internal static void Report(IReadOnlyList<Example> cases, VectorRecord[] teams, float[][] queries,
-        VectorSpace space)
+        VectorSpace space, IExperimentReport report)
     {
         var cosine = queries.Select(q => FlatIndex.Search(teams, q, teams.Length)).ToArray();
         var dot = queries.Select(q => FlatIndex.Search(teams, q, teams.Length, DistanceMetric.DotProduct)).ToArray();
@@ -104,16 +109,16 @@ internal static class Evaluation
             .SequenceEqual(p.Second.Take(K).Select(x => x.Id)));
         var delta = cosine.Zip(dot).Max(pair => pair.First.Max(h =>
             Math.Abs(h.Score - pair.Second.Single(d => d.Id == h.Id).Score)));
-        Console.WriteLine($"Unit vector check: max difference {delta:G4}, Top-5 changes {changed}");
-        Ranks("Embeddings", cases, cosine);
-        Ranks("Levenshtein", cases, Rerank(cases, cosine, false));
-        Ranks("Hybrid", cases, Rerank(cases, cosine, true));
+        report.Difference(delta, changed);
+        Ranks("Embeddings", cases, cosine, report);
+        Ranks("Levenshtein", cases, Rerank(cases, cosine, false), report);
+        Ranks("Hybrid", cases, Rerank(cases, cosine, true), report);
         var reranked = cases.Zip(cosine).Select(pair =>
             HybridRanking.Rank(pair.First.Text, pair.Second, DistanceMetric.Cosine, K)).ToArray();
-        Ranks("Hybrid (normalized)", cases, reranked);
+        Ranks("Hybrid (normalized)", cases, reranked, report);
         var decisions = cases.Zip(cosine)
             .Select(pair => IdentityRules.Confirm(pair.First.Source, pair.Second)).ToArray();
-        Decisions("Rules", cases, decisions, Console.Out);
+        Decisions("Rules", cases, decisions, report);
         foreach (var metric in new[] { DistanceMetric.Cosine, DistanceMetric.DotProduct })
         {
             var index = new VectorIndex(new CollectionSpec(space, metric));
@@ -128,7 +133,7 @@ internal static class Evaluation
                 times[i] = Stopwatch.GetElapsedTime(start).TotalMicroseconds;
             }
             Array.Sort(times);
-            Console.WriteLine($"{metric} p95 {times[(int)(TAIL * times.Length)]:F2} us");
+            report.Latency(metric, times[(int)(TAIL * times.Length)]);
         }
     }
 
@@ -148,13 +153,12 @@ internal static class Evaluation
     /// Destination for the evaluation results.
     /// </param>
     internal static void Decisions(string name, IReadOnlyList<Example> cases, IReadOnlyList<TeamId?> predicted,
-        TextWriter report)
+        IExperimentReport report)
     {
         var accepted = predicted.Count(x => x is not null);
         var correct = cases.Zip(predicted).Count(p => p.First.Expected is not null && p.First.Expected == p.Second);
         var falseLinks = cases.Zip(predicted).Count(p => p.First.Expected is null && p.Second is not null);
-        report.WriteLine($"{name}: correct {correct}/{accepted}, deferred {cases.Count - accepted}, " +
-            $"false links on absent {falseLinks}");
+        report.Decisions(name, correct, accepted, cases.Count - accepted, falseLinks);
     }
 
     /// <summary>
@@ -169,16 +173,19 @@ internal static class Evaluation
     /// <param name="rankings">
     /// Ordered search results for each case.
     /// </param>
-    internal static void Ranks(string name, IReadOnlyList<Example> cases, Hit[][] rankings)
+    /// <param name="report">
+    /// Presentation destination for the computed results.
+    /// </param>
+    internal static void Ranks(string name, IReadOnlyList<Example> cases, Hit[][] rankings,
+        IExperimentReport report)
     {
         var mapped = cases.Zip(rankings).Where(pair => pair.First.Expected is not null)
-            .Select(pair => (pair.First.Text, Expected: pair.First.Expected!.Value, Hits: pair.Second)).ToArray();
+            .Select(pair => (Case: pair.First, Expected: pair.First.Expected!.Value, Hits: pair.Second)).ToArray();
         var first = mapped.Count(pair => pair.Hits[0].Id == pair.Expected);
         var top = mapped.Count(pair => pair.Hits.Take(K).Any(hit => hit.Id == pair.Expected));
         var mistakes = mapped.Where(pair => pair.Hits[0].Id != pair.Expected)
-            .Select(pair => $"{pair.Text} (expected {pair.Expected}) -> {pair.Hits[0].Text}");
-        Console.WriteLine($"{name}: Top-1 {first}/{mapped.Length}, Top-5 {top}/{mapped.Length}");
-        Console.WriteLine(string.Join(", ", mistakes));
+            .Select(pair => (pair.Case, pair.Hits[0]));
+        report.Ranks(name, first, top, mapped.Length, mistakes);
     }
 
     private static Hit[][] Rerank(IReadOnlyList<Example> cases, Hit[][] rankings, bool hybrid) =>

@@ -19,6 +19,20 @@ namespace SealVector.Tests;
 [Trait("Category", "Integration")]
 public sealed class ResolutionTests
 {
+    [Fact]
+    public async Task TeamResolutionPreservesTheOriginalSpellingForAnIndependentProviderAsync()
+    {
+        var provider = ProviderFactory.Create(out var recorder);
+        await using var application = new WebApplicationFactory<PlaygroundHost>();
+        await using var factory = application.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            services.AddSingleton<IEmbeddingProvider>(provider)));
+        using var http = factory.CreateClient();
+        var input = new TeamLabel("Bayern München", new("Football", "Germany", "Men", "Senior"));
+        using var response = await http.PostAsJsonAsync(PATH, input);
+        response.EnsureSuccessStatusCode();
+        Assert.Equal([input.Text], recorder.Inputs);
+    }
+
     [Theory]
     [InlineData("Man Utd", "England", "mun")]
     [InlineData("Bayern München", "Germany", "bay")]

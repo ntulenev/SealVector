@@ -61,12 +61,19 @@ internal sealed class SportsStore : ISportsStore
     }
 
     /// <inheritdoc/>
-    public async Task SaveAsync(Replay replay, int translations, CancellationToken token)
+    public async Task SaveAsync(VectorSpace space, IReadOnlyList<string> labels, EmbeddingBatch batch, int translations,
+        CancellationToken token)
     {
-        ArgumentNullException.ThrowIfNull(replay);
+        ArgumentNullException.ThrowIfNull(space);
+        ArgumentNullException.ThrowIfNull(labels);
+        ArgumentNullException.ThrowIfNull(batch);
         token.ThrowIfCancellationRequested();
-        var file = Path.Combine(_cache, Name(replay.Space, translations));
-        replay.Batch.Validate(replay.Space, checked(replay.Labels.Length + translations));
+        var file = Path.Combine(_cache, Name(space, translations));
+        batch.Validate(space, checked(labels.Count + translations));
+        var replay = new Replay(space, [.. labels], batch with
+        {
+            Vectors = batch.Vectors.Select(vector => vector.ToArray()).ToArray()
+        });
         Directory.CreateDirectory(_cache);
         var pending = Path.Combine(_cache, Path.GetRandomFileName());
         try

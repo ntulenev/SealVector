@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 using SealVector;
 using SealVector.Embeddings;
@@ -44,6 +45,13 @@ internal static class Composition
     {
         const string CACHE = ".sealvector";
         services.AddSingleton<ISportsStore>(_ => new SportsStore(AppContext.BaseDirectory, CACHE));
+        const int COMPACT = 256;
+        const int MEDIUM = 512;
+        var spaces = new ExperimentSpaces(new(OpenAiOptions.SMALL, COMPACT),
+            [new(OpenAiOptions.SMALL, MEDIUM), new(OpenAiOptions.SMALL, OpenAiOptions.SMALL_WIDTH),
+                new(OpenAiOptions.LARGE, COMPACT)]);
+        services.AddSingleton(Options.Create(spaces));
+        services.AddSingleton<IExperimentReport>(_ => new TextExperimentReport(Console.Out));
         services.AddTransient<IExperimentRunner, ExperimentRunner>();
         if (plan.RequiresEmbeddings || plan.Review)
         {

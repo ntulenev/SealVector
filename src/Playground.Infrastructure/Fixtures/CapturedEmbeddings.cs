@@ -19,7 +19,8 @@ internal sealed class CapturedEmbeddings : ICapturedEmbeddings
         Space = data.Space;
         Labels = data.Labels.ToImmutableArray();
         _vectors = data.Labels.Zip(data.Batch.Vectors)
-            .ToImmutableDictionary(pair => pair.First, pair => pair.Second, StringComparer.OrdinalIgnoreCase);
+            .ToImmutableDictionary(pair => pair.First, pair => pair.Second.ToImmutableArray(),
+                StringComparer.OrdinalIgnoreCase);
     }
 
     /// <inheritdoc/>
@@ -33,9 +34,12 @@ internal sealed class CapturedEmbeddings : ICapturedEmbeddings
     {
         ArgumentNullException.ThrowIfNull(space);
         ArgumentNullException.ThrowIfNull(label);
-        if (space == Space && _vectors.TryGetValue(label, out var saved))
+        const string LOCAL_NAME = "Bayern München";
+        const string CAPTURED_NAME = "Bayern Muenchen";
+        var key = label.Equals(LOCAL_NAME, StringComparison.OrdinalIgnoreCase) ? CAPTURED_NAME : label;
+        if (space == Space && _vectors.TryGetValue(key, out var saved))
         {
-            vector = saved;
+            vector = saved.AsSpan();
             return true;
         }
         vector = [];
@@ -50,5 +54,5 @@ internal sealed class CapturedEmbeddings : ICapturedEmbeddings
         return Captured.Read(gz);
     }
 
-    private readonly ImmutableDictionary<string, float[]> _vectors;
+    private readonly ImmutableDictionary<string, ImmutableArray<float>> _vectors;
 }

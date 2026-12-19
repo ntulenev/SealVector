@@ -92,7 +92,8 @@ public sealed class ReviewTests
         ];
         VectorRecord[] clubs = [new("mun", "Manchester United", [1, 0], _squad.Attributes())];
         using var report = new StringWriter();
-        await ReviewReport.RunAsync(reviewer, cases, clubs, [[1, 0], [1, 0], [1, 0]], report, default);
+        await ReviewReport.RunAsync(reviewer, cases, clubs, [[1, 0], [1, 0], [1, 0]],
+            ReportFactory.Create(report), default);
         Assert.DoesNotContain("Man Utd", report.ToString());
         Assert.Contains("Manchester Red -> mun", report.ToString());
         Assert.Contains("Harbor -> defer", report.ToString());
@@ -119,7 +120,8 @@ public sealed class ReviewTests
         var reviewer = container.GetRequiredService<ITeamReviewer>();
         Example[] queries = [new(new("York Cty", _squad), new("york"))];
         using var report = new StringWriter();
-        await ReviewReport.RunAsync(reviewer, queries, clubs, [[1, 0]], report, default, hybrid);
+        await ReviewReport.RunAsync(reviewer, queries, clubs, [[1, 0]],
+            ReportFactory.Create(report), default, hybrid);
         Assert.Contains("York Cty -> defer", report.ToString());
     }
 
