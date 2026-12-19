@@ -10,7 +10,7 @@ $plans = @{
         Tests = 'FlatTests','SimdTests','ComparisonTests','IndexValidationTests','HnswTests','IvfTests','RankingProperties'
     }
     identity = @{
-        Project = 'Sports'
+        Project = 'SealVector.Resolution'
         Files = 'IdentityRules','Review'
         Tests = 'IdentityTests','ReviewTests','ReviewIntegrationTests'
     }

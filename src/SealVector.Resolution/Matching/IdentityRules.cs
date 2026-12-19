@@ -20,7 +20,7 @@ internal static class IdentityRules
         }
         var alias = _confirmed.GetValueOrDefault(key);
         var matches = candidates.Where(h => Compatible(source, h)
-            && (Normalize(h.Text) == key || alias?.Value == h.Id)).ToArray();
+            && (Normalize(h.Text) == key || alias.Id == h.Id && Normalize(h.Text) == alias.Name)).ToArray();
         return matches.Length == 1 ? new TeamId(matches[0].Id) : null;
     }
 
@@ -43,11 +43,13 @@ internal static class IdentityRules
     }
 
     private const int AMBIGUOUS = 2;
-    private static readonly Dictionary<string, TeamId> _confirmed = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, (string Id, string Name)> _confirmed = new(StringComparer.Ordinal)
     {
-        ["MANUTD"] = new("mun"),
-        ["MANCHESTERUTDFC"] = new("mun"),
-        ["LEEDSUTD"] = new("lee"),
-        ["MANCITY"] = new("mci")
+        ["MANUTD"] = ("mun", "MANCHESTERUNITED"),
+        ["MANCHESTERUTDFC"] = ("mun", "MANCHESTERUNITED"),
+        ["LEEDSUTD"] = ("lee", "LEEDSUNITED"),
+        ["MANCITY"] = ("mci", "MANCHESTERCITY"),
+        ["BAYERNMÜNCHEN"] = ("bay", "BAYERNMUNICH"),
+        ["BAYERNMUENCHEN"] = ("bay", "BAYERNMUNICH")
     };
 }

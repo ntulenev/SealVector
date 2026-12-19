@@ -1,0 +1,54 @@
+nav { margin-left: clamp(22px,4vw,70px); gap: clamp(14px,2vw,32px) }
+#feed .summary { border-bottom: 1px solid var(--line) }
+#feed .summary label { display: flex; align-items: center; gap: 12px }
+#feed label, #resolution p, #resolution .summary span, .candidate small { font-size: 13px; color: var(--muted) }
+#feed select, #feed input { color: var(--ink); width: 100%; height: 42px; min-width: 0 }
+#feed .summary select { height: 36px; width: auto }
+.feed-fields { padding: 18px 24px 12px; display: grid; align-items: end;
+  grid-template-columns: 1.65fr repeat(4,1fr) auto; gap: 12px }
+.feed-fields label { min-width: 0; display: grid; gap: 6px }
+.feed-fields button { height: 42px }
+#feed-note { margin: 0 24px 17px }
+#resolution-result { margin-top: 20px; display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr);
+  gap: 20px; align-items: start; font-variant-numeric: tabular-nums }
+.choices { overflow-y: auto; max-height: 495px; scrollbar-color: var(--edge) transparent }
+.choices .summary { justify-content: space-between; position: sticky; top: 0; background: var(--panel); z-index: 1 }
+.candidate { width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line);
+  padding: 15px 24px; border-radius: 0; display: grid; grid-template-columns: minmax(0,1fr) 68px 120px;
+  justify-items: start; font-size: 15px; overflow-wrap: anywhere; scroll-margin-top: 80px }
+.candidate[aria-pressed=true] { background: var(--wash); box-shadow: inset 3px 0 var(--accent) }
+.candidate small { display: block; font-weight: 450; margin-top: 4px }
+.verdict { font-size: 12px; color: var(--secondary); font-weight: 560; background: var(--lift); border-radius: 6px;
+  padding: 4px 10px; justify-self: end; display: inline-block }
+.confirm { color: var(--accent); background: #144441 }
+.reject { color: #ffaba2; background: #402b30 }
+.manual { color: #ffda92; background: #42372a }
+.decision { padding: 22px 24px; overflow-wrap: anywhere }
+.decision h3 { margin: 12px 0 17px }
+.decision td, .decision th { white-space: normal; padding: 11px 5px; font-size: 13px }
+.decision td:first-child { color: var(--muted) }
+.decision .mismatch td { color: #ffaba2; background: #402b3055 }
+.decision p, .resolution-actions, .decision > button { margin-top: 15px }
+.resolution-actions { display: flex; flex-wrap: wrap; gap: 8px }
+#resolution .operator, .decision button.plain { color: var(--accent) }
+@media (max-width: 1200px) {
+  nav a svg { display: none }
+  nav { gap: 16px; margin-left: 24px }
+  .feed-fields { grid-template-columns: repeat(3,minmax(0,1fr)) }
+}
+@media (max-width: 960px) {
+  nav { margin-left: 0 }
+  #resolution-result { grid-template-columns: minmax(0,1fr) }
+  .choices { max-height: 310px }
+}
+@media (max-width: 760px) {
+  nav { gap: 14px; overflow-x: auto; white-space: nowrap; scrollbar-width: none }
+  .feed-fields { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 16px }
+  .feed-fields label:first-child, .feed-fields button { grid-column: span 2 }
+  #feed .summary, .choices .summary { flex-wrap: wrap }
+  .candidate { padding: 12px; grid-template-columns: 1fr auto; font-size: 13px }
+  .candidate .rank { display: none }
+  .decision { padding: 14px }
+  .decision td, .decision th { font-size: 12px }
+  .verdict { padding-inline: 5px }
+}

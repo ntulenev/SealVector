@@ -110,6 +110,26 @@ Bad requests return 400, missing records 404, conflicts 409 and provider failure
 The live server can send text to OpenAI and charge the configured account.
 Keep it bound to loopback. The server does not implement authentication or quotas.
 
+### Resolve a team
+
+`POST /api/resolution` with `Content-Type: application/json` accepts this offline example.
+
+```json
+{"text":"Man Utd","squad":{"sport":"Football","country":"England","age":"Senior","gender":"Men"}}
+```
+
+The seeded catalog returns `confirmed` equal to `mun`. Each of up to 100 hybrid hits in
+`candidates` carries a score breakdown, eligibility and conflicting attribute keys.
+Confirmation requires a complete matching squad and a unique matching name or registered
+alias among the retrieved teams. Missing attributes prevent a link. The operation never
+modifies the catalog. The München example uses the stored Muenchen vector.
+
+`?review=true` requests a paid second opinion for unresolved labels. It returns 409
+unless the host started with `--EnableReview=true` and an API key. Only the first five
+eligible hits are offered. Check `reviewed`, `suggested`, `inputTokens` and `outputTokens`
+separately from embedding `tokens`. An abstention or an ID outside the shortlist gives
+a null suggestion. A suggestion never changes `confirmed`.
+
 ## Typed SDK
 
 ```csharp

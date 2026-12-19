@@ -1,3 +1,4 @@
+import { resolution } from './resolution.js'
 import { parseCsv } from './csv.js'
 import { explore, compare } from './analysis.js'
 import { $, api, icon, node, showError } from './ui.js'
@@ -123,7 +124,7 @@ async function navigate(reset = false) {
   window.scrollTo(0, 0)
   showError()
   const hash = location.hash.slice(1)
-  const page = ['collections', 'explorer', 'benchmarks'].includes(hash) ? hash : 'search'
+  const page = ['collections', 'explorer', 'benchmarks', 'resolution'].includes(hash) ? hash : 'search'
   document.querySelectorAll('main>section').forEach(section => section.hidden = section.id !== page)
   document.querySelectorAll('nav a').forEach(link => {
     const active = link.hash === '#' + page
@@ -134,6 +135,11 @@ async function navigate(reset = false) {
   })
   document.title = $('h1').textContent + ' · SealVector'
   showCollections(page)
+  if (page === 'resolution') {
+    $('.picker').hidden = true
+    await resolution(labels)
+    return
+  }
   if (!info()) {
     if (page !== 'collections') location.hash = 'collections'
     $('.manage').hidden = true

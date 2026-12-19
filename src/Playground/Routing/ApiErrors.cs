@@ -11,6 +11,12 @@ internal static class ApiErrors
         {
             await next(context);
         }
+        catch (Exception ex) when (context.Request.Path == ResolutionRoutes.PATH
+            && ex is System.ClientModel.ClientResultException or HttpRequestException)
+        {
+            await Results.Problem("Team resolution provider failed.", statusCode: StatusCodes.Status502BadGateway)
+                .ExecuteAsync(context);
+        }
         catch (OperationCanceledException ex) when (ex.InnerException is TimeoutException
             && !context.RequestAborted.IsCancellationRequested)
         {

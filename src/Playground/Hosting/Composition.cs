@@ -3,6 +3,9 @@ using OpenTelemetry.Trace;
 
 using SealVector;
 using SealVector.Embeddings;
+using SealVector.Resolution.Hosting;
+
+using Sports;
 
 namespace Playground.Hosting;
 
@@ -23,9 +26,19 @@ internal static class Composition
                 .WithMetrics(metrics => metrics.AddMeter(MeasuredSearch.SOURCE).AddOtlpExporter());
         }
         services.AddKeyedSingleton<IEmbeddingProvider, TrigramProvider>(TrigramProvider.MODEL);
-        if (enabled)
+        const string REVIEW = "EnableReview";
+        var review = configuration.GetValue<bool>(REVIEW);
+        if (enabled || review)
         {
             services.AddOpenAiAccess(configuration[OpenAiOptions.KEY]);
+        }
+        if (review)
+        {
+            services.AddTeamReview();
+        }
+        services.AddSingleton<ITeamResolution, TeamResolver>();
+        if (enabled)
+        {
             services.AddEmbeddingTransport();
             services.AddKeyedSingleton<IEmbeddingProvider, OpenAiProvider>(CachedEmbeddings.RAW);
             services.AddKeyedSingleton<IEmbeddingProvider, CachedEmbeddings>(SportsProvider.HOSTED);

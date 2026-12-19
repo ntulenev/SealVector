@@ -1,11 +1,10 @@
-using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 using SealVector;
 using SealVector.Embeddings;
+using SealVector.Resolution.Hosting;
 
 namespace Sports.Hosting;
 
@@ -37,13 +36,7 @@ internal static class Composition
         }
         if (plan.Review)
         {
-            const string REVIEW_MODEL = "gpt-4.1-mini";
-            services.AddSingleton<ITeamReviewer, ChatTeamReviewer>();
-            services.AddSingleton<IChatClient>(sp =>
-            {
-                var options = sp.GetRequiredService<IOptions<OpenAiOptions>>();
-                return new OpenAI.Chat.ChatClient(REVIEW_MODEL, options.Value.ApiKey!).AsIChatClient();
-            });
+            services.AddTeamReview();
         }
     }
 }

@@ -21,8 +21,9 @@ All production libraries keep their existing public namespaces.
 | SealVector | Models, Abstractions, Logic, Persistence | Embedded API, in-memory catalog and type forwards |
 | Client | Models, Transport, SealVector¹ | Typed HTTP operations |
 | Embeddings | Models, Abstractions, SealVector¹ | OpenAI transport and indexed response decoding |
-| Playground | SealVector, Models, Abstractions, Logic, Transport, Embeddings | Web composition, routes, fixture adapters and UI |
-| Sports | Models, Abstractions, Embeddings | Roster, competitions, matching, study and optional chat review |
+| Resolution | Models, Abstractions, Embeddings | Sports identities, eligibility, resolution and chat adapter |
+| Playground | SealVector, Models, Abstractions, Logic, Transport, Embeddings, Resolution | Web composition, routes, fixture adapters and UI |
+| Sports | Models, Abstractions, Embeddings, Resolution | Corpus, evaluation and replay studies |
 | Benchmarks | Models | BenchmarkDotNet harness |
 | Rules | None | Private compiler analyzer attached through shared build targets |
 | SealVector.Tests | All except Rules and Benchmarks | Unit, integration and architecture tests |
@@ -82,6 +83,7 @@ uses `ICatalogSeed` to populate an empty catalog.
 | --- | --- | --- |
 | [Playground](../src/Playground/Hosting/Composition.cs) | Singleton per host | `IVectorCatalog` and `IIndexLookup` resolve to the same catalog. Each host owns an independent immutable replay. |
 | Playground | Singleton per host | Search, import and analysis keep operation state in local variables. Providers use the same host's replay. |
+| Playground | Singleton per host | `ITeamResolution` uses the measured search service. Only `--EnableReview=true` registers a reviewer. |
 | [Sports](../src/Sports/Hosting/Composition.cs) | Singleton per host | `ISportsStore` owns the paths. `--live` or `--refresh-extra` enables an embedding provider. Only `--review` enables chat. |
 | Sports | Transient | Each `IExperimentRunner` receives the store and the enabled provider capabilities at construction. An incompatible plan fails before reading the corpus. |
 
@@ -160,7 +162,7 @@ directly so it needs no dependency on the embedded catalog facade.
 
 Sports experiments require at least one query before any embeddings are requested.
 Labels without letters or digits provide no lexical evidence and bypass chat review.
-[Review](../src/Sports/Matching/Review.cs) first applies deterministic identity rules. Its single-case
+[Review](../src/SealVector.Resolution/Matching/Review.cs) first applies deterministic identity rules. Its single-case
 decision takes a source label and ranked hits without the evaluation key. It offers
 only compatible candidates from the top five to `ITeamReviewer` for unresolved cases. The chat
 adapter serializes the incoming label, attributes and candidate IDs and names. The expected ID
@@ -206,7 +208,7 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 | SV017 | Construct registered services in composition or factories, including the sports replay store in tests |
 | SV018 | Keep I/O and binary codecs out of the facade, Models, Abstractions and Transport |
 | SV019 | Name application diagnostic codes |
-| SV020 | Keep infrastructure calls and DI lookups out of Logic and sports workflows |
+| SV020 | Keep infrastructure calls and DI lookups out of Logic, Resolution and sports workflows |
 | SV021 | Cancel a supported asynchronous text read directly |
 
 SV014 keeps the published array signatures for `IVectorDatabase.Names()`, `EmbeddingBatch.Vectors`,
