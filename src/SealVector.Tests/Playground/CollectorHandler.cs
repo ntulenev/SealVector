@@ -4,13 +4,19 @@ using System.Text;
 
 namespace SealVector.Tests;
 
-internal sealed class CollectorHandler(ConcurrentQueue<string> packets) : HttpMessageHandler
+internal sealed class CollectorHandler(ConcurrentQueue<string> packets, TaskCompletionSource flushed)
+    : HttpMessageHandler
 {
     protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         using var buffer = new MemoryStream();
         request.Content!.CopyTo(buffer, null, cancellationToken);
-        packets.Enqueue(Encoding.UTF8.GetString(buffer.ToArray()));
+        var payload = Encoding.UTF8.GetString(buffer.ToArray());
+        packets.Enqueue(payload);
+        if (payload.Contains("sealvector.search.canceled", StringComparison.Ordinal))
+        {
+            flushed.TrySetResult();
+        }
         return new HttpResponseMessage(HttpStatusCode.OK);
     }
 

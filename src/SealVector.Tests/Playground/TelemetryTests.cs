@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
+using OpenTelemetry;
 using OpenTelemetry.Exporter;
+using OpenTelemetry.Metrics;
 
 using Playground;
 
@@ -27,17 +29,26 @@ public sealed class TelemetryTests
         var absent = await Assert.ThrowsAsync<HttpRequestException>(() =>
             offline.SearchAsync("missing-team", request));
         var packets = new ConcurrentQueue<string>();
+        var flushed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await using var factory = application.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("EnableTelemetry", "true");
+            builder.ConfigureServices(services => services.PostConfigureAll<MetricReaderOptions>(options =>
+            {
+                const int INTERVAL_MS = 200;
+                options.PeriodicExportingMetricReaderOptions.ExportIntervalMilliseconds = INTERVAL_MS;
+            }));
             builder.ConfigureServices(services => services.PostConfigureAll<OtlpExporterOptions>(settings =>
             {
+                settings.ExportProcessorType = ExportProcessorType.Simple;
                 settings.Protocol = OtlpExportProtocol.HttpProtobuf;
                 settings.Endpoint = new Uri("http://127.0.0.1:4318");
-                settings.HttpClientFactory = () => new HttpClient(new CollectorHandler(packets));
+                settings.HttpClientFactory = () => new HttpClient(new CollectorHandler(packets, flushed));
             }));
         });
         using var http = factory.CreateClient();
+        const string TRACE_PARENT = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
+        http.DefaultRequestHeaders.Add("traceparent", TRACE_PARENT);
         var client = new VectorClient(http);
         var traced = await client.SearchAsync("teams", request);
         Assert.Equal(original.Hits.Select(hit => hit.Id), traced.Hits.Select(hit => hit.Id));
@@ -47,7 +58,10 @@ public sealed class TelemetryTests
         var search = factory.Services.GetRequiredService<ISearchService>();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             search.SearchAsync(new("teams"), new("Man Utd", null, 1), new CancellationToken(true)));
-        await factory.DisposeAsync();
+        const int DEADLINE_SECONDS = 10;
+        await flushed.Task.WaitAsync(TimeSpan.FromSeconds(DEADLINE_SECONDS));
+        Assert.Contains(packets, packet => packet.Contains("cache.hit", StringComparison.Ordinal)
+            && !packet.Contains("sealvector.search.completed", StringComparison.Ordinal));
         var data = string.Concat(packets);
         Assert.Contains("search.mode", data);
         Assert.Contains("hybrid", data);

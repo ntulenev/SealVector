@@ -28,7 +28,12 @@ try {
     $result = Invoke-RestMethod "$url/api/collections/teams/search" -Method Post -Body $body -ContentType 'application/json'
     if ($result.hits.Count -ne 5 -or $result.hits[0].id -ne 'mun') { throw 'Unexpected search results.' }
     if (($result.tokens -gt 0) -ne $Live.IsPresent) { throw 'Unexpected live usage.' }
+    $query = @{ text=$name; topK=5; hybrid=$true } | ConvertTo-Json
+    $repeat = Invoke-RestMethod "$url/api/collections/teams/search" -Method Post -Body $query -ContentType 'application/json'
+    if ([bool]$repeat.cacheHit -ne $Live.IsPresent -or $repeat.tokens -ne 0) { throw 'Unexpected cache usage.' }
+    if ($repeat.hits.Count -ne 5 -or $null -eq $repeat.hits[0].hybrid.combined) { throw 'Missing hybrid evidence.' }
     Write-Output "Published host returned Manchester United first. Billed tokens $($result.tokens)."
+    Write-Output "Hybrid repeat used $($repeat.tokens) tokens. Live cache hit $([bool]$repeat.cacheHit)."
 } finally {
     if (!$server.HasExited) { $server.Kill($true) }
     $server.Dispose()
