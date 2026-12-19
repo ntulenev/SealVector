@@ -132,6 +132,14 @@ only compatible candidates from the top five to `ITeamReviewer` for unresolved c
 adapter serializes the incoming label, attributes and candidate IDs and names. The expected ID
 stays with evaluation. An unknown ID or abstention leaves the case unresolved.
 
+## Ranking and comparison
+
+Flat and packed scans use the same `Neighbor` ordering and `TopK` heap. The heap prefers larger
+scores and breaks ties by ordinal record ID. It negates Euclidean distance internally and
+restores positive distances when producing hits. The comparison builds every variant from
+the same validated snapshot. Repeated IDs contribute only their final record to recall and
+payload size, including after the HNSW delete and reinsert pass.
+
 ## Roslyn diagnostics
 
 The test project alone references the Coverlet collector. It instruments the application assemblies

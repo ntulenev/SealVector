@@ -12,9 +12,19 @@ internal readonly record struct Neighbor(VectorRecord Row, double Quality) : ICo
         return order != 0 ? order : string.CompareOrdinal(other.Row.Id, Row.Id);
     }
 
-    internal static Neighbor Evaluate(VectorRecord row, ReadOnlySpan<float> query, DistanceMetric metric)
+    internal static Neighbor Evaluate(VectorRecord row, ReadOnlySpan<float> query, DistanceMetric metric) =>
+        Evaluate(row, query, row.Vector.AsSpan(), metric);
+
+    internal static Neighbor Evaluate(VectorRecord row, ReadOnlySpan<float> query,
+        ReadOnlySpan<float> coordinates, DistanceMetric metric)
     {
-        var score = SimdMath.Measure(query, row.Vector.AsSpan(), metric);
-        return new Neighbor(row, metric == DistanceMetric.Euclidean ? -score : score);
+        var score = SimdMath.Measure(query, coordinates, metric);
+        return new Neighbor(row, Orient(score, metric));
     }
+
+    internal Hit ToHit(DistanceMetric metric) => new(Row.Id, Row.Text, Row.Metadata, Orient(Quality, metric));
+
+    // Negating distance converts it to heap quality and also reverses that conversion on output.
+    private static double Orient(double value, DistanceMetric metric) =>
+        metric == DistanceMetric.Euclidean ? -value : value;
 }

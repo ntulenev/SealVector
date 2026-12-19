@@ -36,12 +36,12 @@ internal sealed class TopK
         }
     }
 
-    internal Neighbor[] Drain()
+    internal Hit[] Drain(DistanceMetric metric)
     {
-        var result = new Neighbor[Count];
+        var result = new Hit[Count];
         while (Count > 0)
         {
-            result[Count - 1] = Worst;
+            result[Count - 1] = Worst.ToHit(metric);
             var last = _heap[^1];
             _heap.RemoveAt(Count - 1);
             if (Count != 0)
