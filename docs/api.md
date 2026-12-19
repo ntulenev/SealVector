@@ -54,6 +54,7 @@ Every path below starts with `/api/collections`. Send JSON using camelCase.
 | DELETE | `/{name}` | Drop from memory |
 | POST | `/{name}/records` | Upsert a document array, returning billed token count |
 | GET | `/{name}/records` | List documents without vector payloads |
+| GET | `/{name}/embedding` | Return `openAiEnabled` and `hasReplay` for the collection's model and dimensions |
 | GET | `/{name}/record?id=mun` | Retrieve one document including coordinates |
 | DELETE | `/{name}/record?id=mun` | Remove one document |
 | POST | `/{name}/search` | Search by text or vector |

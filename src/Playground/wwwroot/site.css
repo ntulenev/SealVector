@@ -60,6 +60,7 @@ dialog::backdrop { background: #010409ba }
 dialog dl { padding: 14px 24px; border-top: 1px solid var(--line) }
 kbd { border: 1px solid var(--edge); border-radius: 5px; background: var(--lift); padding: 2px 7px; color: var(--secondary) }
 main { padding-bottom: 44px }
+main > section { scroll-margin-top: 100vh }
 .heading, .entry, dl div, dialog .summary, #benchmarks .summary { justify-content: space-between }
 .heading { margin: 34px 0 22px; gap: 16px }
 h1, h2, h3, p, dl, dd { margin: 0 }

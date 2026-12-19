@@ -12,6 +12,7 @@ const names = new Map([
 ])
 const compact = matchMedia('(max-width: 760px)')
 let catalog = [], records = [], labels = [], revision = 0, focusId
+let capabilities
 
 for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon))
 
@@ -49,7 +50,7 @@ function setupQuery() {
   $('#text').value = name === 'teams' ? 'Man Utd' : records[0]?.text || ''
   $('#text').placeholder = 'Search ' + name.replaceAll('_', ' ') + '…'
   const texts = records.map(r => r.text)
-  setSuggestions(info().spec.space.model === 'custom' ? texts : [...texts, ...labels])
+  setSuggestions(capabilities.hasReplay ? [...texts, ...labels] : texts)
   $('#filters').replaceChildren()
   const keys = new Set(records.flatMap(r => Object.keys(r.metadata)))
   for (const key of new Set([...names.keys(), ...keys])) {
@@ -114,6 +115,9 @@ async function refresh(name = 'teams') {
 
 async function navigate(reset = false) {
   const version = ++revision
+  busy(false)
+  $('#model').hidden = true
+  $('.status').hidden = false
   window.scrollTo(0, 0)
   showError()
   const hash = location.hash.slice(1)
@@ -136,10 +140,18 @@ async function navigate(reset = false) {
   $('.manage').hidden = false
   if (page === 'search') clearResults('Loading…')
   $('#query').inert = true
-  const items = await api(base() + '/records')
+  const [items, embedding] = await Promise.all([api(base() + '/records'), api(base() + '/embedding')])
   if (version !== revision) return
   records = items
+  capabilities = embedding
   const {space, metric, index} = info().spec
+  if (embedding.openAiEnabled) {
+    $('.status').hidden = true
+    $('#model').replaceChildren(icon('spark'), 'OpenAI · ' + space.model)
+    $('#model').title = 'Live embeddings enabled · ' + space.dimensions + ' dimensions'
+    $('#model').hidden = false
+    $('#vector-space').textContent = space.model + ' · ' + space.dimensions + ' dimensions'
+  }
   $('#spec').replaceChildren(icon('layers'), space.model + ' · ' + space.dimensions + 'D')
   $('#metric').textContent = ['Cosine','Dot product','Euclidean'][metric] + ' · ' + ['Flat','IVF','HNSW'][index]
   if (reset || $('#query').dataset.collection !== department()) {
@@ -156,6 +168,21 @@ async function navigate(reset = false) {
   else clearResults('0 records', 'Import records in Collections to start searching.')
 }
 
+function busy(pending, live = false) {
+  $('#query .primary').disabled = pending
+  $('#query').setAttribute('aria-busy', String(pending))
+  $('#vectorizing').hidden = !live
+  $('#model').classList.toggle('working', live)
+}
+
+function embeddingSource(text) {
+  if (capabilities.hasReplay && labels.some(label => label.toLowerCase() === text.toLowerCase())) {
+    return 'Saved vector'
+  }
+  if (capabilities.openAiEnabled) return 'OpenAI'
+  return 'Local'
+}
+
 async function runQuery() {
   closeSuggestions()
   const version = ++revision
@@ -163,16 +190,22 @@ async function runQuery() {
   const topK = Number($('#k').value)
   const filter = filters()
   const path = base()
+  busy(true)
   clearResults('Searching…')
   try {
     const raw = info().spec.space.model === 'custom' && records.find(r => r.text === text)
     const vector = raw ? (await api(path + '/record?id=' + encodeURIComponent(raw.id))).vector
       : text.startsWith('[') ? JSON.parse(text) : undefined
     if (version !== revision) return
+    const source = vector ? 'Supplied vector' : embeddingSource(text)
+    if (source === 'OpenAI' && text) {
+      busy(true, true)
+      $('#count').textContent = 'Embedding…'
+    }
     const response = await api(path + '/search', 'POST', {...(vector ? {vector} : {text}), topK, filter})
     if (version !== revision) return
     renderResults(response, {
-      collection:department(), metric:info().spec.metric, total:records.length, query:text,
+      collection:department(), metric:info().spec.metric, total:records.length, query:text, source,
       openExplorer(id) {
         focusId = id
         location.hash = 'explorer'
@@ -182,6 +215,8 @@ async function runQuery() {
     if (version !== revision) return
     clearResults('Search failed', 'Check the query and try again.')
     showError(error instanceof SyntaxError ? new Error('Enter a valid JSON array of numbers.') : error)
+  } finally {
+    if (version === revision) busy(false)
   }
 }
 

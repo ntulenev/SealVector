@@ -171,7 +171,9 @@ export function renderResults(response, context) {
   $('#count').textContent = hits.length + ' of ' + total
   $('#elapsed').replaceChildren(icon('clock'), (embeddingMs + searchMs).toFixed(2) + ' ms')
   $('#elapsed').title = 'Embedding and index time'
-  $('#timing').replaceChildren(node('span', 'Embedding ' + embeddingMs.toFixed(2) + ' ms'),
+  const source = node('span', context.source, 'source')
+  if (context.source === 'OpenAI') source.prepend(icon('spark'))
+  $('#timing').replaceChildren(source, node('span', 'Embedding ' + embeddingMs.toFixed(2) + ' ms'),
     node('span', 'Search ' + searchMs.toFixed(3) + ' ms'), node('span', tokens + ' tokens'))
   if (!hits.length) {
     $('#rows').append(node('p', 'No matching records. Try another query or reset the filters.', 'empty'))

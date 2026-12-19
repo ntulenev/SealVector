@@ -130,6 +130,56 @@ footer span + span::before, #metric::before { content: ""; height: 12px; border-
   to { opacity: 1; transform: translateY(0) }
 }
 
+/* Only uncaptured queries in a live, supported vector space use the OpenAI progress state. */
+#model, .source, .signal, #vectorizing { display: flex; align-items: center }
+#model, .source:has(svg) { color: var(--accent); gap: 7px; font-weight: 540 }
+#model { margin-left: auto; font-size: 13px; white-space: nowrap }
+#model.working svg, .signal svg { animation: sparkle 1.25s ease-in-out infinite }
+.source svg { width: 15px; height: 15px }
+#query .primary:disabled { cursor: progress; opacity: .7 }
+#query[aria-busy=true] .query-line { border-color: var(--accent) }
+#vectorizing {
+  min-height: 330px;
+  justify-content: center;
+  flex-direction: column;
+  gap: 7px;
+  border-top: 1px solid var(--line);
+  background: radial-gradient(ellipse at 50% 40%, #30dbc211, transparent 55%);
+}
+#vectorizing strong { font-size: 18px; font-weight: 600; letter-spacing: -.5px }
+#vectorizing p { font-size: 13px }
+.signal { height: 64px; gap: 6px; margin-bottom: 12px; color: var(--accent) }
+.signal svg { width: 44px; height: 44px; margin-right: 10px; filter: drop-shadow(0 0 12px #56e3d15e) }
+.signal span { width: 5px; height: 48px; border-radius: 6px; background: var(--accent);
+  animation: encode 1.05s ease-in-out infinite alternate }
+.signal span:nth-child(2) { animation-delay: -.3s; height: 20px }
+.signal span:nth-child(3) { animation-delay: -.6s; height: 36px }
+.signal span:nth-child(4) { animation-delay: -.9s }
+.signal span:nth-child(5) { animation-delay: -1.2s; height: 28px }
+.signal span:nth-child(6) { animation-delay: -1.5s }
+.signal span:nth-child(7) { animation-delay: -1.8s; height: 32px }
+.signal span:nth-child(8) { height: 16px }
+@keyframes sparkle {
+  0%, 100% { transform: scale(.9) rotate(-8deg) }
+  50% { transform: scale(1.09) rotate(8deg); color: #e4fffa }
+}
+@keyframes encode {
+  from { transform: scaleY(.17); opacity: .38 }
+  to { transform: scaleY(1); opacity: 1 }
+}
+@media (min-width: 961px) and (max-width: 1210px) {
+  .bar:has(#model:not([hidden])) nav { margin-left: 32px; gap: 20px }
+  .bar:has(#model:not([hidden])) nav svg { display: none }
+}
+@media (max-width: 760px) {
+  #model { font-size: 11px }
+  footer { flex-wrap: wrap }
+  footer .source { width: 100% }
+}
+@media (max-width: 510px) {
+  #model { width: 100%; margin-top: 10px }
+}
+
 @media (min-width: 961px) and (max-height: 820px) {
   .bar { min-height: 60px }
   .heading { margin: 20px 0 16px }

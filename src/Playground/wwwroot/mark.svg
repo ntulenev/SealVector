@@ -1,18 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 88">
-  <title>Seal holding a tape measure</title>
-  <path fill="#50e2d0" d="M17 70 27 47 32 22 40 9Q52-1 66 5L77 15 89 17 85 28 76 35 64 37 63 48 69 70 56 82 32 82 15 77 2 80 7 70 1 57 12 60Z"/>
-  <path fill="#239cae" d="m2 80 5-10-6-13 11 3 5 10 10-23 5-25 8-13-3 21-7 29-8 13 24 10H32l-17-5Z"/>
-  <path fill="#dcfffb" d="m64 37 12-2 9-7 4-11-19 3-14 11-11 20 1 18 10 13 13-12-6-22Z"/>
-  <circle cx="60" cy="17" r="5.8" fill="#081e2f"/>
-  <circle cx="62" cy="15.5" r="1.8" fill="white"/>
-  <path fill="#081e2f" stroke="#a6fff6" stroke-width="1.5" stroke-linejoin="round" d="M80 17Q87 13 90 17L90 20 85 24Z"/>
-  <path fill="none" stroke="#092133" stroke-width="2.5" stroke-linecap="round" d="m69 27 5 3 8-3"/>
-  <path stroke="#d9fffa" stroke-width="2.5" stroke-linecap="round" d="m80 27 17-2m-17 5 14 5"/>
-  <path fill="#29bec0" d="m63 42 13 8 12-10 5 5-2 13-16 10-16-6Z"/>
-  <path fill="#ffda71" stroke="#0a1828" stroke-width="3" d="M66 60h42v18H66Z"/>
-  <path stroke="#0a1828" stroke-width="3" d="M86 61v9m7-9v5m7-5v9"/>
-  <path fill="#e1fffc" stroke="#0a1828" stroke-width="4" d="M51 60 56 50 65 46h8l10 8v22H55l-4-7Z"/>
-  <circle cx="68" cy="61" r="8" fill="#0b283b"/>
-  <circle cx="68" cy="61" r="4" fill="#50e2d0"/>
-  <path fill="#32c5bd" stroke="#0a1828" stroke-width="3.5" stroke-linejoin="round" d="M36 48 46 55 56 65 69 70 67 76 54 79 38 71 30 59"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 100">
+  <title>Arctic seal with measuring tape</title>
+  <path fill="#51e4d3" d="M7 92 12 70 20 55 12 40 14 23 25 9 44 3 66 6 80 17 89 34 85 48 72 58 79 78 66 96H21Z"/>
+  <path fill="#1caaaf" d="M7 92 12 70 20 55 12 40 14 23 25 9 23 32 33 52 50 59 35 65 31 83 57 96H21Z"/>
+  <path fill="#e6fffa" d="M28 34 32 21 45 12 64 12 77 21 87 39 85 48 72 58 67 72 48 79 41 59 31 49Z"/>
+  <ellipse cx="45" cy="31" rx="7" ry="8" fill="#071a2c"/>
+  <circle cx="47" cy="28" r="2.4" fill="white"/>
+  <ellipse cx="76" cy="28" rx="5" ry="7" fill="#071a2c"/>
+  <circle cx="77" cy="26" r="1.8" fill="white"/>
+  <path fill="#8be7dc" d="m46 44 10-10 13-4 14 4 5 9-9 10-18 3-13-4Z"/>
+  <path fill="#0b2333" d="m56 36 6-3h10l2 4-7 6-8-2Z"/>
+  <path fill="none" stroke="#092236" stroke-linecap="round" stroke-width="3" d="m67 40 1 5 6 2 3-2m-9 0-5 5-6-1M53 41 24 40m30 6-24 7m49-15 9-4m-9 9 8 2"/>
+  <path stroke="#ddfffb" stroke-width="3" stroke-linecap="round" d="m88 34 13-4m-14 15 15 3M24 40 4 39m26 14-21 6"/>
+  <path fill="#32bbbd" d="m70 65 21-10 4 9-6 14-15 5Z"/>
+  <path fill="#ffda72" d="M72 76h41v17H72Z"/>
+  <path stroke="#0a1828" stroke-width="3" d="M90 76v10m8-10v6m8-6v10"/>
+  <path fill="#f3fffd" stroke="#0a1828" stroke-width="4" d="m48 73 9-12 15-2 12 9v26H49Z"/>
+  <circle cx="67" cy="76" r="10" fill="#0b283b"/>
+  <circle cx="67" cy="76" r="5" fill="#50e2d0"/>
+  <path fill="#4fe2cf" stroke="#0a1828" stroke-width="4" stroke-linejoin="round" d="m27 65 13 4 13 11 11 5-6 8-20-2-16-13"/>
 </svg>

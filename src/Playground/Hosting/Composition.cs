@@ -6,7 +6,7 @@ namespace Playground.Hosting;
 /// <summary>Composes the loopback playground and optional live provider.</summary>
 internal static class Composition
 {
-    internal static void Register(WebApplicationBuilder builder)
+    internal static bool Register(WebApplicationBuilder builder)
     {
         var services = builder.Services;
         var configuration = builder.Configuration;
@@ -33,6 +33,7 @@ internal static class Composition
             sp.GetRequiredService<ICatalogSeed>().Populate(catalog);
             return catalog;
         });
+        return enabled;
     }
 
     internal static void RegisterOperations(IServiceCollection services)
