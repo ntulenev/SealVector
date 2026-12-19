@@ -16,7 +16,7 @@ for **Premier League**, or open **players** and filter by team. Players are fict
 
 ![Search for Man Utd with five ranked clubs and a squad inspector](docs/search.png)
 
-[Worked examples](docs/guide.md) · [Measured results](docs/results.md) · [API and storage](docs/api.md) · [Mobile screenshot](docs/mobile.png)
+[OpenAI walkthrough](#how-openai-turns-a-team-name-into-a-search-result) · [Worked examples](docs/guide.md) · [Measured results](docs/results.md) · [API and storage](docs/api.md) · [Mobile screenshot](docs/mobile.png)
 
 ## What the first result means
 
@@ -47,6 +47,132 @@ var restored = SnapshotStore.Load("./data", "teams");
 Supply your own `IEmbeddingProvider` for text or use `SealVector.Embeddings`.
 The [client SDK](src/SealVector.Client/VectorClient.cs) covers remote collection and record operations.
 Build packages locally with [the release commands](docs/api.md#packages).
+
+## How OpenAI turns a team name into a search result
+
+SealVector uses **embeddings** for search. The model turns each label into a list of numbers.
+The engine stores those numbers alongside the original team ID, text and metadata.
+For a query like `Man Utd`, it embeds the query in the same model and dimension, then ranks
+the stored vectors locally. The default index scans every team and sorts by cosine similarity.
+
+```text
+Write    Manchester United, Leeds United  →  one embedding request  →  two 256D vectors
+Query    Man Utd                          →  one embedding request  →  one 256D vector
+Rank     query vector + stored vectors    →  local cosine search    →  ranked team IDs
+```
+
+[VectorImport](src/SealVector/Collections/VectorImport.cs) collects the labels that need vectors.
+[OpenAiProvider](src/SealVector.Embeddings/OpenAiProvider.cs) sends them to
+`POST https://api.openai.com/v1/embeddings` using an HTTP client from the host. For the two clubs
+above, the request body looks like this.
+
+```json
+{
+  "model": "text-embedding-3-small",
+  "dimensions": 256,
+  "input": ["Manchester United", "Leeds United"],
+  "encoding_format": "float"
+}
+```
+
+Only the text goes into `input`. The ID and attributes stay local.
+[EmbeddingDecoder](src/SealVector.Embeddings/EmbeddingDecoder.cs) uses each response item's
+`index` to restore the original order, checks the coordinate count and values, and reads
+`usage.prompt_tokens`. A malformed response stops the import before any team is written.
+
+### Run the C# example
+
+This example makes **two billable requests** and uses the existing `OPENAI_API_KEY` environment
+variable. To try the same labels offline, use the Playground at the top of this page.
+From the repository root, create a small console project in the ignored artifacts folder.
+
+```sh
+dotnet new console -f net10.0 -o artifacts/TeamSearch
+dotnet add artifacts/TeamSearch reference src/SealVector.Embeddings/SealVector.Embeddings.csproj
+dotnet add artifacts/TeamSearch package Microsoft.Extensions.Hosting --version 10.0.15
+```
+
+Replace `artifacts/TeamSearch/Program.cs` with the following code. The host validates the key
+at startup and supplies [IEmbeddingProvider](src/SealVector/Embeddings/IEmbeddingProvider.cs).
+The collection only needs that interface, so a different provider can use the same search code.
+
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using SealVector;
+using SealVector.Embeddings;
+
+var builder = Host.CreateApplicationBuilder(args);
+var key = builder.Configuration[OpenAiOptions.KEY];
+builder.Services.AddOptions<OpenAiOptions>()
+    .Configure(options => options.ApiKey = key)
+    .Validate(options => !string.IsNullOrWhiteSpace(options.ApiKey), "Set OPENAI_API_KEY.")
+    .ValidateOnStart();
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<IEmbeddingDecoder, EmbeddingDecoder>();
+builder.Services.AddSingleton<IEmbeddingProvider, OpenAiProvider>();
+
+using var host = builder.Build();
+await host.StartAsync();
+try
+{
+    var provider = host.Services.GetRequiredService<IEmbeddingProvider>();
+    var token = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
+    const int WIDTH = 256;
+    const int TOP_K = 2;
+    var space = new VectorSpace(OpenAiOptions.SMALL, WIDTH);
+    var teams = new VectorCollection(new CollectionSpec(space));
+
+    VectorInput[] clubs =
+    [
+        new(new RecordId("mun"), "Manchester United"),
+        new(new RecordId("lee"), "Leeds United")
+    ];
+    int writeTokens = await teams.UpsertBatchAsync(provider, clubs, token);
+    var (hits, queryTokens) = await teams.SearchAsync(provider, "Man Utd", TOP_K, token: token);
+
+    Console.WriteLine($"Stored {teams.Count} teams, {teams.Get("mun")!.Vector.Length} dimensions each");
+    foreach (var hit in hits)
+    {
+        Console.WriteLine($"{hit.Text,-20} {hit.Score:F5}");
+    }
+    Console.WriteLine($"Input tokens: {writeTokens} for clubs, {queryTokens} for search");
+}
+finally
+{
+    await host.StopAsync();
+}
+```
+
+Run `dotnet run --project artifacts/TeamSearch`. Here are the application lines from a live run.
+
+```text
+Stored 2 teams, 256 dimensions each
+Manchester United    0.86715
+Leeds United         0.65177
+Input tokens: 5 for clubs, 3 for search
+```
+
+The opening example uses a previously recorded batch. This example requests fresh vectors
+for a smaller batch. Treat the scores as measurements from each run. The useful check here
+is which team ranks first. To search again without another API call, reuse a query vector
+from the same model and width with `teams.SearchVector(queryVector, TOP_K)`.
+
+### Where chat review fits
+
+The Playground's [provider router](src/Playground/Embedding/SportsProvider.cs) reuses captured
+labels and sends only missing labels to OpenAI when enabled. The console example above calls
+the hosted provider directly. Neither path needs a chat completion to compute similarity.
+
+The Sports experiment adds a separate, optional identity check. A high score alone could link
+a youth squad to the senior side. [IdentityRules](src/Sports/Matching/IdentityRules.cs) checks
+sport, country, age and gender and looks for a unique exact name or confirmed alias.
+When `--review` is enabled and a case is unresolved, [Review](src/Sports/Matching/Review.cs)
+passes compatible candidates from the top five to
+[ChatTeamReviewer](src/Sports/Adapters/ChatTeamReviewer.cs) through `ITeamReviewer`.
+The chat client sees the source label, attributes and shortlisted IDs and names. The expected
+answer stays in the evaluation code. Only an exact shortlisted ID is accepted. An empty
+shortlist skips the call, and `NONE` or any unexpected ID leaves the case unresolved.
 
 ## Offline and live runs
 
