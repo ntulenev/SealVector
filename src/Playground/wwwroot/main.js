@@ -48,6 +48,8 @@ function expandFilters(expanded) {
 function setupQuery() {
   const name = department()
   $('#text').value = name === 'teams' ? 'Man Utd' : records[0]?.text || ''
+  $('.ranking').hidden = info().spec.space.model === 'custom'
+  selectMode(false)
   $('#text').placeholder = 'Search ' + name.replaceAll('_', ' ') + '…'
   const texts = records.map(r => r.text)
   setSuggestions(capabilities.hasReplay ? [...texts, ...labels] : texts)
@@ -183,6 +185,19 @@ function embeddingSource(text) {
   return 'Local'
 }
 
+function selectMode(hybrid) {
+  $('#vector').setAttribute('aria-pressed', String(!hybrid))
+  $('#hybrid').setAttribute('aria-pressed', String(hybrid))
+}
+
+for (const mode of document.querySelectorAll('.ranking button')) {
+  mode.onclick = () => {
+    if (mode.getAttribute('aria-pressed') === 'true') return
+    selectMode(mode.id === 'hybrid')
+    $('#query').requestSubmit()
+  }
+}
+
 async function runQuery() {
   closeSuggestions()
   const version = ++revision
@@ -190,6 +205,7 @@ async function runQuery() {
   const topK = Number($('#k').value)
   const filter = filters()
   const path = base()
+  let indicator
   busy(true)
   clearResults('Searching…')
   try {
@@ -197,15 +213,21 @@ async function runQuery() {
     const vector = raw ? (await api(path + '/record?id=' + encodeURIComponent(raw.id))).vector
       : text.startsWith('[') ? JSON.parse(text) : undefined
     if (version !== revision) return
+    if (vector) selectMode(false)
+    const hybrid = $('#hybrid').getAttribute('aria-pressed') === 'true'
     const source = vector ? 'Supplied vector' : embeddingSource(text)
     if (source === 'OpenAI' && text) {
-      busy(true, true)
-      $('#count').textContent = 'Embedding…'
+      indicator = setTimeout(() => {
+        if (version !== revision) return
+        busy(true, true)
+        $('#count').textContent = 'Embedding…'
+      }, 120)
     }
-    const response = await api(path + '/search', 'POST', {...(vector ? {vector} : {text}), topK, filter})
+    const response = await api(path + '/search', 'POST', {...(vector ? {vector} : {text, hybrid}), topK, filter})
     if (version !== revision) return
     renderResults(response, {
-      collection:department(), metric:info().spec.metric, total:records.length, query:text, source,
+      collection:department(), metric:info().spec.metric, total:records.length, query:text,
+      source:response.cacheHit ? 'Cached vector' : source,
       openExplorer(id) {
         focusId = id
         location.hash = 'explorer'
@@ -216,6 +238,7 @@ async function runQuery() {
     clearResults('Search failed', 'Check the query and try again.')
     showError(error instanceof SyntaxError ? new Error('Enter a valid JSON array of numbers.') : error)
   } finally {
+    clearTimeout(indicator)
     if (version === revision) busy(false)
   }
 }

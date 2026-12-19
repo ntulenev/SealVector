@@ -85,6 +85,23 @@ function identifier(id) {
   return line
 }
 
+function evidence(row) {
+  const box = node('section', null, 'evidence')
+  const heading = node('div')
+  heading.append(node('strong', 'Hybrid score'), node('strong', row.hybrid.combined.toFixed(5)))
+  box.append(heading)
+  for (const [label, score] of [['Vector', row.hybrid.vector], ['Label', row.hybrid.lexical]]) {
+    const line = node('div')
+    const bar = node('progress')
+    bar.setAttribute('aria-label', label + ' similarity')
+    bar.value = score
+    line.append(node('span', label), bar, node('span', score.toFixed(3)))
+    box.append(line)
+  }
+  box.append(node('small', 'Equal weights · Raw vector score ' + row.score.toFixed(5)))
+  return box
+}
+
 function inspect(row, button, context, reveal = false) {
   const {collection, query, openExplorer} = context
   for (const hit of $('#rows').children) hit.setAttribute('aria-pressed', String(hit === button))
@@ -106,6 +123,7 @@ function inspect(row, button, context, reveal = false) {
     list.append(field)
   }
   details.replaceChildren(profile, list)
+  if (row.hybrid) details.insertBefore(evidence(row), list)
   if (columns.has(collection) && row.metadata.sport !== 'Basketball') {
     details.prepend(node('div', null, 'stadium'))
   }
@@ -143,7 +161,7 @@ function hitButton(row, index, key, context) {
   name.append(badge(row, collection), label)
   const field = attribute(key, key ? row.metadata[key] || '—' : row.id)
   button.append(node('span', String(index + 1).padStart(2, '0'), 'rank'), name, field,
-    scoreValue(row.score, metric), icon('right'))
+    row.hybrid ? scoreValue(row.hybrid.combined, 0) : scoreValue(row.score, metric), icon('right'))
   button.onclick = () => inspect(row, button, context, true)
   button.onkeydown = event => {
     if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return
@@ -182,7 +200,7 @@ export function renderResults(response, context) {
   $('.heads').hidden = false
   $('#entity').textContent = entity
   $('#attribute').textContent = key || 'ID'
-  $('#score').textContent = ['Similarity', 'Dot product', 'Distance'][metric]
+  $('#score').textContent = hits[0].hybrid ? 'Hybrid score' : ['Similarity', 'Dot product', 'Distance'][metric]
   const buttons = hits.map((row, index) => hitButton(row, index, key, context))
   $('#rows').replaceChildren(...buttons)
   inspect(hits[0], buttons[0], context)

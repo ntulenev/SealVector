@@ -80,6 +80,10 @@ export async function compare(base, records) {
     for (const value of [row.variant,(100*row.recall).toFixed(1)+'%',row.p50Us.toFixed(2),row.p95Us.toFixed(2),
       row.buildMs.toFixed(2),row.payloadBytes.toLocaleString('en-US'),row.buildAllocated.toLocaleString('en-US')])
       line.append(node('td',value))
+    const recall = node('progress')
+    recall.value = row.recall
+    recall.setAttribute('aria-hidden', 'true')
+    line.children[1].prepend(recall)
     table.append(line)
   }
   const scroll = node('div',null,'scroll')
