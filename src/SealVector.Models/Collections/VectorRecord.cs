@@ -42,7 +42,8 @@ public sealed class VectorRecord
     /// <summary>Gets the document key.</summary>
     public string Id => Key.Value;
 
-    internal RecordId Key { get; }
+    /// <summary>Gets the validated key used for domain operations.</summary>
+    public RecordId Key { get; }
 
     /// <summary>Gets the original label.</summary>
     public string Text { get; }

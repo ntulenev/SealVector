@@ -15,7 +15,8 @@ internal static class InfrastructureRules
             return;
         }
         var project = start.Compilation.AssemblyName;
-        if (project is not ("SealVector" or "SealVector.Transport" or "Sports" or "Playground"))
+        if (project is not ("SealVector" or "SealVector.Transport" or "SealVector.Models"
+            or "SealVector.Abstractions" or "Sports" or "Playground"))
         {
             return;
         }
@@ -24,7 +25,8 @@ internal static class InfrastructureRules
             var path = context.Operation.Syntax.SyntaxTree.FilePath;
             bool Inside(string folder) => path.StartsWith(Path.Combine(root, folder) + Path.DirectorySeparatorChar,
                 _pathComparison);
-            bool model = project == "SealVector" && !Inside("Storage") || project == "SealVector.Transport";
+            bool model = project == "SealVector" && !Inside("Storage") || project is
+                "SealVector.Models" or "SealVector.Abstractions" or "SealVector.Transport";
             if (!model && !(project == "Sports" && Inside("Matching") || project == "Playground" && Inside("Search")))
             {
                 return;

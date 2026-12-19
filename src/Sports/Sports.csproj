@@ -9,6 +9,8 @@
     <None Update="corpus.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
+    <ProjectReference Include="../SealVector.Abstractions/SealVector.Abstractions.csproj" />
     <ProjectReference Include="../SealVector/SealVector.csproj" />
     <ProjectReference Include="../SealVector.Embeddings/SealVector.Embeddings.csproj" />
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />

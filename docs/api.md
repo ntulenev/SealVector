@@ -133,6 +133,8 @@ lengths and row positions. There is no checksum for arbitrary byte corruption.
 ## Packages
 
 ```sh
+dotnet pack src/SealVector.Models -c Release -o artifacts/packages
+dotnet pack src/SealVector.Abstractions -c Release -o artifacts/packages
 dotnet pack src/SealVector -c Release -o artifacts/packages
 dotnet pack src/SealVector.Transport -c Release -o artifacts/packages
 dotnet pack src/SealVector.Client -c Release -o artifacts/packages

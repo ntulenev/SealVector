@@ -3,6 +3,7 @@
     <Description>Typed .NET client for the SealVector search API.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
     <ProjectReference Include="../SealVector/SealVector.csproj" />
     <ProjectReference Include="../SealVector.Transport/SealVector.Transport.csproj" />
   </ItemGroup>

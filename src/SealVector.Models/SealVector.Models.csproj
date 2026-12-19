@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Domain values, vector indexes and ranking policies.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Benchmarks" />
+    <InternalsVisibleTo Include="SealVector" />
+  </ItemGroup>
+</Project>

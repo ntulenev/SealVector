@@ -107,7 +107,7 @@ public static class SnapshotStore
                 var generation = header.Generation.ToByteArray();
                 if (index.ReadBytes(generation.Length).SequenceEqual(generation))
                 {
-                    collection.RestoreIndex(index);
+                    collection.Index.RestoreIndex(index);
                 }
             }
             catch (Exception ex) when (ex is EndOfStreamException or InvalidDataException)
