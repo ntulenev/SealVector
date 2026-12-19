@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.ExceptionServices;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -29,49 +30,148 @@ internal sealed class CachedEmbeddings : IEmbeddingProvider, IDisposable
     {
         ArgumentNullException.ThrowIfNull(space);
         ArgumentNullException.ThrowIfNull(texts);
-        await _gate.WaitAsync(token);
-        try
+        token.ThrowIfCancellationRequested();
+        var labels = texts.ToArray();
+        var resolved = new Dictionary<string, ImmutableArray<float>>(StringComparer.Ordinal);
+        var waiting = new HashSet<EmbeddingFlight>();
+        EmbeddingFlight? owner = null;
+        lock (_gate)
         {
-            var resolved = new Dictionary<string, ImmutableArray<float>>(StringComparer.Ordinal);
+            ObjectDisposedException.ThrowIf(_disposed, this);
             var missing = new List<string>();
-            foreach (var label in texts.Distinct(StringComparer.Ordinal))
+            foreach (var label in labels.Distinct(StringComparer.Ordinal))
             {
                 if (_cache.TryGetValue((space, label), out var vector))
                 {
                     resolved.Add(label, vector);
+                }
+                else if (_pending.TryGetValue((space, label), out var flight))
+                {
+                    waiting.Add(flight);
                 }
                 else
                 {
                     missing.Add(label);
                 }
             }
-            var tokens = 0;
-            var source = EmbeddingSource.Cache;
             if (missing.Count > 0)
             {
-                var batch = await _provider.GenerateBatchAsync(space, missing, token);
-                batch.Validate(space, missing.Count);
-                token.ThrowIfCancellationRequested();
-                tokens = batch.InputTokens;
-                source = batch.Source;
-                for (var i = 0; i < missing.Count; i++)
+                owner = new EmbeddingFlight([.. missing]);
+                waiting.Add(owner);
+                foreach (var label in missing)
                 {
-                    var coordinates = batch.Vectors[i].ToImmutableArray();
-                    resolved.Add(missing[i], coordinates);
-                    Remember((space, missing[i]), coordinates);
+                    _pending.Add((space, label), owner);
                 }
             }
-            var ordered = texts.Select(label => resolved[label].ToArray()).ToArray();
-            return new EmbeddingBatch(ordered, tokens) { CacheHit = missing.Count == 0, Source = source };
+            foreach (var batch in waiting)
+            {
+                batch.Waiters++;
+            }
+        }
+
+        try
+        {
+            if (owner is not null)
+            {
+                _ = FetchAsync(space, owner);
+            }
+            await Task.WhenAll(waiting.Select(batch => batch.Ready.Task)).WaitAsync(token);
+            token.ThrowIfCancellationRequested();
+            foreach (var batch in waiting)
+            {
+                batch.Error?.Throw();
+                for (var i = 0; i < batch.Labels.Length; i++)
+                {
+                    resolved.Add(batch.Labels[i], batch.Vectors[i]);
+                }
+            }
+            var ordered = labels.Select(label => resolved[label].ToArray()).ToArray();
+            return new EmbeddingBatch(ordered, owner?.Tokens ?? 0)
+            {
+                CacheHit = waiting.Count == 0,
+                Source = waiting.Count == 0 ? EmbeddingSource.Cache : waiting.First().Source
+            };
         }
         finally
         {
-            _gate.Release();
+            lock (_gate)
+            {
+                foreach (var batch in waiting)
+                {
+                    if (--batch.Waiters == 0 && !batch.Ready.Task.IsCompleted)
+                    {
+                        Remove(space, batch);
+                        batch.Cancel();
+                    }
+                }
+            }
         }
     }
 
     /// <inheritdoc/>
-    public void Dispose() => _gate.Dispose();
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            _disposed = true;
+            foreach (var batch in _pending.Values.Distinct())
+            {
+                batch.Cancel();
+            }
+            _cache.Clear();
+            _order.Clear();
+        }
+    }
+
+    private async Task FetchAsync(VectorSpace space, EmbeddingFlight flight)
+    {
+        try
+        {
+            var batch = await _provider.GenerateBatchAsync(space, flight.Labels, flight.Stop.Token);
+            batch.Validate(space, flight.Labels.Length);
+            flight.Vectors = [.. batch.Vectors.Select(vector => vector.ToImmutableArray())];
+            flight.Tokens = batch.InputTokens;
+            flight.Source = batch.Source;
+            lock (_gate)
+            {
+                flight.Stop.Token.ThrowIfCancellationRequested();
+                for (var i = 0; i < flight.Labels.Length; i++)
+                {
+                    Remember((space, flight.Labels[i]), flight.Vectors[i]);
+                }
+                Complete(space, flight);
+            }
+        }
+        catch (Exception error)
+        {
+            lock (_gate)
+            {
+                flight.Error = ExceptionDispatchInfo.Capture(error);
+                Complete(space, flight);
+            }
+        }
+        finally
+        {
+            await flight.DisposeAsync();
+        }
+    }
+
+    private void Complete(VectorSpace space, EmbeddingFlight flight)
+    {
+        if (flight.Waiters > 0)
+        {
+            Remove(space, flight);
+        }
+        flight.Ready.SetResult();
+    }
+
+    private void Remove(VectorSpace space, EmbeddingFlight flight)
+    {
+        foreach (var label in flight.Labels)
+        {
+            _pending.Remove((space, label));
+        }
+    }
 
     private void Remember((VectorSpace Space, string Label) key, ImmutableArray<float> vector)
     {
@@ -93,7 +193,9 @@ internal sealed class CachedEmbeddings : IEmbeddingProvider, IDisposable
     internal const string RAW = "live-transport";
     private const int CAPACITY = 256;
     private const int MAX_LABEL_LENGTH = 512;
-    private readonly SemaphoreSlim _gate = new(1, 1);
+    private bool _disposed;
+    private readonly Lock _gate = new();
+    private readonly Dictionary<(VectorSpace, string), EmbeddingFlight> _pending = [];
     private readonly Dictionary<(VectorSpace, string), ImmutableArray<float>> _cache = [];
     private readonly Queue<(VectorSpace, string)> _order = [];
     private readonly IEmbeddingProvider _provider;
