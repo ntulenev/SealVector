@@ -428,9 +428,11 @@ dotnet run --project src/Playground -- --urls http://127.0.0.1:5274 --EnableOpen
 The [provider router](src/Playground.Infrastructure/Embedding/SportsProvider.cs) checks the replay and
 [per-host cache](src/Playground.Infrastructure/Embedding/CachedEmbeddings.cs) before calling OpenAI.
 The cache keeps up to 256 exact labels of at most 512 UTF-16 code units and their vectors,
-keyed by model and dimensions, until FIFO eviction or restart. Concurrent misses share one
-gate to avoid duplicate charges. Unrelated requests can wait behind a slow call.
-Failed responses are never stored.
+keyed by model and dimensions, until FIFO eviction or restart. Concurrent requests share work for each
+missing label in the same vector space. Unrelated labels can run in parallel. Each batch reports
+its input tokens to the initiating caller. Joining a live batch reports its source and zero extra
+tokens. A cache hit means all requested live vectors were already stored. The last caller to
+cancel stops the provider request. Failed and abandoned responses are never stored.
 
 ### Live search demo
 
