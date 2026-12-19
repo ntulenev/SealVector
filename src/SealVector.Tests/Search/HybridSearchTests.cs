@@ -13,6 +13,7 @@ namespace SealVector.Tests;
 public sealed class HybridSearchTests
 {
     [Theory]
+    [Trait("Category", "Unit")]
     [InlineData(DistanceMetric.Cosine, 1, 0.6)]
     [InlineData(DistanceMetric.DotProduct, 2, 1)]
     [InlineData(DistanceMetric.Euclidean, 0, 1)]

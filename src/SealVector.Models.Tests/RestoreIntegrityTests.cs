@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 
 namespace SealVector.Models.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class RestoreIntegrityTests
 {
     [Theory]

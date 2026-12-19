@@ -21,7 +21,8 @@ public sealed class RulesAnalyzer : DiagnosticAnalyzer
             LineLength, AsyncName, RequiredService, ConcreteService, Collection, JsonKey,
             ManualService,
             ModelInfrastructure,
-            DiagnosticCode, WorkflowInfrastructure, ReadCancellation, PartialType, RouteBoundary, WirePayload];
+            DiagnosticCode, WorkflowInfrastructure, ReadCancellation, PartialType, RouteBoundary, WirePayload,
+            TestCategory];
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -48,6 +49,10 @@ public sealed class RulesAnalyzer : DiagnosticAnalyzer
                 start.RegisterOperationAction(CheckSectionName, OperationKind.Invocation);
                 start.RegisterOperationAction(CheckMetadataKey, OperationKind.Argument);
             }
+            else
+            {
+                start.RegisterSymbolAction(CheckTestCategory, SymbolKind.Method);
+            }
             start.RegisterOperationAction(ctx => CheckDeadline(ctx, tests), OperationKind.Argument);
 
             start.RegisterSyntaxTreeAction(ctx => CheckLineLength(ctx, tests));
@@ -59,6 +64,27 @@ public sealed class RulesAnalyzer : DiagnosticAnalyzer
             DependencyRules.Register(start, tests);
             ContractRules.Register(start, tests);
         });
+    }
+
+    private static void CheckTestCategory(SymbolAnalysisContext context)
+    {
+        var method = (IMethodSymbol)context.Symbol;
+        var attributes = method.GetAttributes();
+        if (!attributes.Any(a => a.AttributeClass?.ToDisplayString() is "Xunit.FactAttribute"
+            or "Xunit.TheoryAttribute"))
+        {
+            return;
+        }
+        const int TRAIT_ARGUMENTS = 2;
+        var categories = attributes.Concat(method.ContainingType.GetAttributes())
+            .Where(a => a.AttributeClass?.ToDisplayString() == "Xunit.TraitAttribute"
+                && a.ConstructorArguments.Length == TRAIT_ARGUMENTS
+                && Equals(a.ConstructorArguments[0].Value, "Category"))
+            .Select(a => a.ConstructorArguments[1].Value).ToArray();
+        if (categories.Length != 1 || categories[0] is not ("Unit" or "Integration" or "Architecture"))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(TestCategory, method.Locations[0]));
+        }
     }
 
     private static void CheckLineLength(SyntaxTreeAnalysisContext context, bool tests)
@@ -275,6 +301,12 @@ public sealed class RulesAnalyzer : DiagnosticAnalyzer
 
     private static DiagnosticDescriptor Rule(string id, string title, string message) =>
         new(id, title, message, "Repository", DiagnosticSeverity.Error, isEnabledByDefault: true);
+
+    /// <summary>
+    /// Requires an explicit and unambiguous test scope for coverage reporting.
+    /// </summary>
+    internal static readonly DiagnosticDescriptor TestCategory = Rule("SV024", "Classify each xUnit test",
+        "Specify exactly one Category trait on the class or method (Unit, Integration or Architecture)");
 
     private const int DEFAULT_WIDTH = 120;
     private const string CANCELLATION_SOURCE = "System.Threading.CancellationTokenSource";

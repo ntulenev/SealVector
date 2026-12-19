@@ -58,6 +58,8 @@ jobs:
         with:
           node-version: 24
       - run: dotnet build src -c Release
+      - name: Exercise benchmark file exports and mapped scans
+        run: dotnet test src/SealVector.Benchmarks.Tests -c Release --no-build --filter Category=Integration
       - name: Test libraries and hosts with default and scalar coverage
         run: pwsh -File build/measure-coverage.ps1
       - uses: actions/upload-artifact@v7

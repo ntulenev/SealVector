@@ -1,5 +1,6 @@
 namespace SealVector.Tests;
 
+[Trait("Category", "Integration")]
 public sealed class SnapshotTests
 {
     [Theory]

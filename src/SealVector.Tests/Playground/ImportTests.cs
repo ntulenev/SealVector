@@ -65,6 +65,7 @@ public sealed class ImportTests
     }
 
     [Fact]
+    [Trait("Category", "Unit")]
     public async Task CapturedLabelsStayLocalAndPositionsArePreservedAsync()
     {
         var hosted = ProviderFactory.Create(out var remoteCalls);
@@ -91,6 +92,7 @@ public sealed class ImportTests
     }
 
     [Fact]
+    [Trait("Category", "Unit")]
     public async Task InvalidProviderResultsDoNotCommitEvenExplicitVectorsAsync()
     {
         var teams = new VectorCollection(new(new("test", 2)));
@@ -101,6 +103,7 @@ public sealed class ImportTests
     }
 
     [Fact]
+    [Trait("Category", "Unit")]
     public async Task SuppliedCoordinatesAndAttributesAreFrozenAtInputAsync()
     {
         var teams = new VectorCollection(new(new("test", 2)));

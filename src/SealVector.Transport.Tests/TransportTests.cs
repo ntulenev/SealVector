@@ -5,6 +5,7 @@ using SealVector.Transport.Wire;
 
 namespace SealVector.Transport.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class TransportTests
 {
     [Fact]

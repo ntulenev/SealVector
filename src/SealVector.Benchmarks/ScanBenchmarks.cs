@@ -24,13 +24,19 @@ public class ScanBenchmarks
         _data = Enumerable.Range(0, COUNT * WIDTH).Select(_ => random.NextSingle() - OFFSET).ToArray();
         _rows = _data.Chunk(WIDTH).ToArray();
         _query = _rows[0];
-        _file = Path.GetTempFileName();
-        using (var stream = File.OpenWrite(_file))
+        var bytes = (long)_data.Length * sizeof(float);
+        if (Anonymous)
         {
-            stream.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(_data.AsSpan()));
+            _mapping = MemoryMappedFile.CreateNew(null, bytes);
         }
-        _mapping = MemoryMappedFile.CreateFromFile(_file, FileMode.Open);
+        else
+        {
+            _file = Path.GetTempFileName();
+            _mapping = MemoryMappedFile.CreateFromFile(_file, FileMode.Open, null, bytes);
+        }
         _view = _mapping.CreateViewAccessor();
+        _view.WriteArray(0, _data, 0, _data.Length);
+        _view.Flush();
     }
 
     /// <summary>
@@ -41,7 +47,10 @@ public class ScanBenchmarks
     {
         _view.Dispose();
         _mapping.Dispose();
-        File.Delete(_file);
+        if (!Anonymous)
+        {
+            File.Delete(_file);
+        }
     }
 
     /// <summary>
@@ -122,6 +131,11 @@ public class ScanBenchmarks
         }
         return sum;
     }
+
+    /// <summary>
+    /// Selects an anonymous mapping for scans that do not require a disk-backed file.
+    /// </summary>
+    internal bool Anonymous { get; init; }
 
     private const int COUNT = 4096;
     private const int WIDTH = 256;

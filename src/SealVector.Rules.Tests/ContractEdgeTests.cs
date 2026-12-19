@@ -1,5 +1,6 @@
 namespace SealVector.Rules.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class ContractEdgeTests
 {
     [Theory]

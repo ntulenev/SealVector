@@ -8,7 +8,7 @@ $root = (Resolve-Path "$PSScriptRoot/../src").Path
 $run = [IO.Path]::GetFullPath($Directory)
 if (!$ReportOnly) {
     $run = Join-Path $run ([guid]::NewGuid().ToString('N'))
-    dotnet test $root -c Release --no-build -m:4 --filter 'Category!=Integration&Category!=Architecture' `
+    dotnet test $root -c Release --no-build -m:4 --filter 'Category=Unit' `
         --collect 'XPlat Code Coverage' --settings "$PSScriptRoot/coverage.runsettings" --results-directory $run
     if ($LASTEXITCODE) { throw 'Unit tests failed.' }
 }

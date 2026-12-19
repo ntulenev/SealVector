@@ -5,9 +5,10 @@ namespace Benchmarks.Tests;
 public sealed class BenchmarkTests
 {
     [Fact]
+    [Trait("Category", "Unit")]
     public void ScanLayoutsPreserveTheReferenceSum()
     {
-        var scan = new ScanBenchmarks();
+        var scan = new ScanBenchmarks { Anonymous = true };
         scan.Setup();
         try
         {
@@ -24,6 +25,7 @@ public sealed class BenchmarkTests
     }
 
     [Fact]
+    [Trait("Category", "Unit")]
     public void ProfilesDeclareRealisticSizesBeforeAllocation()
     {
         Assert.Equal((1000, 256), PlayerStudy.Size("small"));
@@ -37,17 +39,22 @@ public sealed class BenchmarkTests
     }
 
     [Fact]
+    [Trait("Category", "Unit")]
     public async Task GraphReplayExportsReferenceRowsAndStressModeSkipsExportAsync()
     {
         var lines = await CaptureAsync(async () =>
         {
-            await Program.Main(["--graph", "sports"]);
-            using var reader = new BinaryReader(File.OpenRead("artifacts/sports.bin"));
+            await Assert.ThrowsAsync<ArgumentException>(() => Program.Main(["--graph", "unknown"]));
+            using var output = new MemoryStream();
+            GraphStudy.Run(GraphStudy.Workload("sports"), output);
+            output.Position = 0;
+            using var reader = new BinaryReader(output);
             Assert.Equal(24, reader.ReadInt32());
             Assert.True(reader.ReadInt32() > 0);
             Assert.Equal(256, reader.ReadInt32());
-            GraphStudy.Run(new GraphWorkload("league", 32, 8, false));
-            Assert.False(File.Exists("artifacts/league.bin"));
+            using var skipped = new MemoryStream();
+            GraphStudy.Run(new GraphWorkload("league", 32, 8, false), skipped);
+            Assert.Equal(0, skipped.Length);
         });
         Assert.Equal(12, lines.Count(line => line.StartsWith("sports,")));
         Assert.Equal(4, lines.Count(line => line.StartsWith("league,")));
@@ -58,6 +65,7 @@ public sealed class BenchmarkTests
     }
 
     [Fact]
+    [Trait("Category", "Unit")]
     public async Task ScaleUsesExactReferenceAndMixedRunsEveryIndexAsync()
     {
         var results = await CaptureAsync(() => Program.Main(["--scale", "small"]));
@@ -69,24 +77,51 @@ public sealed class BenchmarkTests
         Assert.All(mixed.Skip(1), line => Assert.Contains(",4,400,20,", line));
     }
 
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task ExportsReferenceFileAndScansDiskMappingAsync()
+    {
+        var folder = Directory.GetCurrentDirectory();
+        var temporary = Directory.CreateTempSubdirectory();
+        try
+        {
+            Directory.SetCurrentDirectory(temporary.FullName);
+            await CaptureAsync(() => Program.Main(["--graph", "sports"]));
+            using var reader = new BinaryReader(File.OpenRead("artifacts/sports.bin"));
+            Assert.Equal(24, reader.ReadInt32());
+            var scan = new ScanBenchmarks();
+            scan.Setup();
+            try
+            {
+                Assert.Equal(scan.Scalar(), scan.Mapped(), 8);
+            }
+            finally
+            {
+                scan.Cleanup();
+            }
+        }
+        finally
+        {
+            Directory.SetCurrentDirectory(folder);
+            temporary.Delete(true);
+        }
+    }
+
     private static async Task<string[]> CaptureAsync(Func<Task> run)
     {
         var original = Console.Out;
-        var folder = Directory.GetCurrentDirectory();
-        var temporary = Directory.CreateTempSubdirectory();
+        var culture = CultureInfo.CurrentCulture;
         using var output = new StringWriter();
         try
         {
             Console.SetOut(output);
-            Directory.SetCurrentDirectory(temporary.FullName);
             await run();
             return output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
         }
         finally
         {
             Console.SetOut(original);
-            Directory.SetCurrentDirectory(folder);
-            temporary.Delete(true);
+            CultureInfo.CurrentCulture = culture;
         }
     }
 }

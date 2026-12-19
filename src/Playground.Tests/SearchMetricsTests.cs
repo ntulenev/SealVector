@@ -10,6 +10,7 @@ using SealVector;
 
 namespace Playground.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class SearchMetricsTests : ISearchService
 {
     [Theory]

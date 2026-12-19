@@ -1,5 +1,6 @@
 namespace SealVector.Abstractions.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class EmbeddingContractTests : IEmbeddingProvider
 {
     [Fact]

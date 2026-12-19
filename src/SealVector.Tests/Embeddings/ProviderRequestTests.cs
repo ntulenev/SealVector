@@ -8,6 +8,7 @@ using SealVector.Embeddings;
 
 namespace SealVector.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class ProviderRequestTests
 {
     [Fact]

@@ -3,6 +3,7 @@
     <Description>Filesystem adapter for versioned vector snapshots.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.IO.Abstractions" />
     <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
     <ProjectReference Include="../SealVector.Abstractions/SealVector.Abstractions.csproj" />
   </ItemGroup>

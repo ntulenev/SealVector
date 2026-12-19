@@ -2,6 +2,7 @@ using SealVector;
 
 namespace Playground.Infrastructure.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class ProviderTests
 {
     [Fact]

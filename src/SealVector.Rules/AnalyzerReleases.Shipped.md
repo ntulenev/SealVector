@@ -8,6 +8,14 @@
 ; 1.2.0 extends SV017 to cross-project services and SV020 to service lookup inside workflows.
 ; 1.2.0 extends SV018 to binary codecs and domain assemblies and SV020 to application and sports workflows.
 
+## Release 1.18.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+SV024 | Repository | Error | Require exactly one xUnit test category
+
 ## Release 1.15.1
 
 ### New Rules

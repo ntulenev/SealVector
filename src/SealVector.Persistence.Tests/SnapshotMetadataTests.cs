@@ -2,6 +2,7 @@ using System.Text.Json;
 
 namespace SealVector.Persistence.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class SnapshotMetadataTests
 {
     [Fact]

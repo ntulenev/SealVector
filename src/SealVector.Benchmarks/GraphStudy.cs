@@ -18,7 +18,18 @@ internal static class GraphStudy
     /// <param name="dataset">
     /// Data set to use for graph construction and queries.
     /// </param>
-    internal static void Run(string dataset) => Run(Workload(dataset));
+    internal static void Run(string dataset)
+    {
+        var workload = Workload(dataset);
+        if (workload.FullSweep)
+        {
+            Directory.CreateDirectory("artifacts");
+            using var output = File.Create($"artifacts/{dataset}.bin");
+            Run(workload, output);
+            return;
+        }
+        Run(workload, Stream.Null);
+    }
 
     /// <summary>
     /// Resolves graph dimensions without allocating a large index.
@@ -40,7 +51,10 @@ internal static class GraphStudy
     /// <param name="workload">
     /// Data source and sweep settings.
     /// </param>
-    internal static void Run(GraphWorkload workload)
+    /// <param name="output">
+    /// Caller-owned destination for the reference vectors.
+    /// </param>
+    internal static void Run(GraphWorkload workload, Stream output)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         var dataset = workload.Name;
@@ -52,8 +66,7 @@ internal static class GraphStudy
             .Select(h => h.Id).ToHashSet()).ToArray();
         if (workload.FullSweep)
         {
-            Directory.CreateDirectory("artifacts");
-            using var writer = new BinaryWriter(File.Create($"artifacts/{dataset}.bin"));
+            using var writer = new BinaryWriter(output, System.Text.Encoding.UTF8, leaveOpen: true);
             writer.Write(rows.Length);
             writer.Write(queries.Length);
             writer.Write(space.Dimensions);
@@ -103,8 +116,8 @@ internal static class GraphStudy
     private static (float[][] Rows, float[][] Queries) Replay()
     {
         const string FILE = "sports.json.gz";
-        var path = Path.Combine(AppContext.BaseDirectory, FILE);
-        using var stream = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
+        using var resource = typeof(GraphStudy).Assembly.GetManifestResourceStream(FILE)!;
+        using var stream = new GZipStream(resource, CompressionMode.Decompress);
         using var document = JsonDocument.Parse(stream);
         var vectors = document.RootElement.GetProperty("batch").GetProperty("vectors").Deserialize<float[][]>()!;
         return (vectors[..TEAMS], vectors[ROSTER..]);

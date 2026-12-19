@@ -1,3 +1,4 @@
+using System.IO.Abstractions;
 using System.Text.Json;
 
 namespace SealVector;
@@ -13,9 +14,24 @@ public sealed class FileSnapshotStore : ISnapshotStore
     /// <param name="root">
     /// Trusted database folder.
     /// </param>
-    public FileSnapshotStore(string root)
+    public FileSnapshotStore(string root) : this(root, new FileSystem())
     {
+    }
+
+    /// <summary>
+    /// Uses an isolated filesystem for generation streams and manifest publication.
+    /// </summary>
+    /// <param name="root">
+    /// Snapshot root on the supplied filesystem.
+    /// </param>
+    /// <param name="files">
+    /// Filesystem owning all snapshot paths.
+    /// </param>
+    internal FileSnapshotStore(string root, IFileSystem files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(root);
+        _files = files;
         _root = root;
     }
 
@@ -28,9 +44,9 @@ public sealed class FileSnapshotStore : ISnapshotStore
         var records = collection.Snapshot();
         var header = new SnapshotHeader(VERSION, collection.Spec, records.Length, Guid.NewGuid());
         var path = Path.Combine(directory, header.Generation.ToString());
-        Directory.CreateDirectory(path);
-        using (var vectors = new BinaryWriter(File.Create(Path.Combine(path, VECTORS))))
-        using (var metadata = new StreamWriter(Path.Combine(path, LABELS)))
+        _files.Directory.CreateDirectory(path);
+        using (var vectors = new BinaryWriter(_files.File.Create(Path.Combine(path, VECTORS))))
+        using (var metadata = new StreamWriter(_files.File.Create(Path.Combine(path, LABELS))))
         {
             vectors.Write(MAGIC);
             vectors.Write(header.Version);
@@ -49,15 +65,15 @@ public sealed class FileSnapshotStore : ISnapshotStore
         if (collection.Spec.Index != IndexType.Flat)
         {
             // Build from active rows only so a persisted graph contains no deleted vectors.
-            using var index = new BinaryWriter(File.Create(Path.Combine(path, INDEX)));
+            using var index = new BinaryWriter(_files.File.Create(Path.Combine(path, INDEX)));
             index.Write(header.Generation.ToByteArray());
             IndexCache.Write(index, collection.Spec, records);
         }
         var pending = Path.Combine(path, MANIFEST);
-        File.WriteAllText(pending, JsonSerializer.Serialize(header));
+        _files.File.WriteAllText(pending, JsonSerializer.Serialize(header));
         lock (_manifestGate)
         {
-            File.Move(pending, Path.Combine(directory, MANIFEST), true);
+            _files.File.Move(pending, Path.Combine(directory, MANIFEST), true);
         }
     }
 
@@ -77,19 +93,19 @@ public sealed class FileSnapshotStore : ISnapshotStore
         }
     }
 
-    private static VectorIndex ReadGeneration(string directory)
+    private VectorIndex ReadGeneration(string directory)
     {
         // Windows can reject a replacement while another store holds the destination open.
         // Only serialize access to the manifest. Each published generation stays immutable.
         string json;
         lock (_manifestGate)
         {
-            json = File.ReadAllText(Path.Combine(directory, MANIFEST));
+            json = _files.File.ReadAllText(Path.Combine(directory, MANIFEST));
         }
         var header = SnapshotHeader.Read(json, VERSION, _format);
         var path = Path.Combine(directory, header.Generation.ToString());
-        using var vectors = new BinaryReader(File.OpenRead(Path.Combine(path, VECTORS)));
-        using var metadata = File.OpenText(Path.Combine(path, LABELS));
+        using var vectors = new BinaryReader(_files.File.OpenRead(Path.Combine(path, VECTORS)));
+        using var metadata = _files.File.OpenText(Path.Combine(path, LABELS));
         var width = header.Spec.Space.Dimensions;
         if (vectors.ReadUInt32() != MAGIC || vectors.ReadInt32() != VERSION || vectors.ReadInt32() != width
             || vectors.ReadInt32() != header.Count || vectors.BaseStream.Length - vectors.BaseStream.Position
@@ -116,15 +132,15 @@ public sealed class FileSnapshotStore : ISnapshotStore
         return collection;
     }
 
-    private static void RestoreCache(string indexPath, SnapshotHeader header, VectorIndex collection)
+    private void RestoreCache(string indexPath, SnapshotHeader header, VectorIndex collection)
     {
-        if (header.Spec.Index == IndexType.Flat || !File.Exists(indexPath))
+        if (header.Spec.Index == IndexType.Flat || !_files.File.Exists(indexPath))
         {
             return;
         }
         try
         {
-            using var index = new BinaryReader(File.OpenRead(indexPath));
+            using var index = new BinaryReader(_files.File.OpenRead(indexPath));
             var generation = header.Generation.ToByteArray();
             if (index.ReadBytes(generation.Length).SequenceEqual(generation))
             {
@@ -147,5 +163,6 @@ public sealed class FileSnapshotStore : ISnapshotStore
     private const string LABELS = "metadata.jsonl";
     private static readonly JsonSerializerOptions _format = new() { RespectRequiredConstructorParameters = true };
     private static readonly Lock _manifestGate = new();
+    private readonly IFileSystem _files;
     private readonly string _root;
 }

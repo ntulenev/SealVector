@@ -4,6 +4,7 @@ using SealVector.Embeddings;
 
 namespace SealVector.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class EmbeddingTests
 {
     [Fact]

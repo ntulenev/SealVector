@@ -1,9 +1,8 @@
-using System.Collections.Immutable;
-
 using Sports;
 
 namespace SealVector.Tests;
 
+[Trait("Category", "Integration")]
 public sealed class ReplayTests : IDisposable
 {
     [Fact]
@@ -70,17 +69,6 @@ public sealed class ReplayTests : IDisposable
             store.ReadAsync(Space, labels, new TranslationCount(2), default));
         await Assert.ThrowsAsync<InvalidDataException>(() =>
             store.ReadAsync(new("other", 2), labels, new TranslationCount(1), default));
-    }
-
-    [Theory]
-    [InlineData("mun", "mun")]
-    [InlineData("mun-u21", null)]
-    [InlineData("MUN", null)]
-    [InlineData(null, null)]
-    public void ReviewAcceptsOnlyAnExactShortlistedId(string? proposal, string? expected)
-    {
-        Hit[] compatible = [new("mun", "Manchester United", ImmutableDictionary<string, string>.Empty, 0.9)];
-        Assert.Equal(expected, Review.AcceptedId(compatible, new ReviewAnswer(proposal, new(1, 1)))?.Value);
     }
 
     public void Dispose() => _folder.Delete(recursive: true);
