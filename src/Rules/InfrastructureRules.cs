@@ -4,7 +4,9 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace SealVector.Build;
 
-/// <summary>Rejects filesystem, network and database operations in domain code.</summary>
+/// <summary>
+/// Rejects filesystem, network and database operations in domain code.
+/// </summary>
 internal static class InfrastructureRules
 {
     internal static void Register(CompilationStartAnalysisContext start, bool tests)

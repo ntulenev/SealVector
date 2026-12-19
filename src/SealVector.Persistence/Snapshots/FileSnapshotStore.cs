@@ -2,11 +2,17 @@ using System.Text.Json;
 
 namespace SealVector;
 
-/// <summary>Publishes immutable binary generations by replacing a small manifest last.</summary>
+/// <summary>
+/// Publishes immutable binary generations by replacing a small manifest last.
+/// </summary>
 public sealed class FileSnapshotStore : ISnapshotStore
 {
-    /// <summary>Uses the supplied directory for all snapshot generations.</summary>
-    /// <param name="root">Trusted database folder.</param>
+    /// <summary>
+    /// Uses the supplied directory for all snapshot generations.
+    /// </summary>
+    /// <param name="root">
+    /// Trusted database folder.
+    /// </param>
     public FileSnapshotStore(string root)
     {
         ArgumentNullException.ThrowIfNull(root);

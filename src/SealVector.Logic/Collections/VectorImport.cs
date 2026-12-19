@@ -1,13 +1,25 @@
 namespace SealVector;
 
-/// <summary>Validates supplied coordinates before resolving missing ones in input order.</summary>
+/// <summary>
+/// Validates supplied coordinates before resolving missing ones in input order.
+/// </summary>
 public static class VectorImport
 {
-    /// <summary>Validates and writes a mixed batch, returning provider input usage.</summary>
-    /// <param name="target">Destination index.</param>
-    /// <param name="provider">Provider for missing coordinates.</param>
-    /// <param name="inputs">Rows in write order.</param>
-    /// <param name="token">Cancels provider work.</param>
+    /// <summary>
+    /// Validates and writes a mixed batch, returning provider input usage.
+    /// </summary>
+    /// <param name="target">
+    /// Destination index.
+    /// </param>
+    /// <param name="provider">
+    /// Provider for missing coordinates.
+    /// </param>
+    /// <param name="inputs">
+    /// Rows in write order.
+    /// </param>
+    /// <param name="token">
+    /// Cancels provider work.
+    /// </param>
     public static async Task<int> ApplyAsync(VectorIndex target, IEmbeddingProvider provider,
         IEnumerable<VectorInput> inputs, CancellationToken token)
     {

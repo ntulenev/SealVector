@@ -7,7 +7,9 @@ using SealVector;
 
 namespace Benchmarks;
 
-/// <summary>Replays the same held-out queries across graph settings and exports the inputs for FAISS.</summary>
+/// <summary>
+/// Replays the same held-out queries across graph settings and exports the inputs for FAISS.
+/// </summary>
 internal static class GraphStudy
 {
     internal static void Run(string dataset)

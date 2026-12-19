@@ -1,11 +1,19 @@
 namespace SealVector;
 
-/// <summary>Identifies compatible model outputs.</summary>
+/// <summary>
+/// Identifies compatible model outputs.
+/// </summary>
 public sealed record VectorSpace
 {
-    /// <summary>Defines one model and width.</summary>
-    /// <param name="model">Provider model identifier.</param>
-    /// <param name="dimensions">Positive coordinate count.</param>
+    /// <summary>
+    /// Defines one model and width.
+    /// </summary>
+    /// <param name="model">
+    /// Provider model identifier.
+    /// </param>
+    /// <param name="dimensions">
+    /// Positive coordinate count.
+    /// </param>
     public VectorSpace(string model, int dimensions)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(model);
@@ -14,9 +22,13 @@ public sealed record VectorSpace
         Dimensions = dimensions;
     }
 
-    /// <summary>Gets the model name.</summary>
+    /// <summary>
+    /// Gets the model name.
+    /// </summary>
     public string Model { get; }
 
-    /// <summary>Gets the number of coordinates.</summary>
+    /// <summary>
+    /// Gets the number of coordinates.
+    /// </summary>
     public int Dimensions { get; }
 }

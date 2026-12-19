@@ -2,7 +2,9 @@ using System.Text.Json;
 
 namespace Playground;
 
-/// <summary>Maps expected request failures without exposing provider response bodies.</summary>
+/// <summary>
+/// Maps expected request failures without exposing provider response bodies.
+/// </summary>
 internal static class ApiErrors
 {
     internal static async Task HandleAsync(HttpContext context, RequestDelegate next)

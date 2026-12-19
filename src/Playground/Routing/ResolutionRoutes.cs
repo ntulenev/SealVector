@@ -2,7 +2,9 @@ using Sports;
 
 namespace Playground;
 
-/// <summary>Exposes team matching independently of the evaluation dataset.</summary>
+/// <summary>
+/// Exposes team matching independently of the evaluation dataset.
+/// </summary>
 internal static class ResolutionRoutes
 {
     internal static void MapResolution(this WebApplication app)

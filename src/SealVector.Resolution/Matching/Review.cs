@@ -4,7 +4,9 @@ using SealVector;
 
 namespace Sports;
 
-/// <summary>Evaluates a constrained second opinion over compatible shortlist entries only.</summary>
+/// <summary>
+/// Evaluates a constrained second opinion over compatible shortlist entries only.
+/// </summary>
 internal static class Review
 {
     internal static async Task<ReviewDecision> DecideAsync(ITeamReviewer reviewer, TeamLabel source,

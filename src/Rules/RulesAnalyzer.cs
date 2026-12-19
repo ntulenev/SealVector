@@ -9,7 +9,9 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace SealVector.Build;
 
-/// <summary>Installs the solution's documentation, dependency and layout checks.</summary>
+/// <summary>
+/// Installs the solution's documentation, dependency and layout checks.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class RulesAnalyzer : DiagnosticAnalyzer
 {
@@ -314,7 +316,7 @@ public sealed class RulesAnalyzer : DiagnosticAnalyzer
     internal static readonly DiagnosticDescriptor Parameters = Rule("SV002", "Document each parameter",
         "Add one nonempty param element for '{0}' using its declared name");
     internal static readonly DiagnosticDescriptor Layout = Rule("SV003", "Align and wrap XML documentation",
-        "Align XML comments, respect max_line_length and place multiline element tags on separate lines");
+        "Align XML comments, respect max_line_length and give each opening and closing tag its own line");
     internal static readonly DiagnosticDescriptor Configuration = Rule("SV004", "Bind configuration at composition",
         "Use composition for configuration and options resolution, require IOptions<T> and validate at startup");
     internal static readonly DiagnosticDescriptor Logger = Rule("SV005", "Require a configured logger",

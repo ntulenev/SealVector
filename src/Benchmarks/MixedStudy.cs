@@ -5,7 +5,9 @@ using SealVector;
 
 namespace Benchmarks;
 
-/// <summary>Measures aggregate throughput with synchronized player searches and replacements.</summary>
+/// <summary>
+/// Measures aggregate throughput with synchronized player searches and replacements.
+/// </summary>
 internal static class MixedStudy
 {
     internal static async Task RunAsync()

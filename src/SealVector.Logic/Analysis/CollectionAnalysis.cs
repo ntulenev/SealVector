@@ -2,11 +2,17 @@ using System.Collections.Immutable;
 
 namespace SealVector;
 
-/// <summary>Samples collections for a bounded interactive comparison.</summary>
+/// <summary>
+/// Samples collections for a bounded interactive comparison.
+/// </summary>
 public sealed class CollectionAnalysis : ICollectionAnalysis
 {
-    /// <summary>Uses the current collection catalog.</summary>
-    /// <param name="reader">Lookup by validated name.</param>
+    /// <summary>
+    /// Uses the current collection catalog.
+    /// </summary>
+    /// <param name="reader">
+    /// Lookup by validated name.
+    /// </param>
     public CollectionAnalysis(IIndexLookup reader)
     {
         ArgumentNullException.ThrowIfNull(reader);
@@ -30,9 +36,15 @@ public sealed class CollectionAnalysis : ICollectionAnalysis
         return [.. Comparison.Run(index.Spec, rows, queries, TOP)];
     }
 
-    /// <summary>Projects a read-only query alongside one consistent collection snapshot.</summary>
-    /// <param name="index">Index owning the vector space.</param>
-    /// <param name="query">Search coordinates to append for this calculation only.</param>
+    /// <summary>
+    /// Projects a read-only query alongside one consistent collection snapshot.
+    /// </summary>
+    /// <param name="index">
+    /// Index owning the vector space.
+    /// </param>
+    /// <param name="query">
+    /// Search coordinates to append for this calculation only.
+    /// </param>
     public static MapPoint[] ProjectQuery(VectorIndex index, ReadOnlySpan<float> query)
     {
         ArgumentNullException.ThrowIfNull(index);

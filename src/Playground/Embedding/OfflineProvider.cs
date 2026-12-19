@@ -2,7 +2,9 @@ using SealVector;
 
 namespace Playground;
 
-/// <summary>Refuses uncaptured text when hosted embedding is disabled.</summary>
+/// <summary>
+/// Refuses uncaptured text when hosted embedding is disabled.
+/// </summary>
 internal sealed class OfflineProvider : IEmbeddingProvider
 {
     /// <inheritdoc/>

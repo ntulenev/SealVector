@@ -2,14 +2,26 @@ using System.Diagnostics;
 
 namespace SealVector;
 
-/// <summary>Measures candidate recall against identical full precision flat searches.</summary>
+/// <summary>
+/// Measures candidate recall against identical full precision flat searches.
+/// </summary>
 public static class Comparison
 {
-    /// <summary>Runs a parameter sweep on a frozen corpus and fixed queries.</summary>
-    /// <param name="spec">Original space and metric.</param>
-    /// <param name="rows">Documents shared by all strategies.</param>
-    /// <param name="queries">Query coordinates in the same vector space.</param>
-    /// <param name="topK">Maximum hits per search.</param>
+    /// <summary>
+    /// Runs a parameter sweep on a frozen corpus and fixed queries.
+    /// </summary>
+    /// <param name="spec">
+    /// Original space and metric.
+    /// </param>
+    /// <param name="rows">
+    /// Documents shared by all strategies.
+    /// </param>
+    /// <param name="queries">
+    /// Query coordinates in the same vector space.
+    /// </param>
+    /// <param name="topK">
+    /// Maximum hits per search.
+    /// </param>
     public static Measurement[] Run(CollectionSpec spec, IReadOnlyList<VectorRecord> rows,
         IReadOnlyList<float[]> queries, int topK)
     {

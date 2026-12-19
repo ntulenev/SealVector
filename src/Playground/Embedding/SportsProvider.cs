@@ -2,13 +2,23 @@ using SealVector;
 
 namespace Playground;
 
-/// <summary>Routes local inputs and requests only labels missing from the selected replay.</summary>
+/// <summary>
+/// Routes local inputs and requests only labels missing from the selected replay.
+/// </summary>
 internal sealed class SportsProvider : IEmbeddingProvider
 {
-    /// <summary>Configures independent local, captured and hosted sources.</summary>
-    /// <param name="local">Offline character model.</param>
-    /// <param name="fixtures">Recorded model outputs.</param>
-    /// <param name="hosted">Live provider or explicit offline refusal.</param>
+    /// <summary>
+    /// Configures independent local, captured and hosted sources.
+    /// </summary>
+    /// <param name="local">
+    /// Offline character model.
+    /// </param>
+    /// <param name="fixtures">
+    /// Recorded model outputs.
+    /// </param>
+    /// <param name="hosted">
+    /// Live provider or explicit offline refusal.
+    /// </param>
     public SportsProvider([FromKeyedServices(TrigramProvider.MODEL)] IEmbeddingProvider local,
         ICapturedEmbeddings fixtures, [FromKeyedServices(HOSTED)] IEmbeddingProvider hosted)
     {

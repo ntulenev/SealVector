@@ -1,8 +1,14 @@
 namespace SealVector;
 
-/// <summary>Orders a better neighbor above a worse one for a bounded min-heap.</summary>
-/// <param name="Row">Source document.</param>
-/// <param name="Quality">Similarity or negated distance.</param>
+/// <summary>
+/// Orders a better neighbor above a worse one for a bounded min-heap.
+/// </summary>
+/// <param name="Row">
+/// Source document.
+/// </param>
+/// <param name="Quality">
+/// Similarity or negated distance.
+/// </param>
 internal readonly record struct Neighbor(VectorRecord Row, double Quality) : IComparable<Neighbor>
 {
     /// <inheritdoc/>

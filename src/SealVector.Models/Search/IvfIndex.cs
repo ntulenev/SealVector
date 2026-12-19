@@ -1,6 +1,8 @@
 namespace SealVector;
 
-/// <summary>Deterministic Lloyd clustering followed by inverted lists of original documents.</summary>
+/// <summary>
+/// Deterministic Lloyd clustering followed by inverted lists of original documents.
+/// </summary>
 internal sealed class IvfIndex
 {
     internal IvfIndex(IEnumerable<VectorRecord> source, int clusters)

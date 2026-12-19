@@ -4,7 +4,9 @@ using SealVector;
 
 namespace Sports;
 
-/// <summary>Scores ranking independently of automatic identity decisions.</summary>
+/// <summary>
+/// Scores ranking independently of automatic identity decisions.
+/// </summary>
 internal static class Evaluation
 {
     internal static void ShowIdentities(Corpus corpus)

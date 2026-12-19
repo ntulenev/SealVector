@@ -5,7 +5,9 @@ using SealVector;
 
 namespace Sports;
 
-/// <summary>Handles both the original local JSON cache and the compressed release fixtures.</summary>
+/// <summary>
+/// Handles both the original local JSON cache and the compressed release fixtures.
+/// </summary>
 internal sealed class SportsStore : ISportsStore
 {
     internal SportsStore(string assets, string cache)

@@ -1,14 +1,28 @@
 namespace SealVector;
 
-/// <summary>Combines bounded edit similarity and a metric-aware vector score.</summary>
+/// <summary>
+/// Combines bounded edit similarity and a metric-aware vector score.
+/// </summary>
 public static class HybridRanking
 {
-    /// <summary>Reranks a filtered vector shortlist with deterministic ordinal ties.</summary>
-    /// <param name="text">Query label.</param>
-    /// <param name="hits">Candidates from the index.</param>
-    /// <param name="metric">Direction and scale of each raw score.</param>
-    /// <param name="topK">Maximum results to return.</param>
-    /// <param name="token">Cancels work between candidates.</param>
+    /// <summary>
+    /// Reranks a filtered vector shortlist with deterministic ordinal ties.
+    /// </summary>
+    /// <param name="text">
+    /// Query label.
+    /// </param>
+    /// <param name="hits">
+    /// Candidates from the index.
+    /// </param>
+    /// <param name="metric">
+    /// Direction and scale of each raw score.
+    /// </param>
+    /// <param name="topK">
+    /// Maximum results to return.
+    /// </param>
+    /// <param name="token">
+    /// Cancels work between candidates.
+    /// </param>
     public static Hit[] Rank(string text, IEnumerable<Hit> hits, DistanceMetric metric, int topK,
         CancellationToken token = default)
     {
@@ -26,9 +40,15 @@ public static class HybridRanking
             .ThenBy(hit => hit.Id, StringComparer.Ordinal).Take(topK).ToArray();
     }
 
-    /// <summary>Measures normalized Levenshtein similarity for short labels.</summary>
-    /// <param name="a">First label.</param>
-    /// <param name="b">Second label.</param>
+    /// <summary>
+    /// Measures normalized Levenshtein similarity for short labels.
+    /// </summary>
+    /// <param name="a">
+    /// First label.
+    /// </param>
+    /// <param name="b">
+    /// Second label.
+    /// </param>
     public static double Lexical(string a, string b)
     {
         ArgumentNullException.ThrowIfNull(a);

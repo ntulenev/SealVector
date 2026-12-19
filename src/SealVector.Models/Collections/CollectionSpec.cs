@@ -1,14 +1,32 @@
 namespace SealVector;
 
-/// <summary>Fixed collection schema and index defaults.</summary>
-/// <param name="Space">Model identity.</param>
-/// <param name="Metric">Ranking function.</param>
-/// <param name="Index">Candidate selection strategy.</param>
-/// <param name="Clusters">IVF list count.</param>
-/// <param name="NProbe">Nearest lists visited per search.</param>
-/// <param name="M">Graph degree per upper layer.</param>
-/// <param name="EfConstruction">Construction candidate width.</param>
-/// <param name="EfSearch">Search candidate width.</param>
+/// <summary>
+/// Fixed collection schema and index defaults.
+/// </summary>
+/// <param name="Space">
+/// Model identity.
+/// </param>
+/// <param name="Metric">
+/// Ranking function.
+/// </param>
+/// <param name="Index">
+/// Candidate selection strategy.
+/// </param>
+/// <param name="Clusters">
+/// IVF list count.
+/// </param>
+/// <param name="NProbe">
+/// Nearest lists visited per search.
+/// </param>
+/// <param name="M">
+/// Graph degree per upper layer.
+/// </param>
+/// <param name="EfConstruction">
+/// Construction candidate width.
+/// </param>
+/// <param name="EfSearch">
+/// Search candidate width.
+/// </param>
 public sealed record CollectionSpec(
     VectorSpace Space,
     DistanceMetric Metric = DistanceMetric.Cosine,

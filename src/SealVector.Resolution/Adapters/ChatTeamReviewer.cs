@@ -6,11 +6,17 @@ using SealVector;
 
 namespace Sports;
 
-/// <summary>Owns chat instructions, message serialization and response extraction.</summary>
+/// <summary>
+/// Owns chat instructions, message serialization and response extraction.
+/// </summary>
 internal sealed class ChatTeamReviewer : ITeamReviewer
 {
-    /// <summary>Uses the shared host-configured chat client.</summary>
-    /// <param name="chat">Configured review client.</param>
+    /// <summary>
+    /// Uses the shared host-configured chat client.
+    /// </summary>
+    /// <param name="chat">
+    /// Configured review client.
+    /// </param>
     public ChatTeamReviewer(IChatClient chat)
     {
         ArgumentNullException.ThrowIfNull(chat);

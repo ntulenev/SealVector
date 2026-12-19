@@ -4,7 +4,9 @@ using SealVector.Embeddings;
 
 namespace Playground;
 
-/// <summary>HTTP boundary for the embedded catalog and search engine.</summary>
+/// <summary>
+/// HTTP boundary for the embedded catalog and search engine.
+/// </summary>
 internal static class CollectionRoutes
 {
     internal static void MapCollections(this WebApplication app, bool openAiEnabled)

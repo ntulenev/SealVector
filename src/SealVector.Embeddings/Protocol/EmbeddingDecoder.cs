@@ -3,7 +3,9 @@ using System.Text.Json;
 
 namespace SealVector.Embeddings;
 
-/// <summary>Decodes indexed float responses, rejecting malformed batches.</summary>
+/// <summary>
+/// Decodes indexed float responses, rejecting malformed batches.
+/// </summary>
 public sealed class EmbeddingDecoder : IEmbeddingDecoder
 {
     /// <inheritdoc/>

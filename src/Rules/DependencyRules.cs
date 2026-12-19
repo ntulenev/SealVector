@@ -6,7 +6,9 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace SealVector.Build;
 
-/// <summary>Enforces composition boundaries and non-null logger dependencies.</summary>
+/// <summary>
+/// Enforces composition boundaries and non-null logger dependencies.
+/// </summary>
 internal static class DependencyRules
 {
     internal static void Register(CompilationStartAnalysisContext start, bool tests)

@@ -2,11 +2,21 @@ using System.Collections.Immutable;
 
 namespace Sports;
 
-/// <summary>Attributes that distinguish squads sharing a club name.</summary>
-/// <param name="Sport">Sport played.</param>
-/// <param name="Country">National association.</param>
-/// <param name="Gender">Competition category.</param>
-/// <param name="Age">Age group.</param>
+/// <summary>
+/// Attributes that distinguish squads sharing a club name.
+/// </summary>
+/// <param name="Sport">
+/// Sport played.
+/// </param>
+/// <param name="Country">
+/// National association.
+/// </param>
+/// <param name="Gender">
+/// Competition category.
+/// </param>
+/// <param name="Age">
+/// Age group.
+/// </param>
 internal sealed record Squad(string? Sport, string? Country, string? Gender, string? Age)
 {
     internal bool Complete => !string.IsNullOrWhiteSpace(Sport) && !string.IsNullOrWhiteSpace(Country)

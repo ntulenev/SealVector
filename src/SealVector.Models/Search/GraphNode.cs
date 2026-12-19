@@ -2,7 +2,9 @@ using System.Runtime.InteropServices;
 
 namespace SealVector;
 
-/// <summary>One graph vertex with independent adjacency lists for each layer.</summary>
+/// <summary>
+/// One graph vertex with independent adjacency lists for each layer.
+/// </summary>
 internal sealed class GraphNode
 {
     internal GraphNode(VectorRecord row, int level)

@@ -5,7 +5,9 @@ using SealVector;
 
 namespace Benchmarks;
 
-/// <summary>Measures end-to-end search of synthetic player features against a fixed exact reference.</summary>
+/// <summary>
+/// Measures end-to-end search of synthetic player features against a fixed exact reference.
+/// </summary>
 internal static class PlayerStudy
 {
     internal static void Run(string profile)

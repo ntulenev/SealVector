@@ -3,7 +3,9 @@ using System.Collections.Immutable;
 
 namespace SealVector;
 
-/// <summary>Shares one in-memory catalog between embedded callers and typed application services.</summary>
+/// <summary>
+/// Shares one in-memory catalog between embedded callers and typed application services.
+/// </summary>
 public sealed class VectorDatabase : IVectorDatabase, IVectorCatalog
 {
     /// <inheritdoc/>

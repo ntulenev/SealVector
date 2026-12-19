@@ -2,7 +2,9 @@ using SealVector;
 
 namespace Playground;
 
-/// <summary>Builds a local character histogram for offline labels.</summary>
+/// <summary>
+/// Builds a local character histogram for offline labels.
+/// </summary>
 internal sealed class TrigramProvider : IEmbeddingProvider
 {
     /// <inheritdoc/>

@@ -1,12 +1,20 @@
 namespace SealVector;
 
-/// <summary>Strategy used to select rows before exact scoring.</summary>
+/// <summary>
+/// Strategy used to select rows before exact scoring.
+/// </summary>
 public enum IndexType
 {
-    /// <summary>Complete scan.</summary>
+    /// <summary>
+    /// Complete scan.
+    /// </summary>
     Flat,
-    /// <summary>Probe selected K-Means partitions.</summary>
+    /// <summary>
+    /// Probe selected K-Means partitions.
+    /// </summary>
     Ivf,
-    /// <summary>Hierarchical navigable small-world graph.</summary>
+    /// <summary>
+    /// Hierarchical navigable small-world graph.
+    /// </summary>
     Hnsw
 }

@@ -1,10 +1,16 @@
 namespace SealVector;
 
-/// <summary>Ordinal catalog key that is also a single safe snapshot path component.</summary>
+/// <summary>
+/// Ordinal catalog key that is also a single safe snapshot path component.
+/// </summary>
 public sealed record CollectionName
 {
-    /// <summary>Checks the lowercase catalog naming convention.</summary>
-    /// <param name="value">Name supplied by the caller.</param>
+    /// <summary>
+    /// Checks the lowercase catalog naming convention.
+    /// </summary>
+    /// <param name="value">
+    /// Name supplied by the caller.
+    /// </param>
     public CollectionName(string value)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
@@ -16,7 +22,9 @@ public sealed record CollectionName
         Value = value;
     }
 
-    /// <summary>Gets the exact catalog key used for storage and HTTP paths.</summary>
+    /// <summary>
+    /// Gets the exact catalog key used for storage and HTTP paths.
+    /// </summary>
     public string Value { get; }
 
     private const string SEPARATORS = "-_";

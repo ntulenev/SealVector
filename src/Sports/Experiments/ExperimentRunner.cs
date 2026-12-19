@@ -2,13 +2,23 @@ using SealVector;
 
 namespace Sports;
 
-/// <summary>Executes one sports experiment without resolving services inside the workflow.</summary>
+/// <summary>
+/// Executes one sports experiment without resolving services inside the workflow.
+/// </summary>
 internal sealed class ExperimentRunner : IExperimentRunner
 {
-    /// <summary>Accepts the capabilities enabled by the composition root.</summary>
-    /// <param name="store">Corpus and replay storage.</param>
-    /// <param name="providers">One live vectorizer when a batch is refreshed.</param>
-    /// <param name="reviewers">One reviewer when chat review is enabled.</param>
+    /// <summary>
+    /// Accepts the capabilities enabled by the composition root.
+    /// </summary>
+    /// <param name="store">
+    /// Corpus and replay storage.
+    /// </param>
+    /// <param name="providers">
+    /// One live vectorizer when a batch is refreshed.
+    /// </param>
+    /// <param name="reviewers">
+    /// One reviewer when chat review is enabled.
+    /// </param>
     public ExperimentRunner(ISportsStore store, IEnumerable<IEmbeddingProvider> providers,
         IEnumerable<ITeamReviewer> reviewers)
     {

@@ -2,12 +2,20 @@ using System.Diagnostics;
 
 namespace SealVector;
 
-/// <summary>Coordinates embedding and ranking without depending on HTTP or wire records.</summary>
+/// <summary>
+/// Coordinates embedding and ranking without depending on HTTP or wire records.
+/// </summary>
 public sealed class SearchService : ISearchService
 {
-    /// <summary>Connects the catalog and text provider.</summary>
-    /// <param name="db">Application catalog.</param>
-    /// <param name="provider">Configured text vectorizer.</param>
+    /// <summary>
+    /// Connects the catalog and text provider.
+    /// </summary>
+    /// <param name="db">
+    /// Application catalog.
+    /// </param>
+    /// <param name="provider">
+    /// Configured text vectorizer.
+    /// </param>
     public SearchService(IIndexLookup db, IEmbeddingProvider provider)
     {
         ArgumentNullException.ThrowIfNull(db);
@@ -25,11 +33,21 @@ public sealed class SearchService : ISearchService
         return RankAsync(_db.Open(name), _provider, query, token);
     }
 
-    /// <summary>Runs the same workflow on an embedded index without a catalog.</summary>
-    /// <param name="collection">Target index.</param>
-    /// <param name="provider">Text vectorizer.</param>
-    /// <param name="query">Validated search request.</param>
-    /// <param name="token">Cancels provider work.</param>
+    /// <summary>
+    /// Runs the same workflow on an embedded index without a catalog.
+    /// </summary>
+    /// <param name="collection">
+    /// Target index.
+    /// </param>
+    /// <param name="provider">
+    /// Text vectorizer.
+    /// </param>
+    /// <param name="query">
+    /// Validated search request.
+    /// </param>
+    /// <param name="token">
+    /// Cancels provider work.
+    /// </param>
     public static async Task<SearchResult> RankAsync(VectorIndex collection, IEmbeddingProvider provider,
         VectorQuery query, CancellationToken token)
     {

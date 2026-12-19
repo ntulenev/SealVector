@@ -6,15 +6,20 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace SealVector.Build;
 
-/// <summary>Checks handwritten type and method contracts, including nonpublic types.</summary>
+/// <summary>
+/// Checks handwritten type and method contracts, including nonpublic types.
+/// </summary>
 internal static class DocumentationRules
 {
-    internal static void Register(CompilationStartAnalysisContext start) =>
+    internal static void Register(CompilationStartAnalysisContext start)
+    {
+        start.RegisterSyntaxTreeAction(CheckLayouts);
         start.RegisterSyntaxNodeAction(Check, SyntaxKind.ClassDeclaration, SyntaxKind.StructDeclaration,
             SyntaxKind.RecordDeclaration, SyntaxKind.RecordStructDeclaration, SyntaxKind.InterfaceDeclaration,
             SyntaxKind.EnumDeclaration, SyntaxKind.DelegateDeclaration, SyntaxKind.MethodDeclaration,
             SyntaxKind.ConstructorDeclaration, SyntaxKind.OperatorDeclaration, SyntaxKind.ConversionOperatorDeclaration,
             SyntaxKind.IndexerDeclaration, SyntaxKind.DestructorDeclaration, SyntaxKind.LocalFunctionStatement);
+    }
 
     private static void Check(SyntaxNodeAnalysisContext context)
     {
@@ -40,7 +45,6 @@ internal static class DocumentationRules
             return;
         }
 
-        CheckLayout(context, doc);
         bool inherits = doc.Content.OfType<XmlEmptyElementSyntax>().Any(e => e.Name.LocalName.ValueText == "inheritdoc")
             && HasInheritedContract(symbol);
         if (inherits && symbol is IMethodSymbol)
@@ -114,10 +118,23 @@ internal static class DocumentationRules
     private static bool IsDescription(string value) =>
         value.Trim().TrimEnd(_punctuation).ToUpperInvariant() is not ("" or "TODO" or "TBD" or "FIXME");
 
-    private static void CheckLayout(SyntaxNodeAnalysisContext context, DocumentationCommentTriviaSyntax doc)
+    private static void CheckLayouts(SyntaxTreeAnalysisContext context)
     {
-        SourceText source = doc.SyntaxTree.GetText(context.CancellationToken);
-        var declaration = source.Lines.GetLinePosition(context.Node.SpanStart);
+        var root = context.Tree.GetRoot(context.CancellationToken);
+        var source = context.Tree.GetText(context.CancellationToken);
+        foreach (var trivia in root.DescendantTrivia())
+        {
+            if (trivia.HasStructure && trivia.GetStructure() is DocumentationCommentTriviaSyntax doc)
+            {
+                CheckLayout(context, source, doc);
+            }
+        }
+    }
+
+    private static void CheckLayout(SyntaxTreeAnalysisContext context, SourceText source,
+        DocumentationCommentTriviaSyntax doc)
+    {
+        var declaration = source.Lines.GetLinePosition(doc.ParentTrivia.Token.SpanStart);
         int first = source.Lines.GetLinePosition(doc.FullSpan.Start).Line;
         int last = source.Lines.GetLinePosition(doc.FullSpan.End - 1).Line;
         bool invalid = false;
@@ -131,11 +148,9 @@ internal static class DocumentationRules
         {
             var open = source.Lines.GetLineFromPosition(element.StartTag.SpanStart);
             var close = source.Lines.GetLineFromPosition(element.EndTag.SpanStart);
-            if (open.LineNumber != close.LineNumber)
-            {
-                invalid |= CommentText(open) != element.StartTag.ToString()
-                    || CommentText(close) != element.EndTag.ToString();
-            }
+            invalid |= open.LineNumber == close.LineNumber
+                || CommentText(open) != element.StartTag.ToString()
+                || CommentText(close) != element.EndTag.ToString();
         }
 
         if (invalid)

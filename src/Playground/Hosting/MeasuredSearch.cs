@@ -5,12 +5,20 @@ using SealVector;
 
 namespace Playground;
 
-/// <summary>Measures the web search workflow without recording labels, identifiers or filters.</summary>
+/// <summary>
+/// Measures the web search workflow without recording labels, identifiers or filters.
+/// </summary>
 internal sealed class MeasuredSearch : ISearchService
 {
-    /// <summary>Decorates the search service owned by the current web host.</summary>
-    /// <param name="engine">Search workflow without instrumentation.</param>
-    /// <param name="logger">Structured host logger.</param>
+    /// <summary>
+    /// Decorates the search service owned by the current web host.
+    /// </summary>
+    /// <param name="engine">
+    /// Search workflow without instrumentation.
+    /// </param>
+    /// <param name="logger">
+    /// Structured host logger.
+    /// </param>
     public MeasuredSearch([FromKeyedServices(ENGINE)] ISearchService engine, ILogger<MeasuredSearch> logger)
     {
         ArgumentNullException.ThrowIfNull(engine);

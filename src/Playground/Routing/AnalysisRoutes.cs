@@ -2,7 +2,9 @@ using SealVector;
 
 namespace Playground;
 
-/// <summary>Maps interactive analysis requests to the shared application service.</summary>
+/// <summary>
+/// Maps interactive analysis requests to the shared application service.
+/// </summary>
 internal static class AnalysisRoutes
 {
     internal static void MapAnalysis(this RouteGroupBuilder api)

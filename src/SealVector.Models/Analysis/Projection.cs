@@ -1,10 +1,16 @@
 namespace SealVector;
 
-/// <summary>Projects centered observations by power iteration on the implicit covariance matrix.</summary>
+/// <summary>
+/// Projects centered observations by power iteration on the implicit covariance matrix.
+/// </summary>
 public static class Projection
 {
-    /// <summary>Finds two orthogonal axes and reports coordinates in the original row order.</summary>
-    /// <param name="rows">Documents with a common width.</param>
+    /// <summary>
+    /// Finds two orthogonal axes and reports coordinates in the original row order.
+    /// </summary>
+    /// <param name="rows">
+    /// Documents with a common width.
+    /// </param>
     public static MapPoint[] Pca(IReadOnlyList<VectorRecord> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);

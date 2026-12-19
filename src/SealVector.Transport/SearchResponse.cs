@@ -2,22 +2,36 @@ using System.Text.Json.Serialization;
 
 namespace SealVector.Client;
 
-/// <summary>Ranked hits and separate timing measurements.</summary>
-/// <param name="Hits">Best first.</param>
-/// <param name="EmbeddingMs">Time spent resolving text.</param>
-/// <param name="SearchMs">Local engine time.</param>
-/// <param name="Tokens">Input tokens billed.</param>
+/// <summary>
+/// Ranked hits and separate timing measurements.
+/// </summary>
+/// <param name="Hits">
+/// Best first.
+/// </param>
+/// <param name="EmbeddingMs">
+/// Time spent resolving text.
+/// </param>
+/// <param name="SearchMs">
+/// Local engine time.
+/// </param>
+/// <param name="Tokens">
+/// Input tokens billed.
+/// </param>
 public sealed record SearchResponse(
     Hit[] Hits,
     double EmbeddingMs,
     double SearchMs,
     int Tokens)
 {
-    /// <summary>Gets the query vector and local timings when requested.</summary>
+    /// <summary>
+    /// Gets the query vector and local timings when requested.
+    /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SearchExplanation? Explanation { get; init; }
 
-    /// <summary>Gets whether the live query vector was served from memory.</summary>
+    /// <summary>
+    /// Gets whether the live query vector was served from memory.
+    /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CacheHit { get; init; }
 }

@@ -2,7 +2,9 @@ using System.Collections.Immutable;
 
 namespace SealVector;
 
-/// <summary>Hierarchical proximity graph. Deleted vertices remain traversable until rebuild.</summary>
+/// <summary>
+/// Hierarchical proximity graph. Deleted vertices remain traversable until rebuild.
+/// </summary>
 internal sealed class HnswIndex
 {
     internal HnswIndex(CollectionSpec spec, IEnumerable<VectorRecord> rows, int seed = SEED)

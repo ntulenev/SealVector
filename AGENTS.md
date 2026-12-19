@@ -78,8 +78,10 @@ documentation, screenshots and commit messages. Use teams, championships and pla
   and constructor, including those on internal types. Document the externally visible API. Write a
   meaningful English `<summary>` or use `<inheritdoc/>` for inherited contracts.
 - Supply a nonempty `<param>` for each parameter using its exact declared name, including primary
-  constructors. Align `///` with the declaration. Place opening and closing tags of multiline
-  elements on separate lines.
+  constructors. Align `///` with the declaration. Give every paired XML documentation element
+  its own opening line, content line or lines, and closing line. This includes short summaries,
+  parameters, returns and nested paired tags. Keep self-closing tags such as `<inheritdoc/>`
+  and `<see cref="..."/>` intact. See [the SV003 example](docs/architecture.md#xml-documentation-layout).
 
 ## Verification
 
