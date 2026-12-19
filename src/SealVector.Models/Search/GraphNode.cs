@@ -21,6 +21,29 @@ internal sealed class GraphNode
 
     internal void Connect(int layer, GraphNode target) => _links[layer].Add(target);
 
+    internal void Join(int layer, GraphNode neighbor)
+    {
+        var outgoing = _links[layer];
+        var incoming = neighbor._links[layer];
+        if (layer == 0 && outgoing.Count == 0)
+        {
+            // Splice this vertex into the directed cycle in slot zero before pruning reverse links.
+            if (incoming.Count > 0)
+            {
+                outgoing.Add(incoming[0]);
+            }
+            incoming.Insert(0, this);
+        }
+        else
+        {
+            incoming.Add(this);
+        }
+        if (!outgoing.Contains(neighbor))
+        {
+            outgoing.Add(neighbor);
+        }
+    }
+
     internal void Disconnect(int layer, int index) => _links[layer].RemoveAt(index);
 
     private readonly List<GraphNode>[] _links;

@@ -412,6 +412,9 @@ come from one run and will vary by machine.
 
 ## Reliability and performance
 
+The [HNSW tuning study](docs/graph.md) compares graph reachability, latency and recall
+against FAISS on the same captured team labels and synthetic player vectors.
+
 On 100,000 synthetic players with 1,536 features, packed Int8 recovered 495 of the
 500 exact neighbors and used about one quarter of the Float32 vector bytes. Unpacking
 made it slower than Flat on this machine. A narrow HNSW graph was fast but recovered

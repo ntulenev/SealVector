@@ -2,6 +2,12 @@ using BenchmarkDotNet.Running;
 
 using Benchmarks;
 
+if (args is ["--graph", var dataset])
+{
+    GraphStudy.Run(dataset);
+    return;
+}
+
 if (args is ["--mixed"])
 {
     await MixedStudy.RunAsync();

@@ -3,6 +3,44 @@ namespace SealVector.Tests;
 public sealed class HnswTests
 {
     [Fact]
+    public void BaseLayerRemainsConnectedThroughPruningRestorationAndChurn()
+    {
+        const int SIZE = 500;
+        const int WIDTH = 32;
+        var random = new Random(101);
+        var spec = new CollectionSpec(new("players", WIDTH), Index: IndexType.Hnsw, M: 2, EfConstruction: 8);
+        var rows = Enumerable.Range(0, SIZE).Select(i => new VectorRecord($"club-{i}", $"Club {i}",
+            Enumerable.Range(0, WIDTH).Select(_ => random.NextSingle()).ToArray())).ToArray();
+        var graph = new HnswIndex(spec, rows);
+        var snapshot = graph.Export(rows);
+        var seen = new HashSet<int>();
+        var next = 0;
+        while (seen.Add(next))
+        {
+            var links = snapshot[next].Layers[0];
+            Assert.InRange(links.Length, 1, 2 * spec.M);
+            Assert.Equal(links.Length, links.Distinct().Count());
+            next = links[0];
+        }
+        Assert.Equal(0, next);
+        Assert.Equal(SIZE, seen.Count);
+        var restored = new HnswIndex(spec, rows, snapshot);
+        var query = rows[^1].Vector.ToArray();
+        foreach (var index in new[] { graph, restored })
+        {
+            foreach (var row in rows.Where((_, i) => i % 2 == 0))
+            {
+                index.Delete(row.Key);
+            }
+            index.Insert(new VectorRecord("signing", "New signing", query));
+            var hits = index.Probe(query, SIZE).ToArray();
+            Assert.Equal(SIZE / 2 + 1, hits.Length);
+            Assert.Contains(hits, hit => hit.Id == "signing");
+            Assert.DoesNotContain(hits, hit => hit.Id == "club-0");
+        }
+    }
+
+    [Fact]
     public void PromotionLimitPreservesTheNextPlayersLevelAcrossRestoration()
     {
         // At degree two this .NET seed produces 35 consecutive promotions after 556 players.
