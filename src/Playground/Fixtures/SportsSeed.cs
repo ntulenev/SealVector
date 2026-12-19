@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 using SealVector;
 using SealVector.Client;
 
@@ -22,17 +20,19 @@ internal sealed class SportsSeed : ICatalogSeed
         const string CORPUS = "corpus.json";
         ArgumentNullException.ThrowIfNull(catalog);
         using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, CORPUS));
-        var sports = JsonSerializer.Deserialize<SportsData>(file, JsonSerializerOptions.Web)
-            ?? throw new InvalidDataException("Missing sports dataset.");
-        Add(catalog, "teams", sports.Teams);
-        Add(catalog, "championships", sports.Championships);
-        Add(catalog, "players", sports.Players);
+        var sports = SportsData.Read(file);
+        var teams = sports.Teams.Select(ToRecord).ToArray();
+        var championships = sports.Championships.Select(ToRecord).ToArray();
+        var players = sports.Players.Select(ToRecord).ToArray();
+        Add(catalog, "teams", teams);
+        Add(catalog, "championships", championships);
+        Add(catalog, "players", players);
     }
 
-    private void Add(IVectorCatalog catalog, string name, IEnumerable<Document> rows)
+    private void Add(IVectorCatalog catalog, string name, IEnumerable<VectorRecord> rows)
     {
         var index = catalog.Create(new CollectionName(name), new CollectionSpec(_fixtures.Space));
-        index.UpsertBatch(rows.Select(ToRecord));
+        index.UpsertBatch(rows);
     }
 
     private VectorRecord ToRecord(Document row)

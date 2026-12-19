@@ -11,6 +11,19 @@ namespace SealVector.Tests;
 public sealed class ProviderRequestTests
 {
     [Fact]
+    public async Task EmptyRequestsAndMissingCredentialsFailBeforeTransportAsync()
+    {
+        var services = new ServiceCollection();
+        services.AddEmbeddingTransport();
+        services.AddSingleton<IEmbeddingProvider, OpenAiProvider>();
+        await using var container = services.BuildServiceProvider();
+        var provider = container.GetRequiredService<IEmbeddingProvider>();
+        var space = new VectorSpace(OpenAiOptions.SMALL, 256);
+        await Assert.ThrowsAsync<ArgumentException>(() => provider.GenerateBatchAsync(space, [], default));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => provider.GenerateAsync(space, "Leeds", default));
+    }
+
+    [Fact]
     public async Task RequestOwnsItsInputsUntilDecodingCompletesAsync()
     {
         var labels = new List<string> { "Harbor Athletic", "York City" };
