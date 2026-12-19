@@ -41,7 +41,15 @@ public sealed class VectorDatabase : IVectorDatabase, IVectorCatalog
         return collection;
     }
 
-    private bool Remove(CollectionName name) => _collections.TryRemove(name, out _);
+    private bool Remove(CollectionName name)
+    {
+        if (!_collections.TryGetValue(name, out var current))
+        {
+            return false;
+        }
+        current.Index.Detach();
+        return _collections.TryRemove(new KeyValuePair<CollectionName, VectorCollection>(name, current));
+    }
 
     private readonly ConcurrentDictionary<CollectionName, VectorCollection> _collections = new();
 }

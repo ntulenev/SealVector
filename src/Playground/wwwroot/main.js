@@ -93,6 +93,8 @@ function showCollections(page) {
 }
 
 function showRecords() {
+  const name = department()
+  const path = base()
   $('#current').textContent = department() + ' · ' + records.length + ' records'
   $('#settings').textContent = $('#spec').textContent + ' · ' + $('#metric').textContent
   $('#records').replaceChildren()
@@ -102,8 +104,8 @@ function showRecords() {
     remove.onclick = async () => {
       if (!confirm('Delete ' + row.text + '?')) return
       try {
-        await api(base() + '/record?id=' + encodeURIComponent(row.id),'DELETE')
-        await refresh(department())
+        await api(path + '/record?id=' + encodeURIComponent(row.id),'DELETE')
+        if (department() === name) await refresh(name)
       } catch (error) { showError(error) }
     }
     entry.append(node('span',row.id + ' · ' + row.text),remove)
@@ -146,7 +148,8 @@ async function navigate(reset = false) {
     $('.manage').hidden = true
     return
   }
-  $('.manage').hidden = false
+  $('.manage').hidden = true
+  $('#records').replaceChildren()
   if (page === 'search') clearResults('Loading…')
   $('#query').inert = true
   const [items, embedding] = await Promise.all([api(base() + '/records'), api(base() + '/embedding')])
@@ -170,7 +173,10 @@ async function navigate(reset = false) {
   $('#query').inert = false
   const selected = focusId
   focusId = undefined
-  if (page === 'collections') showRecords()
+  if (page === 'collections') {
+    showRecords()
+    $('.manage').hidden = false
+  }
   else if (page === 'explorer') await explore(base(), records, info(), selected)
   else if (page === 'benchmarks') await compare(base(), records)
   else if (records.length) await runQuery()
@@ -263,12 +269,16 @@ action('#create', async form => {
   await refresh(name)
 })
 action('#import',async form => {
+  const name = department()
+  const path = base()
   const file = form.querySelector('input').files[0]
   const text = await file.text()
   const rows = file.name.toLowerCase().endsWith('.csv') ? parseCsv(text) : JSON.parse(text)
-  await api(base() + '/records','POST',rows)
-  form.reset()
-  await refresh(department())
+  await api(path + '/records','POST',rows)
+  if (department() === name) {
+    form.reset()
+    await refresh(name)
+  }
 })
 
 compact.onchange = () => expandFilters(!compact.matches)

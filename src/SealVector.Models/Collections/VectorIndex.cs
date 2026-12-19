@@ -99,6 +99,7 @@ public sealed class VectorIndex
         }
         lock (_gate)
         {
+            EnsureActive();
             foreach (var row in batch)
             {
                 _ivf = null;
@@ -119,6 +120,7 @@ public sealed class VectorIndex
         ArgumentNullException.ThrowIfNull(id);
         lock (_gate)
         {
+            EnsureActive();
             _ivf = null;
             _graph?.Delete(id);
             return _rows.Remove(id);
@@ -207,6 +209,25 @@ public sealed class VectorIndex
         }
     }
 
+    /// <summary>
+    /// Closes this catalog generation to writes while preserving previously acquired read handles.
+    /// </summary>
+    internal void Detach()
+    {
+        lock (_gate)
+        {
+            _detached = true;
+        }
+    }
+
+    private void EnsureActive()
+    {
+        if (_detached)
+        {
+            throw new InvalidOperationException("The collection was dropped. Open the current collection and retry.");
+        }
+    }
+
     private static IEnumerable<VectorRecord> ApplyFilter(IEnumerable<VectorRecord> rows,
         IReadOnlyDictionary<string, string>? filter) =>
         filter is not { Count: > 0 } ? rows
@@ -233,6 +254,7 @@ public sealed class VectorIndex
 
     private IvfIndex Ivf => _ivf ??= new IvfIndex(_rows.Values, Spec.Clusters);
 
+    private bool _detached;
     private readonly ProbeCount _probes;
     private readonly SearchWidth _width;
     private HnswIndex? _graph;
