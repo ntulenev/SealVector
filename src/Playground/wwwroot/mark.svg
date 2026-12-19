@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 88">
+  <title>Seal holding a tape measure</title>
+  <path fill="#50e2d0" d="M17 70 27 47 32 22 40 9Q52-1 66 5L77 15 89 17 85 28 76 35 64 37 63 48 69 70 56 82 32 82 15 77 2 80 7 70 1 57 12 60Z"/>
+  <path fill="#239cae" d="m2 80 5-10-6-13 11 3 5 10 10-23 5-25 8-13-3 21-7 29-8 13 24 10H32l-17-5Z"/>
+  <path fill="#dcfffb" d="m64 37 12-2 9-7 4-11-19 3-14 11-11 20 1 18 10 13 13-12-6-22Z"/>
+  <circle cx="60" cy="17" r="5.8" fill="#081e2f"/>
+  <circle cx="62" cy="15.5" r="1.8" fill="white"/>
+  <path fill="#081e2f" stroke="#a6fff6" stroke-width="1.5" stroke-linejoin="round" d="M80 17Q87 13 90 17L90 20 85 24Z"/>
+  <path fill="none" stroke="#092133" stroke-width="2.5" stroke-linecap="round" d="m69 27 5 3 8-3"/>
+  <path stroke="#d9fffa" stroke-width="2.5" stroke-linecap="round" d="m80 27 17-2m-17 5 14 5"/>
+  <path fill="#29bec0" d="m63 42 13 8 12-10 5 5-2 13-16 10-16-6Z"/>
+  <path fill="#ffda71" stroke="#0a1828" stroke-width="3" d="M66 60h42v18H66Z"/>
+  <path stroke="#0a1828" stroke-width="3" d="M86 61v9m7-9v5m7-5v9"/>
+  <path fill="#e1fffc" stroke="#0a1828" stroke-width="4" d="M51 60 56 50 65 46h8l10 8v22H55l-4-7Z"/>
+  <circle cx="68" cy="61" r="8" fill="#0b283b"/>
+  <circle cx="68" cy="61" r="4" fill="#50e2d0"/>
+  <path fill="#32c5bd" stroke="#0a1828" stroke-width="3.5" stroke-linejoin="round" d="M36 48 46 55 56 65 69 70 67 76 54 79 38 71 30 59"/>
+</svg>

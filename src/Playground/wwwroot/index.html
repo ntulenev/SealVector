@@ -3,55 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SealVector · Search Playground</title>
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#0a1119">
+  <title>Sports search · SealVector</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/search.css">
 </head>
 <body>
-<header><div class="wrap bar">
-  <a class="brand" href="#search"><svg width="35" height="36" viewBox="0 0 36 36" aria-hidden="true">
-    <path d="M2 10 18 2 34 10 18 18Z" fill="#67e8d2"/><path d="m2 15 16 8 16-8v6l-16 8-16-8Z" fill="#31bca4"/>
-    <path d="m2 24 16 8 16-8v4l-16 8-16-8Z" fill="#20a28e"/></svg>SealVector</a>
-  <nav><a href="#search">Search</a><a href="#collections">Collections</a><a href="#explorer">Vector explorer</a><a href="#benchmarks">Benchmarks</a></nav>
-  <span class="status"><i></i>Local server</span>
-</div></header>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#search"><img src="/mark.svg" width="56" height="45" alt=""><span>Seal<span>Vector</span></span></a>
+    <nav aria-label="Workspace">
+      <a href="#search" data-icon="search">Search</a>
+      <a href="#collections" data-icon="database">Collections</a>
+      <a href="#explorer" data-icon="orbit">Vector explorer</a>
+      <a href="#benchmarks" data-icon="chart">Benchmarks</a>
+    </nav>
+    <span class="status">Local server</span>
+    <button id="shortcuts" class="plain" data-icon="keyboard" aria-label="Keyboard shortcuts"
+      title="Keyboard shortcuts (?)"></button>
+  </div>
+</header>
+<dialog id="help" aria-labelledby="help-title">
+  <div class="summary">
+    <h2 id="help-title">Keyboard shortcuts</h2>
+    <button class="plain" data-icon="close" aria-label="Close shortcuts"></button>
+  </div>
+  <dl>
+    <div><dt>Focus search</dt><dd><kbd>/</kbd></dd></div>
+    <div><dt>Move through suggestions or results</dt><dd><kbd>↑</kbd> <kbd>↓</kbd></dd></div>
+    <div><dt>Search or inspect a result</dt><dd><kbd>Enter</kbd></dd></div>
+    <div><dt>Close suggestions or shortcuts</dt><dd><kbd>Esc</kbd></dd></div>
+    <div><dt>Show keyboard shortcuts</dt><dd><kbd>?</kbd></dd></div>
+  </dl>
+</dialog>
 <main class="wrap">
-  <div class="heading"><h1>Search playground</h1>
-    <label class="picker">Collection <select id="collection"></select></label>
+  <div class="heading">
+    <h1>Sports search</h1>
+    <div id="scopes" role="group" aria-label="Search collection"></div>
+    <label class="picker" hidden>Collection <select id="collection"></select></label>
   </div>
   <div role="alert" hidden></div>
   <section id="search">
-    <form class="query panel" id="query">
-      <div class="row">
-        <label class="input"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-          <input aria-label="Query" id="text" list="labels" value="Man Utd" required autocomplete="off"></label>
-        <datalist id="labels"></datalist>
-        <label class="top">Top K <input id="k" type="number" value="5" min="1" max="100" required></label>
-        <button class="primary">Search <span aria-hidden="true">→</span></button>
+    <form id="query" role="search">
+      <div class="query-line">
+        <label class="input" data-icon="search">
+          <input aria-label="Query" id="text" value="Man Utd" required autocomplete="off" spellcheck="false"
+            role="combobox" aria-controls="suggestions" aria-expanded="false" aria-autocomplete="list">
+        </label>
+        <button type="button" class="plain" id="clear" aria-label="Clear query" data-icon="close"></button>
+        <kbd aria-hidden="true">/</kbd>
+        <button class="primary">Search<svg aria-hidden="true"><use href="/icons.svg#enter"/></svg></button>
+        <div id="suggestions" role="listbox" aria-label="Suggestions" hidden></div>
       </div>
       <div class="options">
-        <button id="toggle" type="button" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20"
-          stroke="currentColor" fill="white" stroke-width="1.6"><path d="M2 6h16M2 14h16"/>
-          <circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Filters</button>
-        <span id="spec"></span><span id="metric"></span>
+        <button id="toggle" type="button" data-icon="sliders" aria-controls="filters" aria-expanded="false">Filters</button>
+        <div id="filters"></div>
+        <button id="reset" type="button" class="plain" hidden>Reset</button>
+        <label class="top">Top K <input id="k" type="number" value="5" min="1" max="100" required></label>
       </div>
-      <div hidden id="filters"></div>
     </form>
     <div class="results">
       <div class="panel list">
-        <div class="summary"><h2>Nearest neighbors</h2><span id="count"></span></div>
-        <div class="column heads"><span>Rank</span><span>Record</span><span id="score">Similarity</span></div>
-        <div id="rows" aria-live="polite"></div>
+        <div class="summary">
+          <h2>Search results</h2>
+          <span id="count" role="status"></span>
+          <span id="elapsed"></span>
+        </div>
+        <div class="column heads" aria-hidden="true">
+          <span class="rank-label">Rank</span><span id="entity">Team</span><span id="attribute"></span><span id="score">Similarity</span>
+        </div>
+        <div id="rows" aria-label="Ranked records" role="group"></div>
         <footer id="timing"></footer>
       </div>
-      <aside class="panel" id="details"></aside>
+      <aside class="panel" id="details" aria-label="Record details" tabindex="-1" hidden></aside>
+    </div>
+    <div class="engine">
+      <span id="spec" data-icon="layers"></span>
+      <span id="metric"></span>
     </div>
   </section>
   <section id="collections" hidden>
     <form class="panel form" id="create">
       <h2>New collection</h2>
-      <label>Name<input name="name" pattern="[a-z][a-z0-9_-]{0,63}" placeholder="clubs" required></label>
+      <label>Name<input name="name" pattern="[a-z][a-z0-9_\-]{0,63}" placeholder="clubs" required></label>
       <label>Model<select name="model"><option>local-trigrams</option><option>text-embedding-3-small</option>
       <option>text-embedding-3-large</option><option>custom</option></select></label>
       <label>Dimensions<input type="number" name="width" value="256" min="1" max="8192" required></label>

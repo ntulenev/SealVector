@@ -1,4 +1,4 @@
-# SealVector
+# <img src="src/Playground/wwwroot/mark.svg" width="72" alt="Seal holding a tape measure"> SealVector
 
 An embedded .NET 10 vector database with a local ASP.NET Core Playground. Search ready-made vectors
 offline, or turn text into vectors with OpenAI. The engine implements the scoring functions,
@@ -10,13 +10,30 @@ bounded heap, Flat, IVF, HNSW, packed scans, PCA and binary storage in C#.
 dotnet run --project src/Playground -- --urls http://127.0.0.1:5274
 ```
 
-Open [the Playground](http://127.0.0.1:5274). Search for **Man Utd**, inspect the women's squad,
-then set **Gender** to **Men** and **Age** to **Senior**. Switch to **championships** and search
-for **Premier League**, or open **players** and filter by team. Players are fictional.
+Open [Sports search](http://127.0.0.1:5274). Start with **Man Utd** in **Teams** and select
+**Manchester United Women**. Compare the squad attributes, then choose **Men** and **Senior**
+in the filters. On a phone, tap **Filters** to expand them. **Reset** clears all filters.
 
 ![Search for Man Utd with five ranked clubs and a squad inspector](docs/search.png)
 
 [OpenAI walkthrough](#how-openai-turns-a-team-name-into-a-search-result) · [Worked examples](docs/guide.md) · [Measured results](docs/results.md) · [API and storage](docs/api.md) · [Mobile screenshot](docs/mobile.png)
+
+## Search the sports catalog
+
+- Press **/** to focus the query. Type **Leeds**, use the arrow keys to pick **Leeds United**
+  and press **Enter**. Suggestions come from local records and captured labels. Typing sends no
+  embedding requests. Press **?** outside an input for keyboard shortcuts.
+- Set **Top K** and run the search to change the result limit. The timer adds embedding and
+  index time. The footer shows both measurements and the number of input tokens separately.
+- Select a result to inspect its fields, copy its record ID or **Open in vector explorer**.
+  The explorer starts on the selected record. On mobile, use **Back to results** to resume browsing.
+- Switch to **Championships** and filter by **Cup**, or open **Players** and filter by team.
+  Players are fictional. After you create a custom collection, the collection picker lists all
+  available collections.
+
+The Playground serves its assets locally, including [Inter](src/Playground/wwwroot/fonts/LICENSE.txt)
+and [flag-icons](src/Playground/wwwroot/flags/LICENSE.txt). The stadium image is AI-generated.
+The illustrated badges are original examples and do not represent official club branding.
 
 ## What the first result means
 
@@ -193,6 +210,13 @@ shortlist skips the call, and `NONE` or any unexpected ID leaves the case unreso
 Live calls incur charges. Set `OPENAI_API_KEY` in the process environment. The browser never receives
 the key. The server defaults to captured inputs only for OpenAI models. To allow it to send new text
 to OpenAI, add `--EnableOpenAI=true` to the server command after the separator.
+
+Try submitting **Man Un** exactly as typed in **Teams**. It has no captured vector, so the default
+offline host declines it. With live calls enabled, the server embeds the query and searches the
+stored team vectors. In one live run it used two input tokens and returned Manchester United Women,
+Manchester City and Manchester United in that order. A short prefix can be ambiguous. Selecting
+**Manchester United** from the suggestions submits the full name instead.
+
 For arbitrary offline labels create a **local-trigrams** collection and import
 [clubs.csv](examples/clubs.csv) or [players.json](examples/players.json).
 Local model vectors and hosted embeddings belong in different collections.

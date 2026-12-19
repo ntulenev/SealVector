@@ -1,8 +1,8 @@
-import {api,node,showError} from './main.js'
+import {api,node,showError} from './ui.js'
 const $ = s => document.querySelector(s)
 let selected = 0
 
-export async function explore(base, records, info) {
+export async function explore(base, records, info, focusId) {
   const panel = $('#explorer')
   panel.replaceChildren(node('p','Calculating projection…'))
   if (!records.length) { panel.replaceChildren(node('p','Import records in Collections first.')); return }
@@ -59,7 +59,7 @@ export async function explore(base, records, info) {
     picker.add(new Option(label,point.id))
   }
   picker.onchange = () => select(picker.value)
-  await focus(points[0].id)
+  await focus(buttons.has(focusId) ? focusId : points[0].id)
 }
 export async function compare(base, records) {
   const panel = $('#benchmarks')
