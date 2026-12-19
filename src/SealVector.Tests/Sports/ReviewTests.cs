@@ -96,7 +96,7 @@ public sealed class ReviewTests
         Assert.DoesNotContain("Man Utd", report.ToString());
         Assert.Contains("Manchester Red -> mun", report.ToString());
         Assert.Contains("Harbor -> defer", report.ToString());
-        Assert.Contains("46 in, 4 out", report.ToString());
+        Assert.Contains("Review tokens 46 in, 4 out", report.ToString());
         Assert.Contains("Rules with review: correct 2/2, deferred 1", report.ToString());
     }
 
