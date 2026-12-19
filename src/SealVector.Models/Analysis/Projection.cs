@@ -29,17 +29,19 @@ public static class Projection
             }
         }
         var data = rows.Select(r => r.Vector.Select((v, i) => v - mean[i]).ToArray()).ToArray();
-        var first = Axis(data, new double[width]);
-        var second = Axis(data, first);
+        const int SEED = 73;
+        var random = new Random(SEED);
+        var first = Axis(data, new double[width], random);
+        var second = Axis(data, first, random);
         return data.Select((r, i) => new MapPoint(rows[i].Id, Dot(r, first), Dot(r, second))).ToArray();
     }
 
-    private static double[] Axis(double[][] data, double[] exclude)
+    private static double[] Axis(double[][] data, double[] exclude, Random random)
     {
-        const int SEED = 73;
         const double CENTER = 0.5;
-        var random = new Random(SEED);
         var axis = exclude.Select(_ => random.NextDouble() - CENTER).ToArray();
+        // Equal eigenvalues preserve the starting direction. Start outside the previous axis.
+        Add(axis, exclude, -Dot(axis, exclude));
         var next = new double[axis.Length];
         for (var pass = 0; pass < ITERATIONS; pass++)
         {

@@ -98,6 +98,8 @@ The last two add up to `searchMs`. The client can POST the coordinates as a JSON
 array to `/{name}/projection` for a temporary PCA map of the query and stored
 records. The response separates `query` from `points` even if a stored ID is
 literally "query". The map uses the same collection size limits as GET.
+The benchmark skips Packed · Half if conversion would overflow or round a cosine vector to zero.
+All other strategies still run. Direct construction of an unsupported packed index fails validation.
 Keep explanations off when clients should not receive embedding coordinates.
 
 The response includes `hits`, `embeddingMs`, `searchMs` and `tokens`.

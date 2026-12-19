@@ -55,6 +55,10 @@ public static class Comparison
         }
         foreach (var precision in Enum.GetValues<Precision>())
         {
+            if (precision == Precision.Half && active.Any(row => !FitsHalf(row, spec.Metric)))
+            {
+                continue;
+            }
             var start = Stopwatch.GetTimestamp();
             var before = GC.GetAllocatedBytesForCurrentThread();
             var index = new PackedIndex(active, precision, spec.Metric);
@@ -64,6 +68,21 @@ public static class Comparison
                 index.PayloadBytes, bytes, duration, []));
         }
         return measurements.ToArray();
+    }
+
+    private static bool FitsHalf(VectorRecord row, DistanceMetric metric)
+    {
+        var nonzero = false;
+        foreach (var coordinate in row.Vector)
+        {
+            var half = (Half)coordinate;
+            if (!Half.IsFinite(half))
+            {
+                return false;
+            }
+            nonzero |= half != Half.Zero;
+        }
+        return nonzero || metric != DistanceMetric.Cosine;
     }
 
     private static IEnumerable<(CollectionSpec Spec, bool MeasureChurn)> Plans(CollectionSpec spec)
