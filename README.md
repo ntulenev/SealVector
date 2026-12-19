@@ -305,6 +305,25 @@ and position, competition names within a sport and format, and compatible squad 
 Missing or ambiguous keys require review. Add `--review` to request paid chat review
 of unresolved team shortlists.
 
+### Clean build outputs
+
+Use PowerShell 7 or later. From the repository root, preview the paths and sizes of the
+`bin` and `obj` folders for projects listed in [SealVector.slnx](src/SealVector.slnx).
+
+```powershell
+./build/clean-artifacts.ps1
+```
+
+Stop active builds and running apps before deleting the listed folders.
+
+```powershell
+./build/clean-artifacts.ps1 -Clean
+```
+
+Add `-IncludeRoot` to either command to include the repository's own `bin` and `obj`.
+The [cleanup script](build/clean-artifacts.ps1) leaves `artifacts/` and other unlisted
+directories alone. Deletion bypasses the recycle bin. The next build recreates the outputs.
+
 ### Browse the solution
 
 | Directory under [src](src) | Responsibility |
