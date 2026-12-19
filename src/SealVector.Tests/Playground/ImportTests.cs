@@ -47,7 +47,13 @@ public sealed class ImportTests
         var hosted = ProviderFactory.Create(out var remoteCalls);
         var local = ProviderFactory.Create(out var localCalls);
         var space = new VectorSpace("text-embedding-3-small", 256);
-        var router = new SportsProvider(local, new SportsSeed(), hosted);
+        var services = new ServiceCollection();
+        services.AddSingleton<ICapturedEmbeddings, CapturedEmbeddings>();
+        services.AddKeyedSingleton(TrigramProvider.MODEL, local);
+        services.AddKeyedSingleton(SportsProvider.HOSTED, hosted);
+        services.AddSingleton<IEmbeddingProvider, SportsProvider>();
+        await using var container = services.BuildServiceProvider();
+        var router = container.GetRequiredService<IEmbeddingProvider>();
         var batch = await router.GenerateBatchAsync(space, ["Man Utd", "York", "Leeds United", "Spurs"], default);
         Assert.Equal(["York", "Spurs"], remoteCalls.Inputs);
         Assert.Null(localCalls.Last);

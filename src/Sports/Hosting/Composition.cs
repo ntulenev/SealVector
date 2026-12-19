@@ -1,37 +1,49 @@
 using Microsoft.Extensions.AI;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 using SealVector;
 using SealVector.Embeddings;
 
 namespace Sports.Hosting;
 
-/// <summary>Configures optional live API access for the sports demo.</summary>
+/// <summary>Configures only the live capabilities requested by this experiment.</summary>
 internal static class Composition
 {
-    internal static IHost Build(bool live)
+    internal static IHost Build(ExperimentPlan plan)
     {
         var builder = Host.CreateApplicationBuilder();
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
-        var key = builder.Configuration[OpenAiOptions.KEY];
-        builder.Services.AddOptions<OpenAiOptions>().Configure(o => o.ApiKey = key)
-            .Validate(o => !live || !string.IsNullOrWhiteSpace(o.ApiKey), "Set OPENAI_API_KEY before a live run.")
-            .ValidateOnStart();
+        var key = plan.RequiresEmbeddings || plan.Review ? builder.Configuration[OpenAiOptions.KEY] : null;
+        Register(builder.Services, plan, key);
+        return builder.Build();
+    }
+
+    internal static void Register(IServiceCollection services, ExperimentPlan plan, string? key)
+    {
         const string CACHE = ".sealvector";
-        builder.Services.AddSingleton<ISportsStore>(_ => new SportsStore(AppContext.BaseDirectory, CACHE));
-        builder.Services.AddHttpClient();
-        builder.Services.AddSingleton<IEmbeddingDecoder, EmbeddingDecoder>();
-        builder.Services.AddSingleton<IEmbeddingProvider, OpenAiProvider>();
-        if (live)
+        services.AddSingleton<ISportsStore>(_ => new SportsStore(AppContext.BaseDirectory, CACHE));
+        services.AddTransient<IExperimentRunner, ExperimentRunner>();
+        if (plan.RequiresEmbeddings || plan.Review)
+        {
+            services.AddOpenAiAccess(key);
+        }
+        if (plan.RequiresEmbeddings)
+        {
+            services.AddEmbeddingTransport();
+            services.AddSingleton<IEmbeddingProvider, OpenAiProvider>();
+        }
+        if (plan.Review)
         {
             const string REVIEW_MODEL = "gpt-4.1-mini";
-            builder.Services.AddSingleton<ITeamReviewer, ChatTeamReviewer>();
-            builder.Services.AddSingleton<IChatClient>(_ =>
-                new OpenAI.Chat.ChatClient(REVIEW_MODEL, key!).AsIChatClient());
+            services.AddSingleton<ITeamReviewer, ChatTeamReviewer>();
+            services.AddSingleton<IChatClient>(sp =>
+            {
+                var options = sp.GetRequiredService<IOptions<OpenAiOptions>>();
+                return new OpenAI.Chat.ChatClient(REVIEW_MODEL, options.Value.ApiKey!).AsIChatClient();
+            });
         }
-        return builder.Build();
     }
 }

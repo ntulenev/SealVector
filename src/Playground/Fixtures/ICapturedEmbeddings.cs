@@ -2,14 +2,12 @@ using SealVector;
 
 namespace Playground;
 
-/// <summary>Provides seed documents and immutable replay access.</summary>
-internal interface ISportsFixtures
+/// <summary>Provides read-only access to the captured model outputs.</summary>
+internal interface ICapturedEmbeddings
 {
     IReadOnlyList<string> Labels { get; }
 
-    /// <summary>Builds a fresh catalog of sports collections.</summary>
-    /// <param name="catalog">Empty host catalog.</param>
-    void Populate(IVectorCatalog catalog);
+    VectorSpace Space { get; }
 
     /// <summary>Looks up the recorded coordinates if the space and label match.</summary>
     /// <param name="space">Requested vector space.</param>
