@@ -24,7 +24,7 @@ internal sealed class HnswIndex
                 throw new InvalidDataException("Unexpected graph level.");
             }
             nodes[i] = new GraphNode(rows[i], level);
-            _active.Add(rows[i].Id, nodes[i]);
+            _active.Add(rows[i].Key, nodes[i]);
             if (_entry is null || _entry.Level < level)
             {
                 _entry = nodes[i];
@@ -54,7 +54,7 @@ internal sealed class HnswIndex
 
     internal void Write(BinaryWriter writer, IReadOnlyList<VectorRecord> rows)
     {
-        var nodes = rows.Select(r => _active[r.Id]).ToArray();
+        var nodes = rows.Select(r => _active[r.Key]).ToArray();
         var positions = nodes.Select((n, i) => (n, i)).ToDictionary();
         foreach (var node in nodes)
         {
@@ -73,7 +73,7 @@ internal sealed class HnswIndex
         }
     }
 
-    internal void Delete(string id)
+    internal void Delete(RecordId id)
     {
         if (_active.Remove(id, out var node))
         {
@@ -83,7 +83,7 @@ internal sealed class HnswIndex
 
     internal void Insert(VectorRecord row)
     {
-        Delete(row.Id);
+        Delete(row.Key);
         var level = NextLevel();
         var node = new GraphNode(row, level);
         Link(row, node, level);
@@ -102,7 +102,7 @@ internal sealed class HnswIndex
     private void Link(VectorRecord row, GraphNode node, int level)
     {
         var start = _entry;
-        _active.Add(row.Id, node);
+        _active.Add(row.Key, node);
         if (start is null)
         {
             _entry = node;
@@ -265,6 +265,6 @@ internal sealed class HnswIndex
     private static readonly IComparer<Neighbor> _bestFirst = Comparer<Neighbor>.Create((a, b) => b.CompareTo(a));
     private readonly CollectionSpec _spec;
     private readonly Random _random = new(SEED);
-    private readonly Dictionary<string, GraphNode> _active = new(StringComparer.Ordinal);
+    private readonly Dictionary<RecordId, GraphNode> _active = [];
     private GraphNode? _entry;
 }

@@ -4,5 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../SealVector/SealVector.csproj" />
+    <ProjectReference Include="../SealVector.Transport/SealVector.Transport.csproj" />
   </ItemGroup>
 </Project>

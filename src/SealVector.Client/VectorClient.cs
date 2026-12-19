@@ -24,7 +24,7 @@ public sealed class VectorClient
     /// <param name="token">Cancels the request.</param>
     public async Task CreateAsync(string name, CollectionSpec spec, CancellationToken token = default)
     {
-        using var response = await _http.PutAsJsonAsync(PathFor(name), spec, token);
+        using var response = await _http.PutAsJsonAsync(PathFor(new CollectionName(name)), spec, token);
         response.EnsureSuccessStatusCode();
     }
 
@@ -34,7 +34,7 @@ public sealed class VectorClient
     /// <param name="token">Cancels the request.</param>
     public async Task<int> UpsertAsync(string name, IReadOnlyList<Document> rows, CancellationToken token = default)
     {
-        using var response = await _http.PostAsJsonAsync($"{PathFor(name)}/records", rows, token);
+        using var response = await _http.PostAsJsonAsync($"{PathFor(new CollectionName(name))}/records", rows, token);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<int>(token);
     }
@@ -44,7 +44,8 @@ public sealed class VectorClient
     /// <param name="id">Document identifier.</param>
     /// <param name="token">Cancels the request.</param>
     public async Task<Document> GetAsync(string name, string id, CancellationToken token = default) =>
-        await _http.GetFromJsonAsync<Document>(RecordPath(name, id), token) ?? throw new InvalidDataException();
+        await _http.GetFromJsonAsync<Document>(RecordPath(new CollectionName(name), new RecordId(id)), token)
+            ?? throw new InvalidDataException();
 
     /// <summary>Retrieves nearest neighbors.</summary>
     /// <param name="name">Catalog key.</param>
@@ -52,7 +53,7 @@ public sealed class VectorClient
     /// <param name="token">Cancels the request.</param>
     public async Task<SearchResponse> SearchAsync(string name, SearchRequest query, CancellationToken token = default)
     {
-        using var response = await _http.PostAsJsonAsync($"{PathFor(name)}/search", query, token);
+        using var response = await _http.PostAsJsonAsync($"{PathFor(new CollectionName(name))}/search", query, token);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<SearchResponse>(token) ?? throw new InvalidDataException();
     }
@@ -63,7 +64,7 @@ public sealed class VectorClient
     /// <param name="token">Cancels the request.</param>
     public async Task DeleteAsync(string name, string id, CancellationToken token = default)
     {
-        using var response = await _http.DeleteAsync(RecordPath(name, id), token);
+        using var response = await _http.DeleteAsync(RecordPath(new CollectionName(name), new RecordId(id)), token);
         response.EnsureSuccessStatusCode();
     }
 
@@ -72,23 +73,15 @@ public sealed class VectorClient
     /// <param name="token">Cancels the request.</param>
     public async Task DropAsync(string name, CancellationToken token = default)
     {
-        using var response = await _http.DeleteAsync(PathFor(name), token);
+        using var response = await _http.DeleteAsync(PathFor(new CollectionName(name)), token);
         response.EnsureSuccessStatusCode();
     }
 
-    private static string PathFor(string name)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        if (name.Contains(DOT))
-        {
-            throw new ArgumentException("Invalid collection name.");
-        }
-        return $"{ROOT}/{Uri.EscapeDataString(name)}";
-    }
+    private static string PathFor(CollectionName name) => $"{ROOT}/{name.Value}";
 
-    private static string RecordPath(string name, string id) => $"{PathFor(name)}/record?id={Uri.EscapeDataString(id)}";
+    private static string RecordPath(CollectionName name, RecordId id) =>
+        $"{PathFor(name)}/record?id={Uri.EscapeDataString(id.Value)}";
 
-    private const char DOT = '.';
     private const string ROOT = "api/collections";
     private readonly HttpClient _http;
 }

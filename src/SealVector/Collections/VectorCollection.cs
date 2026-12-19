@@ -44,7 +44,7 @@ public sealed class VectorCollection
     {
         lock (_gate)
         {
-            return _rows.GetValueOrDefault(id);
+            return _rows.GetValueOrDefault(new RecordId(id));
         }
     }
 
@@ -69,7 +69,7 @@ public sealed class VectorCollection
             {
                 _ivf = null;
                 _graph?.Insert(row);
-                _rows[row.Id] = row;
+                _rows[row.Key] = row;
             }
         }
     }
@@ -97,8 +97,9 @@ public sealed class VectorCollection
         lock (_gate)
         {
             _ivf = null;
-            _graph?.Delete(id);
-            return _rows.Remove(id);
+            var key = new RecordId(id);
+            _graph?.Delete(key);
+            return _rows.Remove(key);
         }
     }
 
@@ -192,5 +193,5 @@ public sealed class VectorCollection
     private HnswIndex? _graph;
     private IvfIndex? _ivf;
     private readonly Lock _gate = new();
-    private readonly Dictionary<string, VectorRecord> _rows = new(StringComparer.Ordinal);
+    private readonly Dictionary<RecordId, VectorRecord> _rows = [];
 }

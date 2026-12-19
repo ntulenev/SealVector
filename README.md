@@ -77,7 +77,8 @@ write-ahead log, replication, or multi-user durability guarantee.
 | --- | --- |
 | [SealVector](src/SealVector) | Network-free collections, indexes, snapshots, math and evaluation |
 | [SealVector.Embeddings](src/SealVector.Embeddings) | HTTP transport and indexed OpenAI response validation |
-| [SealVector.Client](src/SealVector.Client) | Typed SDK and wire records |
+| [SealVector.Client](src/SealVector.Client) | Typed SDK for the HTTP API |
+| [SealVector.Transport](src/SealVector.Transport) | Wire records shared by the SDK and server |
 | [Playground](src/Playground) | Minimal API, DI composition and browser modules |
 | [Sports](src/Sports) | Labeled corpus, replay, identity rules and optional AI reviewer |
 | [Benchmarks](src/Benchmarks) | BenchmarkDotNet scans and allocation diagnostics |
