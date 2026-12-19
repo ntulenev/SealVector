@@ -17,6 +17,10 @@ public sealed record SearchRequest(
     int? Probes = null,
     int? EfSearch = null)
 {
+    /// <summary>Returns the query coordinates and local timing breakdown.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Explain { get; init; }
+
     /// <summary>Enables lexical reranking of the filtered text shortlist.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Hybrid { get; init; }

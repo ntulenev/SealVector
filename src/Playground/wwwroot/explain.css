@@ -1,0 +1,44 @@
+.explain { color: var(--accent); background: var(--wash); border-color: #32615f }
+.explain + .explore { margin-top: 8px }
+#explanation { width: min(940px,94vw); color: var(--ink); max-height: 92dvh; font-variant-numeric: tabular-nums }
+#explanation::backdrop { backdrop-filter: blur(5px) }
+#explanation .summary { border-bottom: 1px solid var(--line); padding-block: 14px }
+#explanation .work { display: grid; grid-template-columns: minmax(0,1.58fr) minmax(0,1fr) }
+#explanation section { padding: 22px 26px; min-width: 0 }
+#explanation .math { border-right: 1px solid var(--line) }
+#explanation p, .legend { color: var(--muted); line-height: 1.55; font-size: 13px; margin-top: 12px }
+#explanation .model-line { color: var(--secondary); margin: 0; padding: 12px 26px; background: #192938 }
+#explanation .formula { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px }
+.formula strong { color: var(--accent); font-size: 30px; letter-spacing: -.04em; grid-row: span 2 }
+.formula span { font-size: 13px; color: var(--muted) }
+.series { position: relative; margin-top: 18px; color: var(--accent) }
+.series + .series { color: #9cbaff }
+.series div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; margin-bottom: 8px }
+.series span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.series canvas { display: block; width: 100%; height: 82px; background: var(--canvas); border-radius: 6px }
+.series i { width: 1px; background: white; position: absolute; bottom: 0; height: 82px }
+#explanation input { width: 100%; padding: 0; margin: 20px 0 8px; accent-color: var(--accent); cursor: ew-resize }
+#explanation output { color: var(--secondary); font-size: 13px }
+#explanation .chart { height: 190px; margin: 16px 0 10px; border-radius: 10px }
+#explanation .dot { width: 12px; height: 12px; background-color: #41576b }
+#explanation .near { background-color: #9cbaff }
+#explanation .picked { background-color: white; box-shadow: 0 0 0 3px #ffffff42; z-index: 1 }
+#explanation .origin { background: var(--accent); z-index: 2; border-radius: 3px; rotate: 45deg;
+  transform-origin: 0% 100%; box-shadow: 0 0 0 4px #56e3d12b }
+#explanation .dot::after { display: none }
+.legend { display: flex; gap: 17px; flex-wrap: wrap }
+.legend span::before { content: ''; width: 8px; height: 8px; display: inline-block; margin-right: 7px;
+  background: #9cbaff; border-radius: 50% }
+.legend span:first-child::before { background: var(--accent); transform: rotate(45deg); border-radius: 2px }
+.legend span:nth-child(2)::before { background: white }
+#explanation dl { padding: 10px 0 0; margin: 15px 0 0; font-size: 13px }
+#explanation dd { color: var(--ink) }
+@media (max-width: 760px) {
+  #explanation .work { grid-template-columns: minmax(0,1fr) }
+  #explanation section, #explanation .model-line { padding: 16px }
+  #explanation .math { border: none; border-bottom: 1px solid var(--line) }
+  .formula strong { font-size: 22px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #explanation[open] { animation: appear .18s ease-out }
+}

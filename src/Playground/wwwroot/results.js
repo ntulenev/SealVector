@@ -1,3 +1,4 @@
+import { explain } from './explain.js'
 import { $, icon, node } from './ui.js'
 
 const columns = new Map([
@@ -133,6 +134,12 @@ function inspect(row, button, context, reveal = false) {
   explore.onclick = () => openExplorer(row.id)
   const back = node('button', 'Back to results', 'plain back')
   back.onclick = () => button.focus()
+  if (context.response.explanation) {
+    const why = node('button', 'Explain result', 'explore explain')
+    why.prepend(icon('chart'))
+    why.onclick = () => explain(row, context)
+    details.append(why)
+  }
   details.append(explore, back)
   details.hidden = false
   if (reveal && matchMedia('(max-width: 960px)').matches) {

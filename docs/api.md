@@ -89,6 +89,14 @@ Supply exactly one of `text` or `vector`. Optional `probes` and `efSearch` overr
 the collection defaults. IVF counts only populated partitions toward the probe budget.
 Identical vectors can leave some trained partitions empty. Filters require all specified
 key-value pairs to match.
+For a worked calculation, add `"explain": true` to the search request. The optional
+`explanation` contains the exact `query` coordinates, `vectorMs` and `hybridMs`.
+The last two add up to `searchMs`. The client can POST the coordinates as a JSON
+array to `/{name}/projection` for a temporary PCA map of the query and stored
+records. The response separates `query` from `points` even if a stored ID is
+literally "query". The map uses the same collection size limits as GET.
+Keep explanations off when clients should not receive embedding coordinates.
+
 The response includes `hits`, `embeddingMs`, `searchMs` and `tokens`.
 A live embedding reused from this host's memory adds `"cacheHit": true`. A captured
 replay or zero-token provider response alone does not set this flag.

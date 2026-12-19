@@ -55,11 +55,12 @@ internal static class CollectionRoutes
     {
         var query = new VectorQuery(request.Text, request.Vector, request.TopK, request.Filter,
             request.Probes, request.EfSearch)
-        { Hybrid = request.Hybrid };
+        { Hybrid = request.Hybrid, Explain = request.Explain };
         var result = await service.SearchAsync(new CollectionName(name), query, token);
         return new SearchResponse(result.Hits.ToArray(), result.Embedding.TotalMilliseconds,
             result.Search.TotalMilliseconds, result.Tokens)
         {
+            Explanation = result.Explanation,
             CacheHit = result.CacheHit
         };
     }

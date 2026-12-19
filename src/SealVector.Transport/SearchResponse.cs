@@ -13,6 +13,10 @@ public sealed record SearchResponse(
     double SearchMs,
     int Tokens)
 {
+    /// <summary>Gets the query vector and local timings when requested.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SearchExplanation? Explanation { get; init; }
+
     /// <summary>Gets whether the live query vector was served from memory.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CacheHit { get; init; }

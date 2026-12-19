@@ -30,6 +30,18 @@ public sealed class CollectionAnalysis : ICollectionAnalysis
         return [.. Comparison.Run(index.Spec, rows, queries, TOP)];
     }
 
+    /// <summary>Projects a read-only query alongside one consistent collection snapshot.</summary>
+    /// <param name="index">Index owning the vector space.</param>
+    /// <param name="query">Search coordinates to append for this calculation only.</param>
+    public static MapPoint[] ProjectQuery(VectorIndex index, ReadOnlySpan<float> query)
+    {
+        ArgumentNullException.ThrowIfNull(index);
+        index.ValidateVector(query);
+        var rows = Capture(index);
+        const string QUERY = "query";
+        return Projection.Pca(rows.Add(new VectorRecord(QUERY, QUERY, query)));
+    }
+
     private static ImmutableArray<VectorRecord> Capture(VectorIndex collection)
     {
         var rows = collection.Snapshot();

@@ -223,9 +223,12 @@ async function runQuery() {
         $('#count').textContent = 'Embedding…'
       }, 120)
     }
-    const response = await api(path + '/search', 'POST', {...(vector ? {vector} : {text, hybrid}), topK, filter})
+    const response = await api(path + '/search', 'POST', {
+      ...(vector ? {vector} : {text, hybrid}), topK, filter, explain:true
+    })
     if (version !== revision) return
     renderResults(response, {
+      response, path, space:info().spec.space, records,
       collection:department(), metric:info().spec.metric, total:records.length, query:text,
       source:response.cacheHit ? 'Cached vector' : source,
       openExplorer(id) {

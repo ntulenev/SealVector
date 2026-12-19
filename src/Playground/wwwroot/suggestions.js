@@ -77,7 +77,7 @@ const help = $('#help')
 $('#shortcuts').onclick = () => help.showModal()
 $('#help button').onclick = () => help.close()
 document.addEventListener('keydown', event => {
-  if (event.ctrlKey || event.altKey || event.metaKey || help.open ||
+  if (event.ctrlKey || event.altKey || event.metaKey || document.querySelector("dialog[open]") ||
       event.target.matches('input, select, textarea')) return
   if (event.key === '?') help.showModal()
   if (event.key === '/' && !$('#search').hidden) {
