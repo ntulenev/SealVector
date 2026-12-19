@@ -1,6 +1,7 @@
 import { resolution } from './resolution.js'
 import { parseCsv } from './csv.js'
-import { explore, compare } from './analysis.js'
+import { explore } from './analysis.js'
+import { compare } from './benchmarks.js'
 import { $, api, icon, node, showError } from './ui.js'
 import { closeSuggestions, setSuggestions } from './suggestions.js'
 import { clearResults, renderResults } from './results.js'

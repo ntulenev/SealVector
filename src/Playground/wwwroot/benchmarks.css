@@ -1,0 +1,22 @@
+#benchmarks .summary { flex-wrap: wrap }
+#benchmarks .summary select { margin-left: auto }
+.comparison { padding: 18px 24px 24px; border-top: 1px solid var(--line); background: #101b26 }
+.compare-controls { display: flex; align-items: center; gap: 14px; color: var(--muted) }
+.compare-controls strong:first-child, .measure div:first-of-type { color: #97baff }
+.compare-controls strong:last-of-type, .measure div:last-of-type { color: var(--accent) }
+.compare-controls select { min-width: 0 }
+.measures { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 18px; gap: 4% }
+.measure h3 { font-size: 13px; font-weight: 500; color: var(--secondary); margin: 0 0 8px }
+.measure div { display: flex; gap: 12px; align-items: center; font-size: 13px; margin-top: 6px }
+.measure strong { color: var(--ink); text-align: right; min-width: 85px; font-variant-numeric: tabular-nums }
+.track { flex: 1; background: var(--line); border-radius: 3px; overflow: hidden }
+.track span { display: block; height: 7px; background: currentColor }
+#benchmarks .compared { background: var(--wash); color: var(--accent) }
+@media (max-width: 900px) {
+  .measures { grid-template-columns: 1fr; gap: 16px }
+  #benchmarks .summary h2 { width: 100% }
+  #benchmarks .summary select { margin-left: 0 }
+  .comparison, #benchmarks .summary { padding: 16px }
+  .compare-controls { gap: 8px }
+  .compare-controls strong { white-space: nowrap }
+}

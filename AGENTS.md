@@ -25,7 +25,7 @@ documentation, screenshots and commit messages. Use teams, championships and pla
   owns embedded entry points, the catalog and type forwards for earlier callers.
 - Use `VectorIndex` operations for record changes. Give application services `IIndexLookup`
   unless they manage catalog membership. Keep distinct identifiers through every service and
-  storage boundary. Convert to text in adapters. Use the sports roster's typed keys for team,
+  storage boundary. Convert to text in adapters. Use the shared `SealVector.Resolution` roster's typed keys for team,
   championship and player identities. Add negative compiler probes for new ID pairs.
 - Check [ProjectBoundaryTests](src/SealVector.Tests/Architecture/ProjectBoundaryTests.cs) before
   adding a dependency. Update the dependency table, tests and rationale together when a boundary changes.

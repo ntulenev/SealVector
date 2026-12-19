@@ -61,34 +61,3 @@ export async function explore(base, records, info, focusId) {
   picker.onchange = () => select(picker.value)
   await focus(buttons.has(focusId) ? focusId : points[0].id)
 }
-export async function compare(base, records) {
-  const panel = $('#benchmarks')
-  const run = node('button','Run again')
-  run.onclick = () => compare(base,records).catch(showError)
-  const heading = node('div',null,'summary')
-  heading.append(node('h2','Recall against Flat · K = 5'),run)
-  panel.replaceChildren(node('p','Comparing local indexes…','empty'))
-  if (!records.length) { panel.replaceChildren(node('p','Import records in Collections first.','empty')); return }
-  const rows = await api(base + '/benchmarks')
-  const table = node('table')
-  const header = node('tr')
-  for (const label of ['Strategy','Recall','p50 (µs)','p95 (µs)','Build (ms)','Vectors (B)','Allocated (B)'])
-    header.append(node('th',label))
-  table.append(header)
-  for (const row of rows) {
-    const line = node('tr')
-    for (const value of [row.variant,(100*row.recall).toFixed(1)+'%',row.p50Us.toFixed(2),row.p95Us.toFixed(2),
-      row.buildMs.toFixed(2),row.payloadBytes.toLocaleString('en-US'),row.buildAllocated.toLocaleString('en-US')])
-      line.append(node('td',value))
-    const recall = node('progress')
-    recall.value = row.recall
-    recall.setAttribute('aria-hidden', 'true')
-    line.children[1].prepend(recall)
-    table.append(line)
-  }
-  const scroll = node('div',null,'scroll')
-  scroll.append(table)
-  panel.replaceChildren(heading,scroll,node('p','Queries use the first ' + Math.min(records.length,32) +
-    ' stored vectors, including self matches. Five passes after warmup. HNSW parameters are M / construction width / search width. ' +
-    'Churn deletes and reinserts every fifth row. Allocations cover the build or update, not retained memory.','caption'))
-}

@@ -21,6 +21,18 @@ in the filters. On a phone, tap **Filters** to expand them. **Reset** clears all
 
 [Live search demo](#live-search-demo) · [Insert flow](#1-insert-or-update-teams) · [Search flow](#2-search-for-a-team) · [Playground screenshots](#playground-screenshots) · [Worked examples](docs/guide.md) · [Measured results](docs/results.md) · [API and storage](docs/api.md)
 
+## Five-minute offline demo
+
+| Action | What to look for |
+| --- | --- |
+| [Search](http://127.0.0.1:5274/#search) for **Man Utd** and choose **Explain result** | Follow dimension 87 through the dot product. Compare the query with the nearest clubs on the map. |
+| Open [Resolution](http://127.0.0.1:5274/#resolution) | Select Manchester United U19 and inspect the age conflict. Switch to **Ambiguous name** and decide whether to link **United**. |
+| Open [Benchmarks](http://127.0.0.1:5274/#benchmarks) on **teams** | Choose **IVF · p1** and then **IVF · p8**. Check how searching more clusters changes recall and latency. |
+| Choose **Packed · Int8** | Compare 6,240 vector bytes with Flat's 24,576 bytes. Check whether unpacking costs time on your machine. |
+
+For a deeper comparison, use [held-out queries](docs/graph.md) and follow a request
+through the [architecture diagrams](docs/architecture.md#runtime-architecture).
+
 ## Search the sports catalog
 
 - Press **/** to focus the query. Type **Leeds**, use the arrow keys to pick **Leeds United**
@@ -395,7 +407,7 @@ and a provisioned Grafana dashboard. This offline run includes a rejected uncapt
 
 Open **Resolution** and run **Man Utd**. Compare Manchester United with the U19 squad.
 Both labels score well, but only the senior side matches all four incoming attributes and
-the registered alias. Select **United** to try an ambiguous label. Inspect each candidate,
+the registered alias. Choose **Ambiguous name** to try **United**. Inspect each candidate,
 then link one or keep the feed separate. Manual decisions last for this comparison only.
 
 The [resolution endpoint](docs/api.md#resolve-a-team) shares identity rules with the CLI.
@@ -437,13 +449,17 @@ in the original embedding space.
 
 ### Benchmarks
 
-Compare recall and latency against a flat scan on the selected collection. The times below
-come from one run and will vary by machine.
+Compare any measured strategy with Flat on the selected collection. Recall uses a 0–100%
+scale. The other charts scale each pair to the larger value. Smaller latency and payload
+are preferable. Sort by p95, recall, vector bytes or build allocations. **Run again**
+preserves both controls. The measurements below come from one run on the bundled teams.
 
 ![Index recall, latency, build time and memory measurements](docs/benchmarks.png)
 
 ## Reliability and performance
 
+[CI checks](docs/reliability.md#search-regression-checks) cover search quality, graph
+connectivity, vector sizes and build allocations. Each run includes downloadable CSV files.
 The [HNSW tuning study](docs/graph.md) compares graph reachability, latency and recall
 against FAISS on the same captured team labels and synthetic player vectors.
 
@@ -490,9 +506,9 @@ the target of a team identity match.
 | [SealVector.Embeddings](src/SealVector.Embeddings) | HTTP transport and indexed OpenAI response validation |
 | [SealVector.Client](src/SealVector.Client) | Typed SDK for the HTTP API |
 | [SealVector.Transport](src/SealVector.Transport) | Wire records shared by the SDK and server |
-| [Resolution](src/SealVector.Resolution) | Shared sports identities, conflict checks and optional chat review |
+| [SealVector.Resolution](src/SealVector.Resolution) | Shared sports identities, conflict checks and optional chat review |
 | [Playground](src/Playground) | Minimal API, DI composition and browser modules |
-| [Sports](src/Sports) | Labeled corpus, replay, identity rules and optional AI reviewer |
+| [Sports](src/Sports) | Labeled corpus, replay, study and review evaluation |
 | [Benchmarks](src/Benchmarks) | BenchmarkDotNet scans and allocation diagnostics |
 | [Rules](src/Rules) | Shared Roslyn errors, adapted from SimpleAgent |
 | [SealVector.Tests](src/SealVector.Tests) | xUnit correctness, storage, mapping and API tests |
