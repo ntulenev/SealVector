@@ -1,0 +1,82 @@
+[
+  {
+    "id": "league-0",
+    "text": "Premier League",
+    "metadata": {
+      "sport": "Football",
+      "format": "League"
+    }
+  },
+  {
+    "id": "league-1",
+    "text": "Championship",
+    "metadata": {
+      "sport": "Football",
+      "format": "League"
+    }
+  },
+  {
+    "id": "league-2",
+    "text": "FA Cup",
+    "metadata": {
+      "sport": "Football",
+      "format": "Cup"
+    }
+  },
+  {
+    "id": "league-3",
+    "text": "UEFA Champions League",
+    "metadata": {
+      "sport": "Football",
+      "format": "Cup"
+    }
+  },
+  {
+    "id": "league-4",
+    "text": "Women's Champions League",
+    "metadata": {
+      "sport": "Football",
+      "format": "Cup"
+    }
+  },
+  {
+    "id": "league-5",
+    "text": "UEFA Europa League",
+    "metadata": {
+      "sport": "Football",
+      "format": "Cup"
+    }
+  },
+  {
+    "id": "league-6",
+    "text": "La Liga",
+    "metadata": {
+      "sport": "Football",
+      "format": "League"
+    }
+  },
+  {
+    "id": "league-7",
+    "text": "Bundesliga",
+    "metadata": {
+      "sport": "Football",
+      "format": "League"
+    }
+  },
+  {
+    "id": "league-8",
+    "text": "Serie A",
+    "metadata": {
+      "sport": "Football",
+      "format": "League"
+    }
+  },
+  {
+    "id": "league-9",
+    "text": "Ligue 1",
+    "metadata": {
+      "sport": "Football",
+      "format": "League"
+    }
+  }
+]

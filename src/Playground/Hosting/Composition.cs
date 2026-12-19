@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+
 using SealVector;
 using SealVector.Embeddings;
 

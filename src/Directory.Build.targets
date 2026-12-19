@@ -13,4 +13,12 @@
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false"
                       PrivateAssets="all" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'SealVector' or
+                            '$(MSBuildProjectName)' == 'SealVector.Client' or
+                            '$(MSBuildProjectName)' == 'SealVector.Embeddings'">
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PackageReadmeFile)' == 'README.md'">
+    <None Include="$(MSBuildThisFileDirectory)../docs/package.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
 </Project>

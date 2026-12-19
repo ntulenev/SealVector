@@ -1,9 +1,12 @@
 using System.IO.Compression;
 using System.Text.Json;
+
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
+
 using SealVector;
 using SealVector.Embeddings;
+
 using Sports;
 using Sports.Hosting;
 
