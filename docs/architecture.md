@@ -139,6 +139,8 @@ for each run. Comparison mode evaluates all four spaces. Index experiments, tran
 and chat review run only on the primary 256-dimensional space. Sports measures `VectorIndex`
 directly so it needs no dependency on the embedded catalog facade.
 
+Sports experiments require at least one query before any embeddings are requested.
+Labels without letters or digits provide no lexical evidence and bypass chat review.
 [Review](../src/Sports/Matching/Review.cs) first applies deterministic identity rules. Its single-case
 decision takes a source label and ranked hits without the evaluation key. It offers
 only compatible candidates from the top five to `ITeamReviewer` for unresolved cases. The chat

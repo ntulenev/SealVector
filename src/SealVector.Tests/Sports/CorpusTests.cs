@@ -5,6 +5,57 @@ namespace SealVector.Tests;
 public sealed class CorpusTests
 {
     [Fact]
+    public void ExperimentCannotStartWithAnEmptyQuerySet()
+    {
+        var file = CreateFile() with { Queries = [] };
+        Assert.Throws<InvalidDataException>(() => file.Resolve());
+    }
+
+    [Fact]
+    public void MissingSectionsAndIncompleteRowsFailDuringResolution()
+    {
+        var file = CreateFile();
+        var team = file.Teams[0];
+        CorpusFile[] malformed =
+        [
+            file with { Teams = null! },
+            file with { Championships = null! },
+            file with { Players = null! },
+            file with { Queries = null! },
+            file with { Teams = [null!] },
+            file with { Teams = [team with { Metadata = null! }] },
+            file with { Teams = [team with { Text = " " }] },
+            file with { Teams = [team with { Id = null }] },
+            file with { Queries = [file.Queries[0] with { Expected = null }] }
+        ];
+        Assert.All(malformed, invalid => Assert.Throws<InvalidDataException>(() => invalid.Resolve()));
+    }
+
+    [Fact]
+    public void IdsAreUniqueWithinEachRosterAndReferencesMustResolve()
+    {
+        var file = CreateFile();
+        var cup = new CorpusRow("FA Cup", new Dictionary<string, string>
+        {
+            ["sport"] = "Football",
+            ["format"] = "Knockout"
+        }, "fa");
+        var corpus = (file with { Championships = [cup] }).Resolve();
+        var team = Assert.Single(corpus.Teams);
+        var player = Assert.Single(corpus.Players);
+        Assert.Equal("player-1", player.Id.Value);
+        Assert.Equal("fa", Assert.Single(corpus.Championships).Id.Value);
+        Assert.Throws<InvalidDataException>(() => new Corpus([], [], [], corpus.Queries));
+        Assert.Throws<InvalidDataException>(() => new Corpus([team, team], [], [], corpus.Queries));
+        var incomplete = team with { Squad = team.Squad with { Age = null } };
+        Assert.Throws<InvalidDataException>(() => new Corpus([incomplete], [], [], corpus.Queries));
+        Assert.Throws<InvalidDataException>(() => new Corpus([team], [], [player, player], corpus.Queries));
+        Assert.Throws<InvalidDataException>(() => (file with { Championships = [cup, cup] }).Resolve());
+        var unassigned = player with { Team = new TeamId("unknown") };
+        Assert.Throws<InvalidDataException>(() => new Corpus([team], [], [unassigned], corpus.Queries));
+    }
+
+    [Fact]
     public void RosterResolvesTheCanonicalTeamAndKeepsGoldAnswersSeparate()
     {
         var file = CreateFile();

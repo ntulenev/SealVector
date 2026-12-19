@@ -16,6 +16,10 @@ internal sealed class Corpus
         Championships = [.. championships];
         Players = [.. players];
         Queries = [.. queries];
+        if (Queries.IsEmpty)
+        {
+            throw new InvalidDataException("A sports experiment requires at least one query.");
+        }
         var keys = Teams.Select(team => team.Id).ToHashSet();
         if (Teams.IsEmpty || keys.Count != Teams.Length || Teams.Any(team => !team.Squad.Complete)
             || Players.Select(player => player.Id).Distinct().Count() != Players.Length

@@ -25,7 +25,12 @@ public sealed class ReviewIntegrationTests
         services.AddSingleton<IChatClient>(_ => new ReviewChatClient(prompt =>
         {
             messages.Add(prompt.Single(message => message.Role == ChatRole.User).Text);
-            return "NONE";
+            if (messages.Count > 1)
+            {
+                return "NONE";
+            }
+            using var document = JsonDocument.Parse(messages[0]);
+            return document.RootElement.GetProperty("candidates")[0].GetProperty("Id").GetString()!;
         }));
         await using var container = services.BuildServiceProvider();
         Assert.Empty(container.GetServices<IEmbeddingProvider>());

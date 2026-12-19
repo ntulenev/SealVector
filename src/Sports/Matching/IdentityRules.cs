@@ -14,6 +14,10 @@ internal static class IdentityRules
     internal static TeamId? Confirm(TeamLabel source, IReadOnlyList<Hit> candidates)
     {
         var key = Normalize(source.Text);
+        if (key.Length == 0)
+        {
+            return null;
+        }
         var alias = _confirmed.GetValueOrDefault(key);
         var matches = candidates.Where(h => Compatible(source, h)
             && (Normalize(h.Text) == key || alias?.Value == h.Id)).ToArray();
@@ -24,6 +28,10 @@ internal static class IdentityRules
     {
         a = Normalize(a);
         b = Normalize(b);
+        if (a.Length == 0 || b.Length == 0)
+        {
+            return 0;
+        }
         var costs = Enumerable.Range(0, b.Length + 1).ToArray();
         for (var i = 1; i <= a.Length; i++)
         {
@@ -37,7 +45,7 @@ internal static class IdentityRules
                 diagonal = old;
             }
         }
-        return 1 - costs[^1] / (double)Math.Max(1, Math.Max(a.Length, b.Length));
+        return 1 - costs[^1] / (double)Math.Max(a.Length, b.Length);
     }
 
     private static readonly Dictionary<string, TeamId> _confirmed = new(StringComparer.Ordinal)
