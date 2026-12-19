@@ -28,7 +28,8 @@ internal static class InfrastructureRules
         var project = start.Compilation.AssemblyName;
         if (project is not ("SealVector" or "SealVector.Transport" or "SealVector.Models"
             or "SealVector.Resolution.Contracts" or "Playground.Routing"
-            or "SealVector.Abstractions" or "SealVector.Logic" or "Sports" or "SealVector.Resolution" or "Playground"))
+            or "SealVector.Abstractions" or "SealVector.Logic" or "Playground.Sports"
+            or "SealVector.Resolution" or "Playground"))
         {
             return;
         }
@@ -47,7 +48,7 @@ internal static class InfrastructureRules
                 or "SealVector.Resolution.Contracts";
             bool workflow = project is "SealVector.Logic" or "Playground.Routing"
                 || project == "Playground" && Inside("Search")
-                || project is "Sports" or "SealVector.Resolution"
+                || project is "Playground.Sports" or "SealVector.Resolution"
                     && (Inside("Matching") || Inside("Roster") || Inside("Competitions") || Inside("Experiments"));
             if (!model && !workflow)
             {

@@ -44,7 +44,7 @@ jobs:
         shell: pwsh
         run: ./build/coverage.ps1 -MinimumBranchCoverage 100 >> $env:GITHUB_STEP_SUMMARY
       - run: dotnet format src/SealVector.slnx whitespace --verify-no-changes --no-restore
-      - run: dotnet run -c Release --no-build --project src/Sports -- --compare --study
+      - run: dotnet run -c Release --no-build --project src/Playground.Sports -- --compare --study
       - name: Check search quality and allocation budgets
         run: pwsh -File build/verify-performance.ps1
       - uses: actions/upload-artifact@v7

@@ -1,7 +1,7 @@
 # Architecture
 
 SealVector is an embedded .NET engine with two applications. The Playground hosts an in-memory
-catalog over HTTP. Sports measures ranking and entity resolution against a labeled dataset.
+catalog over HTTP. Playground.Sports measures ranking and entity resolution against a labeled dataset.
 Both can run offline. The engine can run in a third application without either host.
 
 ## Runtime architecture
@@ -15,7 +15,7 @@ flowchart TD
     Browser[Sports portal] --> HTTP[Playground HTTP routes]
     SDK[Typed .NET client] --> HTTP
     HTTP --> Resolution[Team resolution]
-    CLI[Sports CLI] --> Rules[Shared identity rules]
+    CLI[Playground.Sports CLI] --> Rules[Shared identity rules]
     Resolution --> Rules
     Resolution --> Search[Measured search]
     HTTP --> Search
@@ -113,10 +113,10 @@ All production libraries keep their existing public namespaces.
 | Playground.Routing | Models, Abstractions, Transport, Resolution.Contracts | HTTP endpoints and payload mapping |
 | Playground.Infrastructure | Models, Abstractions, Embeddings | Seed data, replay and provider adapters |
 | Playground | SealVector, Models, Abstractions, Logic, Playground.Routing, Playground.Infrastructure, Embeddings, Resolution, Resolution.Contracts | Web composition, telemetry and UI |
-| Sports | Models, Abstractions, Embeddings, Resolution, Resolution.Contracts | Corpus, evaluation and replay studies |
-| Benchmarks | Models | BenchmarkDotNet harness |
-| Rules | None | Private compiler analyzer attached through shared build targets |
-| SealVector.Tests | All except Rules and Benchmarks | Unit, integration and architecture tests |
+| Playground.Sports | Models, Abstractions, Embeddings, Resolution, Resolution.Contracts | Corpus, evaluation and replay studies |
+| SealVector.Benchmarks | Models | BenchmarkDotNet harness |
+| SealVector.Rules | None | Private compiler analyzer attached through shared build targets |
+| SealVector.Tests | All except SealVector.Rules and SealVector.Benchmarks | Unit, integration and architecture tests |
 
 ¹ The SDK and embedding packages retain their original dependency on the embedded package.
 Existing applications can resolve types originally compiled against `SealVector.dll`. Tests reject compiled calls
@@ -154,9 +154,9 @@ teams.Delete(key);
 Console.WriteLine(saved.Single().Text); // Manchester United
 ```
 
-The two hosts share the vector engine. Sports-specific identity stays in the Sports application.
-[CorpusFile](../src/Sports/Storage/CorpusFile.cs) resolves a player's team name to exactly one
-`TeamId` when reading the original JSON. [Corpus](../src/Sports/Roster/Corpus.cs) checks uniqueness,
+The two hosts share the vector engine. Sports-specific identity stays in the shared resolution contracts and the Playground.Sports runner.
+[CorpusFile](../src/Playground.Sports/Storage/CorpusFile.cs) resolves a player's team name to exactly one
+`TeamId` when reading the original JSON. [Corpus](../src/Playground.Sports/Roster/Corpus.cs) checks uniqueness,
 complete canonical squads and references. Players, teams and championships have distinct keys.
 An incomplete incoming `Squad` can still be ranked but cannot confirm a match. Only a
 `TeamLabel` enters matching or chat review. The expected `TeamId` stays in the evaluation case.
@@ -174,10 +174,10 @@ uses `ICatalogSeed` to populate an empty catalog.
 | [Playground](../src/Playground/Hosting/Composition.cs) | Singleton per host | `IVectorCatalog` and `IIndexLookup` resolve to the same catalog. Each host owns an independent immutable replay. |
 | Playground | Singleton per host | Search, import and analysis keep operation state in local variables. Providers use the same host's replay. |
 | Playground | Singleton per host | `ITeamResolution` uses the measured search service. Only `--EnableReview=true` registers a reviewer. |
-| [Sports](../src/Sports/Hosting/Composition.cs) | Singleton per host | `ISportsStore` owns the paths. `--live` or `--refresh-extra` enables an embedding provider. Only `--review` enables chat. |
-| Sports | Transient | Each `IExperimentRunner` receives the store and the enabled provider capabilities at construction. An incompatible plan fails before reading the corpus. |
+| [Playground.Sports](../src/Playground.Sports/Hosting/Composition.cs) | Singleton per host | `ISportsStore` owns the paths. `--live` or `--refresh-extra` enables an embedding provider. Only `--review` enables chat. |
+| Playground.Sports | Transient | Each `IExperimentRunner` receives the store and the enabled provider capabilities at construction. An incompatible plan fails before reading the corpus. |
 
-In a replay-only Sports run, the container holds no live embedding client or chat reviewer.
+In a replay-only Playground.Sports run, the container holds no live embedding client or chat reviewer.
 [MeasuredSearch](../src/Playground/Hosting/MeasuredSearch.cs) wraps the keyed
 `ISearchService` in the host. The engine returns measurements and cache provenance
 as values. Only the Playground depends on OpenTelemetry hosting and OTLP export.
@@ -235,7 +235,7 @@ state and validate graph topology or partition membership before accepting it. T
 `SnapshotStore.Save` and `Load` methods delegate to this adapter.
 See [the API guide](api.md) for the file format and recovery limits.
 
-The Sports host injects `ISportsStore`. A local cache takes precedence over bundled compressed
+The Playground.Sports host injects `ISportsStore`. A local cache takes precedence over bundled compressed
 fixtures. A mismatched cache fails explicitly. Reads verify the model, width, ordered labels and
 batch shape. Translated labels stay private, so the extra replay checks their count and dimensions.
 Refresh it when translations change. A temporary file protects the previous cache during writes.
@@ -245,9 +245,9 @@ submitting any labels, even when `--live` also refreshes the base roster. The tr
 go to the embedding provider along with the context labels. Only the context labels and the
 resulting vectors and token count go into the extra replay.
 
-The [experiment plan](../src/Sports/Experiments/ExperimentPlan.cs) selects the model and width
+The [experiment plan](../src/Playground.Sports/Experiments/ExperimentPlan.cs) selects the model and width
 for each run. Comparison mode evaluates all four spaces. Index experiments, translation tests
-and chat review run only on the primary 256-dimensional space. Sports measures `VectorIndex`
+and chat review run only on the primary 256-dimensional space. Playground.Sports measures `VectorIndex`
 directly so it needs no dependency on the embedded catalog facade.
 
 Sports experiments require at least one query before any embeddings are requested.
@@ -272,7 +272,7 @@ payload size, including after the HNSW delete and reinsert pass.
 The test project alone references the Coverlet collector. It instruments the application assemblies
 for the [coverage report](api.md#verification) and stays out of runtime packages.
 
-[Rules](../src/Rules) targets .NET Standard 2.0. A bootstrap build checks the analyzer itself.
+[SealVector.Rules](../src/SealVector.Rules) targets .NET Standard 2.0. A bootstrap build checks the analyzer itself.
 [Directory.Build.targets](../src/Directory.Build.targets) exposes project properties to Roslyn,
 including the exact composition type and test flag. Diagnostics are errors. Generated code is
 excluded. Compiler XML checks complement the handwritten declaration rules.
@@ -342,5 +342,5 @@ Team? Find(string label);
 ```
 
 Use `/// <inheritdoc/>` for inherited contracts. The
-[documentation analyzer](../src/Rules/DocumentationRules.cs) checks layout independently of
+[documentation analyzer](../src/SealVector.Rules/DocumentationRules.cs) checks layout independently of
 whether the declaration requires a summary. This includes properties, fields and events.

@@ -24,7 +24,7 @@
     <ProjectReference Include="../Playground.Infrastructure/Playground.Infrastructure.csproj" />
     <ProjectReference Include="../Playground.Routing/Playground.Routing.csproj" />
     <ProjectReference Include="../SealVector.Resolution.Contracts/SealVector.Resolution.Contracts.csproj" />
-    <ProjectReference Include="../Sports/Sports.csproj" />
+    <ProjectReference Include="../Playground.Sports/Playground.Sports.csproj" />
     <ProjectReference Include="../SealVector.Client/SealVector.Client.csproj" />
     <ProjectReference Include="../SealVector.Transport/SealVector.Transport.csproj" />
   </ItemGroup>

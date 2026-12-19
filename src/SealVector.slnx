@@ -19,11 +19,11 @@
   </Folder>
   <Folder Name="/Hosts/">
     <Project Path="Playground/Playground.csproj" />
-    <Project Path="Sports/Sports.csproj" />
+    <Project Path="Playground.Sports/Playground.Sports.csproj" />
   </Folder>
   <Folder Name="/Verification/">
     <Project Path="SealVector.Tests/SealVector.Tests.csproj" />
-    <Project Path="Benchmarks/Benchmarks.csproj" />
-    <Project Path="Rules/Rules.csproj" />
+    <Project Path="SealVector.Benchmarks/SealVector.Benchmarks.csproj" />
+    <Project Path="SealVector.Rules/SealVector.Rules.csproj" />
   </Folder>
 </Solution>

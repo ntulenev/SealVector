@@ -19,7 +19,7 @@ var teams = new VectorCollection(spec);
 For text pass an `IEmbeddingProvider` to `UpsertAsync(provider, id, text, metadata)`
 or `SearchAsync(provider, query, topK, filter)`. A batch returns ordered vectors
 and token usage. A custom provider can run entirely offline. For an OpenAI example see
-[composition](../src/Sports/Hosting/Composition.cs) and [the runner](../src/Sports/Experiments/ExperimentRunner.cs).
+[composition](../src/Playground.Sports/Hosting/Composition.cs) and [the runner](../src/Playground.Sports/Experiments/ExperimentRunner.cs).
 Use raw vector operations without provider registration. Store raw vectors from the
 same embedding space as the collection.
 
@@ -202,7 +202,7 @@ pwsh -File build/measure-coverage.ps1
 pwsh -File build/coverage.ps1 -MinimumBranchCoverage 100
 pwsh -File build/verify-performance.ps1
 dotnet format src/SealVector.slnx whitespace --verify-no-changes --no-restore
-dotnet run -c Release --no-build --project src/Sports -- --compare --study
+dotnet run -c Release --no-build --project src/Playground.Sports -- --compare --study
 pwsh -File build/verify-rules.ps1
 pwsh -File build/verify-publish.ps1
 cd tests

@@ -3,7 +3,7 @@
     <Description>Domain values, vector indexes and ranking policies.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="Benchmarks" />
+    <InternalsVisibleTo Include="SealVector.Benchmarks" />
     <InternalsVisibleTo Include="SealVector.Persistence" />
     <InternalsVisibleTo Include="SealVector.Tests" />
   </ItemGroup>

@@ -1,4 +1,4 @@
-"""Run with the binary inputs written by Benchmarks --graph from the repository root."""
+"""Run with the binary inputs written by SealVector.Benchmarks --graph from the repository root."""
 import csv
 import sys
 import time

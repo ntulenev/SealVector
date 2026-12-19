@@ -27,6 +27,8 @@ documentation, screenshots and commit messages. Use teams, championships and pla
   unless they manage catalog membership. Keep distinct identifiers through every service and
   storage boundary. Convert to text in adapters. Use the shared `SealVector.Resolution` roster's typed keys for team,
   championship and player identities. Add negative compiler probes for new ID pairs.
+- Match project folders to project names. Use `SealVector.*` for libraries, analyzers and benchmarks
+  and `Playground.*` for demonstration hosts and their adapters.
 - Check [ProjectBoundaryTests](src/SealVector.Tests/Architecture/ProjectBoundaryTests.cs) before
   adding a dependency. Update the dependency table, tests and rationale together when a boundary changes.
 - Parse external input once at the boundary. Use `CollectionName`, `RecordId` and `VectorSpace`
@@ -52,7 +54,7 @@ documentation, screenshots and commit messages. Use teams, championships and pla
 - Keep DI lookups in the entry point, composition and registration callbacks. Share host setup
   through focused registration methods. Keep each web catalog and replay scoped to one host.
   Test offline, embedding-only and chat-only startup and the identity of shared instances.
-  Update cross-project service mappings in [RegistrationRules](src/Rules/RegistrationRules.cs)
+  Update cross-project service mappings in [RegistrationRules](src/SealVector.Rules/RegistrationRules.cs)
   when adding a service registered in another assembly.
 - Guard required references before use with `ArgumentNullException.ThrowIfNull` or a stronger
   applicable guard. Pass required `ILogger` or `ILogger<T>` explicitly when logging. Guard the
