@@ -77,8 +77,9 @@ documentation, screenshots and commit messages. Use teams, championships and pla
   constants and derive related values. Prefer `const` for fixed values and `readonly` for runtime
   values. A named local is enough inside one method. Keep test inputs and expected results literal.
   Name delays, timeouts and cancellation deadlines in tests.
-- Outside test projects, document every handwritten type at every visibility and every public method
-  and constructor, including those on internal types. Document the externally visible API. Write a
+- Outside test projects, document every handwritten type and all declared public and internal members
+  regardless of the containing type's visibility. Include constructors, properties, indexers, methods,
+  operators, fields, constants, events, interface members and enum values. Write a
   meaningful English `<summary>` or use `<inheritdoc/>` for inherited contracts.
 - Supply a nonempty `<param>` for each parameter using its exact declared name, including primary
   constructors. Align `///` with the declaration. Give every paired XML documentation element

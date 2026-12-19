@@ -7,6 +7,15 @@ namespace Playground.Routing;
 /// </summary>
 internal static class ApiErrors
 {
+    /// <summary>
+    /// Translates malformed requests, missing records and provider failures into HTTP problem responses.
+    /// </summary>
+    /// <param name="context">
+    /// Active request and response for the Playground API.
+    /// </param>
+    /// <param name="next">
+    /// Next delegate in the HTTP request pipeline.
+    /// </param>
     internal static async Task HandleAsync(HttpContext context, RequestDelegate next)
     {
         try

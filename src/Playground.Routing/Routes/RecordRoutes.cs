@@ -7,6 +7,12 @@ namespace Playground.Routing;
 /// </summary>
 internal static class RecordRoutes
 {
+    /// <summary>
+    /// Registers document reads, batch imports and deletions under a collection.
+    /// </summary>
+    /// <param name="api">
+    /// Collection route group that supplies the collection name.
+    /// </param>
     internal static void MapRecords(this RouteGroupBuilder api)
     {
         api.MapGet("/{name}/record", (string name, string id, IRecordService service) =>

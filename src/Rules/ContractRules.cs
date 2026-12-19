@@ -11,6 +11,15 @@ namespace SealVector.Build;
 /// </summary>
 internal static class ContractRules
 {
+    /// <summary>
+    /// Registers checks for method contracts, argument validation and collection exposure.
+    /// </summary>
+    /// <param name="start">
+    /// Registration context for the current compilation.
+    /// </param>
+    /// <param name="tests">
+    /// Whether the current compilation belongs to a test project.
+    /// </param>
     internal static void Register(CompilationStartAnalysisContext start, bool tests)
     {
         start.RegisterSyntaxNodeAction(CheckName, SyntaxKind.MethodDeclaration, SyntaxKind.LocalFunctionStatement);
@@ -159,6 +168,21 @@ internal static class ContractRules
         return allowForwarding;
     }
 
+    /// <summary>
+    /// Checks whether a constructor forwards a dependency to the receiving contract.
+    /// </summary>
+    /// <param name="owner">
+    /// Declaration containing the dependency parameter.
+    /// </param>
+    /// <param name="arg">
+    /// Parameter symbol whose uses are being checked.
+    /// </param>
+    /// <param name="contract">
+    /// Expected service interface.
+    /// </param>
+    /// <param name="model">
+    /// Semantic model for resolving argument expressions.
+    /// </param>
     internal static bool Forwarded(SyntaxNode owner, IParameterSymbol arg, ITypeSymbol contract,
         SemanticModel model) => owner is ConstructorDeclarationSyntax { Initializer: { } initializer }
         && initializer.ArgumentList.Arguments.Any(a =>
@@ -294,6 +318,12 @@ internal static class ContractRules
         }
     }
 
+    /// <summary>
+    /// Detects collection types that let callers mutate shared state.
+    /// </summary>
+    /// <param name="type">
+    /// Type to classify.
+    /// </param>
     internal static bool Mutable(ITypeSymbol type)
     {
         if (type is IArrayTypeSymbol)

@@ -279,7 +279,7 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 
 | ID | What the build checks |
 | --- | --- |
-| SV001 | Meaningful summary or inherited documentation on required declarations |
+| SV001 | Document all handwritten types and all declared public and internal members outside tests |
 | SV002 | Each parameter documented once by its actual name |
 | SV003 | Align XML comments, respect the configured width and isolate every opening and closing tag |
 | SV004 | Raw settings confined to host composition, required options and startup validation |
@@ -314,6 +314,12 @@ project imports and checks the diagnostic IDs. Run it separately from other buil
 checkout. See [verification](api.md#verification) for the full sequence.
 
 ### XML documentation layout
+
+SV001 checks declared accessibility even inside internal or private nested types. For example,
+[EmbeddingRequest](../src/SealVector.Embeddings/Protocol/EmbeddingRequest.cs) documents the internal
+constructor and every public property. Include interface members, events, fields, constants,
+indexers, enum values and operators. Document positional record parameters on the type. Use
+`<inheritdoc/>` only for an inherited contract. Test projects can omit documentation.
 
 The [Visual Studio template](https://learn.microsoft.com/en-us/visualstudio/ide/reference/generate-xml-documentation-comments?view=visualstudio)
 splits a summary across lines and shows short parameters and returns inline.

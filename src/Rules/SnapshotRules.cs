@@ -10,10 +10,34 @@ namespace SealVector.Build;
 /// </summary>
 internal static class SnapshotRules
 {
+    /// <summary>
+    /// Checks whether a property getter returns a mutable backing collection.
+    /// </summary>
+    /// <param name="context">
+    /// Roslyn context for the current analysis.
+    /// </param>
+    /// <param name="property">
+    /// Property whose backing storage is being checked.
+    /// </param>
+    /// <param name="getter">
+    /// Getter to inspect for returned references.
+    /// </param>
     internal static bool ExposesStorage(SyntaxNodeAnalysisContext context, PropertyDeclarationSyntax property,
         AccessorDeclarationSyntax? getter) =>
         ExposesStorage(context, property.ExpressionBody ?? getter?.ExpressionBody, getter?.Body);
 
+    /// <summary>
+    /// Examines the return paths of a block or expression body for exposed mutable storage.
+    /// </summary>
+    /// <param name="context">
+    /// Roslyn context for the current analysis.
+    /// </param>
+    /// <param name="arrow">
+    /// Expression body when the member has one.
+    /// </param>
+    /// <param name="block">
+    /// Statement body when the member has one.
+    /// </param>
     internal static bool ExposesStorage(SyntaxNodeAnalysisContext context, ArrowExpressionClauseSyntax? arrow,
         BlockSyntax? block)
     {

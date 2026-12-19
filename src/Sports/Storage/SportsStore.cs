@@ -10,6 +10,15 @@ namespace Sports;
 /// </summary>
 internal sealed class SportsStore : ISportsStore
 {
+    /// <summary>
+    /// Configures the locations of bundled fixtures and writable embedding captures.
+    /// </summary>
+    /// <param name="assets">
+    /// Location of the bundled sports fixtures.
+    /// </param>
+    /// <param name="cache">
+    /// Directory for persisted embedding batches.
+    /// </param>
     internal SportsStore(string assets, string cache)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(assets);

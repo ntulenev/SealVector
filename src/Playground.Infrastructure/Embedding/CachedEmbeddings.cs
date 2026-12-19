@@ -82,6 +82,9 @@ internal sealed class CachedEmbeddings : IEmbeddingProvider, IDisposable
         _order.Enqueue(key);
     }
 
+    /// <summary>
+    /// Identifies the uncached provider wrapped by the embedding cache.
+    /// </summary>
     internal const string RAW = "live-transport";
     private const int CAPACITY = 256;
     private const int MAX_LABEL_LENGTH = 512;

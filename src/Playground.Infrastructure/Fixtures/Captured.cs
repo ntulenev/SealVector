@@ -21,6 +21,12 @@ internal sealed record Captured(
     string[] Labels,
     EmbeddingBatch Batch)
 {
+    /// <summary>
+    /// Reads the saved embedding batch and its model information from the replay stream.
+    /// </summary>
+    /// <param name="stream">
+    /// Stream containing the bundled fixture.
+    /// </param>
     internal static Captured Read(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);

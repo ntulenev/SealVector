@@ -19,6 +19,12 @@ internal sealed record SportsData(
     SeedRecord[] Championships,
     SeedRecord[] Players)
 {
+    /// <summary>
+    /// Reads the sports seed records from a corpus stream.
+    /// </summary>
+    /// <param name="stream">
+    /// Stream containing the bundled fixture.
+    /// </param>
     internal static SportsData Read(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);

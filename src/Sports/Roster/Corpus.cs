@@ -7,6 +7,21 @@ namespace Sports;
 /// </summary>
 internal sealed class Corpus
 {
+    /// <summary>
+    /// Snapshots the fixtures and validates unique identities and references between them.
+    /// </summary>
+    /// <param name="teams">
+    /// Teams referenced by roster entries and queries.
+    /// </param>
+    /// <param name="championships">
+    /// Competitions with distinct championship keys.
+    /// </param>
+    /// <param name="players">
+    /// Roster entries linked to known team keys.
+    /// </param>
+    /// <param name="queries">
+    /// Feed examples with optional expected team keys.
+    /// </param>
     internal Corpus(IEnumerable<Team> teams, IEnumerable<Championship> championships, IEnumerable<Player> players,
         IEnumerable<Example> queries)
     {
@@ -36,11 +51,29 @@ internal sealed class Corpus
         }
     }
 
+    /// <summary>
+    /// Gets the teams eligible for matching.
+    /// </summary>
     internal ImmutableArray<Team> Teams { get; }
+
+    /// <summary>
+    /// Gets the competitions used in championship identity checks.
+    /// </summary>
     internal ImmutableArray<Championship> Championships { get; }
+
+    /// <summary>
+    /// Gets the players and their team assignments.
+    /// </summary>
     internal ImmutableArray<Player> Players { get; }
+
+    /// <summary>
+    /// Gets the labeled feed examples used to evaluate resolution.
+    /// </summary>
     internal ImmutableArray<Example> Queries { get; }
 
+    /// <summary>
+    /// Collects distinct labels in stable corpus order for an embedding batch.
+    /// </summary>
     internal string[] Labels() => Teams.Select(team => team.Text)
         .Concat(Championships.Select(cup => cup.Text)).Concat(Players.Select(player => player.Text))
         .Concat(Queries.Select(query => query.Text)).Distinct(StringComparer.Ordinal).ToArray();

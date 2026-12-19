@@ -278,54 +278,142 @@ public sealed class RulesAnalyzer : DiagnosticAnalyzer
 
     private const int DEFAULT_WIDTH = 120;
     private const string CANCELLATION_SOURCE = "System.Threading.CancellationTokenSource";
+
+    /// <summary>
+    /// Reports partial declarations without a generated counterpart.
+    /// </summary>
     internal static readonly DiagnosticDescriptor PartialType = Rule("SV016", "Reserve partial for generated code",
         "Remove partial unless a generator supplies another declaration");
+
+    /// <summary>
+    /// Reports asynchronous methods missing the Async suffix.
+    /// </summary>
     internal static readonly DiagnosticDescriptor AsyncName = Rule("SV011", "Suffix asynchronous operations",
         "Append Async to the asynchronous method '{0}'");
+
+    /// <summary>
+    /// Reports required arguments used before a null guard.
+    /// </summary>
     internal static readonly DiagnosticDescriptor RequiredService = Rule("SV012", "Guard required arguments",
         "Call ArgumentNullException.ThrowIfNull on '{0}' before use");
+
+    /// <summary>
+    /// Reports constructor parameters that expose concrete service implementations.
+    /// </summary>
     internal static readonly DiagnosticDescriptor ConcreteService = Rule("SV013", "Inject the service contract",
         "Accept the implemented service contract '{0}' in the constructor");
+
+    /// <summary>
+    /// Reports manual service construction outside an approved composition point.
+    /// </summary>
     internal static readonly DiagnosticDescriptor ManualService = Rule("SV017",
         "Use the service contract",
         "Resolve the service through {0} or its factory");
+
+    /// <summary>
+    /// Reports infrastructure calls in model and contract assemblies.
+    /// </summary>
     internal static readonly DiagnosticDescriptor ModelInfrastructure = Rule("SV018",
         "Keep infrastructure outside models",
         "Move {0} access to an adapter");
+
+    /// <summary>
+    /// Reports direct infrastructure access from application workflows.
+    /// </summary>
     internal static readonly DiagnosticDescriptor WorkflowInfrastructure = Rule("SV020",
         "Keep I/O out of workflow code",
         "Move {0} access behind a workflow adapter");
+
+    /// <summary>
+    /// Reports storage, engine and provider dependencies in HTTP routes.
+    /// </summary>
     internal static readonly DiagnosticDescriptor RouteBoundary = Rule("SV022",
         "Route requests through application services",
         "Replace '{0}' in HTTP routing with an application service interface");
+
+    /// <summary>
+    /// Reports a missing cancellation token on an underlying asynchronous read.
+    /// </summary>
     internal static readonly DiagnosticDescriptor ReadCancellation = Rule("SV021",
         "Cancel the underlying asynchronous read",
         "Pass the cancellation token directly to {0} instead of cancelling only the wait");
+
+    /// <summary>
+    /// Reports diagnostic identifiers written as unnamed literals.
+    /// </summary>
     internal static readonly DiagnosticDescriptor DiagnosticCode = Rule("SV019",
         "Name diagnostic codes",
         "Use a named constant for the diagnostic code {0}");
+
+    /// <summary>
+    /// Reports mutable collection contracts or exposed backing storage.
+    /// </summary>
     internal static readonly DiagnosticDescriptor Collection = Rule("SV014", "Narrow mutable collection contracts",
         "Use a read-only collection contract or store an immutable snapshot");
+
+    /// <summary>
+    /// Reports unnamed field keys in protocol code.
+    /// </summary>
     internal static readonly DiagnosticDescriptor JsonKey = Rule("SV015", "Name protocol fields",
         "Give the JSON field '{0}' a name in this protocol");
+
+    /// <summary>
+    /// Reports C# lines wider than the configured maximum.
+    /// </summary>
     internal static readonly DiagnosticDescriptor LineLength = Rule("SV010", "Wrap long C# lines",
         "Wrap this line to fit the configured limit of {0} characters");
+
+    /// <summary>
+    /// Reports concrete types used for service registration or lookup.
+    /// </summary>
     internal static readonly DiagnosticDescriptor InterfaceService = Rule("SV009", "Use an interface for services",
         "Register and resolve an interface instead of '{0}'");
+
+    /// <summary>
+    /// Reports files that declare multiple top-level types.
+    /// </summary>
     internal static readonly DiagnosticDescriptor SingleType = Rule("SV008", "Declare one type per file",
         "Move '{0}' into a separate file");
+
+    /// <summary>
+    /// Reports absent or empty documentation summaries.
+    /// </summary>
     internal static readonly DiagnosticDescriptor Summary = Rule("SV001", "Document the declaration",
         "Add a meaningful summary or inherit an existing contract for '{0}'");
+
+    /// <summary>
+    /// Reports missing, duplicate or empty parameter descriptions.
+    /// </summary>
     internal static readonly DiagnosticDescriptor Parameters = Rule("SV002", "Document each parameter",
         "Add one nonempty param element for '{0}' using its declared name");
+
+    /// <summary>
+    /// Reports XML documentation that violates indentation, width or tag layout rules.
+    /// </summary>
     internal static readonly DiagnosticDescriptor Layout = Rule("SV003", "Align and wrap XML documentation",
         "Align XML comments, respect max_line_length and give each opening and closing tag its own line");
+
+    /// <summary>
+    /// Reports configuration access outside composition or missing startup validation.
+    /// </summary>
     internal static readonly DiagnosticDescriptor Configuration = Rule("SV004", "Bind configuration at composition",
         "Use composition for configuration and options resolution, require IOptions<T> and validate at startup");
+
+    /// <summary>
+    /// Reports optional, unguarded or placeholder loggers.
+    /// </summary>
     internal static readonly DiagnosticDescriptor Logger = Rule("SV005", "Require a configured logger",
         "Use a required logger, guard it with ArgumentNullException.ThrowIfNull before work, and avoid null loggers");
+
+    /// <summary>
+    /// Reports fields or constants placed before the last method or property.
+    /// </summary>
     internal static readonly DiagnosticDescriptor MemberOrder = Rule("SV006", "Place fields last",
         "Place constructors, methods and properties before fields and constants");
+
+    /// <summary>
+    /// Reports unexplained literals used to control behavior.
+    /// </summary>
     internal static readonly DiagnosticDescriptor NamedLiteral = Rule("SV007", "Name a behavioral literal",
         "Give this literal a name describing its role");
 }

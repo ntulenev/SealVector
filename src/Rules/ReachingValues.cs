@@ -11,6 +11,15 @@ namespace SealVector.Build;
 /// </summary>
 internal static class ReachingValues
 {
+    /// <summary>
+    /// Expands the possible values of a conditional, switch or coalescing expression.
+    /// </summary>
+    /// <param name="context">
+    /// Roslyn context for the current analysis.
+    /// </param>
+    /// <param name="value">
+    /// Value at the observed use site.
+    /// </param>
     internal static IEnumerable<IOperation> Alternatives(OperationAnalysisContext context, IOperation value)
     {
         var seen = new HashSet<SyntaxNode>();
@@ -50,9 +59,30 @@ internal static class ReachingValues
         }
     }
 
+    /// <summary>
+    /// Finds the assignments reaching an operation in the current analysis.
+    /// </summary>
+    /// <param name="context">
+    /// Roslyn context for the current analysis.
+    /// </param>
+    /// <param name="value">
+    /// Value at the observed use site.
+    /// </param>
     internal static IEnumerable<IOperation> Of(OperationAnalysisContext context, IOperation value) =>
         Of(context.Compilation, context.CancellationToken, value);
 
+    /// <summary>
+    /// Traces the source of a value across local assignments in the supplied compilation.
+    /// </summary>
+    /// <param name="compilation">
+    /// Compilation that owns the operation.
+    /// </param>
+    /// <param name="token">
+    /// Cancellation token for the operation.
+    /// </param>
+    /// <param name="value">
+    /// Value at the observed use site.
+    /// </param>
     internal static IEnumerable<IOperation> Of(Compilation compilation, CancellationToken token, IOperation value)
     {
         while (value is IConversionOperation conversion)

@@ -13,6 +13,15 @@ namespace SealVector.Build;
 /// </summary>
 internal static class RegistrationRules
 {
+    /// <summary>
+    /// Registers checks for implementations constructed outside composition or an approved factory.
+    /// </summary>
+    /// <param name="start">
+    /// Registration context for the current compilation.
+    /// </param>
+    /// <param name="tests">
+    /// Whether the current compilation belongs to a test project.
+    /// </param>
     internal static void Register(CompilationStartAnalysisContext start, bool tests)
     {
         var factoryReturns = new ConcurrentDictionary<Location, bool>();

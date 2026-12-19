@@ -75,6 +75,9 @@ internal sealed class SportsProvider : IEmbeddingProvider
         return new EmbeddingBatch(result, batch.InputTokens) { CacheHit = batch.CacheHit };
     }
 
+    /// <summary>
+    /// Identifies the remote fallback for labels missing from the replay.
+    /// </summary>
     internal const string HOSTED = "hosted";
     private readonly IEmbeddingProvider _local;
     private readonly ICapturedEmbeddings _fixtures;

@@ -16,6 +16,12 @@ namespace Playground.Hosting;
 /// </summary>
 internal static class Composition
 {
+    /// <summary>
+    /// Binds host settings and wires the Playground services, adapters and telemetry.
+    /// </summary>
+    /// <param name="builder">
+    /// Web host builder providing configuration and services.
+    /// </param>
     internal static void Register(WebApplicationBuilder builder)
     {
         var services = builder.Services;
@@ -66,6 +72,12 @@ internal static class Composition
         });
     }
 
+    /// <summary>
+    /// Registers the collection workflows and their shared analysis implementation.
+    /// </summary>
+    /// <param name="services">
+    /// Service collection for the current host.
+    /// </param>
     internal static void RegisterOperations(IServiceCollection services)
     {
         services.AddSingleton<IIndexLookup>(sp => sp.GetRequiredService<IVectorCatalog>());

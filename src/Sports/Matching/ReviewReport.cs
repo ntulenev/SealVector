@@ -9,6 +9,30 @@ namespace Sports;
 /// </summary>
 internal static class ReviewReport
 {
+    /// <summary>
+    /// Evaluates review decisions and reports elapsed time and token consumption.
+    /// </summary>
+    /// <param name="reviewer">
+    /// Reviewer for cases left unresolved by the deterministic rules.
+    /// </param>
+    /// <param name="cases">
+    /// Feed labels paired with expected matches or abstentions.
+    /// </param>
+    /// <param name="teams">
+    /// Team records in embedding order.
+    /// </param>
+    /// <param name="queries">
+    /// Query vectors aligned with the evaluation cases.
+    /// </param>
+    /// <param name="report">
+    /// Destination for the evaluation results.
+    /// </param>
+    /// <param name="token">
+    /// Cancellation token for the operation.
+    /// </param>
+    /// <param name="hybrid">
+    /// Whether to combine text and vector scores.
+    /// </param>
     internal static async Task RunAsync(ITeamReviewer reviewer, IReadOnlyList<Example> cases,
         IReadOnlyList<VectorRecord> teams,
         float[][] queries, TextWriter report, CancellationToken token, bool hybrid = false)

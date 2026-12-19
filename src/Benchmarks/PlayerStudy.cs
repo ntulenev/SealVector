@@ -10,6 +10,12 @@ namespace Benchmarks;
 /// </summary>
 internal static class PlayerStudy
 {
+    /// <summary>
+    /// Runs the synthetic player benchmark with the requested workload profile.
+    /// </summary>
+    /// <param name="profile">
+    /// Workload profile controlling the synthetic player study.
+    /// </param>
     internal static void Run(string profile)
     {
         var (count, width) = profile switch

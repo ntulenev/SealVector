@@ -18,9 +18,36 @@ internal readonly record struct Neighbor(VectorRecord Row, double Quality) : ICo
         return order != 0 ? order : string.CompareOrdinal(other.Row.Id, Row.Id);
     }
 
+    /// <summary>
+    /// Scores a record using its stored vector and orients the result for heap comparisons.
+    /// </summary>
+    /// <param name="row">
+    /// Record to index or score.
+    /// </param>
+    /// <param name="query">
+    /// Query coordinates in the collection vector space.
+    /// </param>
+    /// <param name="metric">
+    /// Metric that determines the score and ranking direction.
+    /// </param>
     internal static Neighbor Evaluate(VectorRecord row, ReadOnlySpan<float> query, DistanceMetric metric) =>
         Evaluate(row, query, row.Vector.AsSpan(), metric);
 
+    /// <summary>
+    /// Scores a record against supplied coordinates and orients the result for heap comparisons.
+    /// </summary>
+    /// <param name="row">
+    /// Record to index or score.
+    /// </param>
+    /// <param name="query">
+    /// Query coordinates in the collection vector space.
+    /// </param>
+    /// <param name="coordinates">
+    /// Candidate coordinates aligned with the query.
+    /// </param>
+    /// <param name="metric">
+    /// Metric that determines the score and ranking direction.
+    /// </param>
     internal static Neighbor Evaluate(VectorRecord row, ReadOnlySpan<float> query,
         ReadOnlySpan<float> coordinates, DistanceMetric metric)
     {
@@ -28,6 +55,12 @@ internal readonly record struct Neighbor(VectorRecord Row, double Quality) : ICo
         return new Neighbor(row, Orient(score, metric));
     }
 
+    /// <summary>
+    /// Converts heap quality back to a similarity or distance for the search result.
+    /// </summary>
+    /// <param name="metric">
+    /// Metric that determines the score and ranking direction.
+    /// </param>
     internal Hit ToHit(DistanceMetric metric) => new(Row.Id, Row.Text, Row.Metadata, Orient(Quality, metric));
 
     // Negating distance converts it to heap quality and also reverses that conversion on output.

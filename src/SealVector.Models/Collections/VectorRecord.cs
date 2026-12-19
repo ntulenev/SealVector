@@ -32,6 +32,15 @@ public sealed class VectorRecord
         Metadata = CopyMetadata(metadata);
     }
 
+    /// <summary>
+    /// Combines a validated record input with its resolved embedding.
+    /// </summary>
+    /// <param name="row">
+    /// Validated record identity, text and metadata.
+    /// </param>
+    /// <param name="vector">
+    /// Coordinates resolved for the input record.
+    /// </param>
     internal VectorRecord(VectorInput row, ImmutableArray<float> vector)
     {
         ArgumentNullException.ThrowIfNull(row);
@@ -41,6 +50,12 @@ public sealed class VectorRecord
         Metadata = row.Metadata;
     }
 
+    /// <summary>
+    /// Takes an immutable copy of the metadata after validating its keys and values.
+    /// </summary>
+    /// <param name="metadata">
+    /// Optional record attributes keyed by name.
+    /// </param>
     internal static ImmutableDictionary<string, string> CopyMetadata(IReadOnlyDictionary<string, string>? metadata)
     {
         var copy = metadata?.ToImmutableDictionary(StringComparer.Ordinal) ?? ImmutableDictionary<string, string>.Empty;

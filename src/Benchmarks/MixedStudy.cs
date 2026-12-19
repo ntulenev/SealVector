@@ -10,6 +10,9 @@ namespace Benchmarks;
 /// </summary>
 internal static class MixedStudy
 {
+    /// <summary>
+    /// Measures concurrent searches and mutations against a shared collection.
+    /// </summary>
     internal static async Task RunAsync()
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;

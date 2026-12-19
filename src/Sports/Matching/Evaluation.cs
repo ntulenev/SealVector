@@ -9,6 +9,12 @@ namespace Sports;
 /// </summary>
 internal static class Evaluation
 {
+    /// <summary>
+    /// Prints identity matching results for players and championships in the corpus.
+    /// </summary>
+    /// <param name="corpus">
+    /// Validated teams, competitions, players and example queries.
+    /// </param>
     internal static void ShowIdentities(Corpus corpus)
     {
         var players = corpus.Players.Count(p =>
@@ -19,6 +25,21 @@ internal static class Evaluation
             $"championships {competitions}/{corpus.Championships.Length}");
     }
 
+    /// <summary>
+    /// Prints candidate ranks and squad conflicts for each labeled query.
+    /// </summary>
+    /// <param name="cases">
+    /// Feed labels paired with expected matches or abstentions.
+    /// </param>
+    /// <param name="teams">
+    /// Team records in embedding order.
+    /// </param>
+    /// <param name="queries">
+    /// Query vectors aligned with the evaluation cases.
+    /// </param>
+    /// <param name="hybrid">
+    /// Whether to combine text and vector scores.
+    /// </param>
     internal static void ShowRankings(IReadOnlyList<Example> cases, IReadOnlyList<VectorRecord> teams,
         float[][] queries, bool hybrid)
     {
@@ -59,6 +80,21 @@ internal static class Evaluation
         }
     }
 
+    /// <summary>
+    /// Compares metric rankings, reranking and deterministic decisions for one vector space.
+    /// </summary>
+    /// <param name="cases">
+    /// Feed labels paired with expected matches or abstentions.
+    /// </param>
+    /// <param name="teams">
+    /// Team records in embedding order.
+    /// </param>
+    /// <param name="queries">
+    /// Query vectors aligned with the evaluation cases.
+    /// </param>
+    /// <param name="space">
+    /// Model and vector width used by the experiment.
+    /// </param>
     internal static void Report(IReadOnlyList<Example> cases, VectorRecord[] teams, float[][] queries,
         VectorSpace space)
     {
@@ -96,6 +132,21 @@ internal static class Evaluation
         }
     }
 
+    /// <summary>
+    /// Writes accepted, deferred and incorrect match counts for a decision strategy.
+    /// </summary>
+    /// <param name="name">
+    /// Name of the strategy shown in the report.
+    /// </param>
+    /// <param name="cases">
+    /// Feed labels paired with expected matches or abstentions.
+    /// </param>
+    /// <param name="predicted">
+    /// Selected team keys or abstentions in case order.
+    /// </param>
+    /// <param name="report">
+    /// Destination for the evaluation results.
+    /// </param>
     internal static void Decisions(string name, IReadOnlyList<Example> cases, IReadOnlyList<TeamId?> predicted,
         TextWriter report)
     {
@@ -106,6 +157,18 @@ internal static class Evaluation
             $"false links on absent {falseLinks}");
     }
 
+    /// <summary>
+    /// Reports first-place and shortlist accuracy together with missed team labels.
+    /// </summary>
+    /// <param name="name">
+    /// Name of the strategy shown in the report.
+    /// </param>
+    /// <param name="cases">
+    /// Feed labels paired with expected matches or abstentions.
+    /// </param>
+    /// <param name="rankings">
+    /// Ordered search results for each case.
+    /// </param>
     internal static void Ranks(string name, IReadOnlyList<Example> cases, Hit[][] rankings)
     {
         var mapped = cases.Zip(rankings).Where(pair => pair.First.Expected is not null)
@@ -123,5 +186,8 @@ internal static class Evaluation
             HybridRanking.Lexical(pair.First.Text, h.Text) + (hybrid ? h.Score : 0))
             .ThenBy(h => h.Id, StringComparer.Ordinal).ToArray()).ToArray();
 
+    /// <summary>
+    /// Sets the evaluation cutoff to the same candidate count used for review.
+    /// </summary>
     internal const int K = Review.SHORTLIST;
 }

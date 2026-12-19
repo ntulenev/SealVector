@@ -7,10 +7,31 @@ namespace Sports;
 /// </summary>
 internal static class Study
 {
+    /// <summary>
+    /// Builds labels enriched with squad attributes for teams followed by queries.
+    /// </summary>
+    /// <param name="corpus">
+    /// Validated teams, competitions, players and example queries.
+    /// </param>
     internal static string[] ContextLabels(Corpus corpus) =>
         corpus.Teams.Select(t => Describe(t.Text, t.Squad.Attributes()))
             .Concat(corpus.Queries.Select(q => Describe(q.Text, q.Source.Squad.Attributes()))).ToArray();
 
+    /// <summary>
+    /// Compares contextual labels and retrieval across embedding spaces.
+    /// </summary>
+    /// <param name="corpus">
+    /// Validated teams, competitions, players and example queries.
+    /// </param>
+    /// <param name="teams">
+    /// Team records in embedding order.
+    /// </param>
+    /// <param name="inputCount">
+    /// Number of labels in the first segment of the batch.
+    /// </param>
+    /// <param name="batch">
+    /// Embedding results for the additional study labels.
+    /// </param>
     internal static void Extras(Corpus corpus, IReadOnlyList<VectorRecord> teams, int inputCount, EmbeddingBatch batch)
     {
         Console.WriteLine($"Context and translation tokens {batch.InputTokens}");
@@ -26,6 +47,9 @@ internal static class Study
             other.Select(t => FlatIndex.Search(teams, t.Vector.AsSpan(), Evaluation.K)).ToArray());
     }
 
+    /// <summary>
+    /// Benchmarks index strategies on reproducible synthetic player features.
+    /// </summary>
     internal static void Synthetic()
     {
         const int COUNT = 1000;
@@ -45,6 +69,18 @@ internal static class Study
         Indexes(new VectorSpace("synthetic", WIDTH), players, queries);
     }
 
+    /// <summary>
+    /// Reports index performance, partition sizes and neighborhood recall after projection.
+    /// </summary>
+    /// <param name="space">
+    /// Model and vector width used by the experiment.
+    /// </param>
+    /// <param name="teams">
+    /// Team records in embedding order.
+    /// </param>
+    /// <param name="queries">
+    /// Query vectors aligned with the evaluation cases.
+    /// </param>
     internal static void Indexes(VectorSpace space, VectorRecord[] teams, float[][] queries)
     {
         Console.WriteLine("Variant | recall | p50 us | p95 us | vector bytes | build allocated | build ms");

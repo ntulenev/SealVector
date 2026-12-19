@@ -8,6 +8,12 @@ namespace Playground.Routing;
 /// </summary>
 internal static class ResolutionRoutes
 {
+    /// <summary>
+    /// Registers the endpoint for matching an incoming team label to a known squad.
+    /// </summary>
+    /// <param name="app">
+    /// Playground application receiving the routes.
+    /// </param>
     internal static void MapResolution(this WebApplication app) => app.MapPost(PATH, ResolveAsync);
 
     private static async Task<ResolutionResponse> ResolveAsync(ResolutionRequest input, ITeamResolution service,
@@ -24,5 +30,8 @@ internal static class ResolutionRoutes
             result.Review?.OutputTokens ?? 0);
     }
 
+    /// <summary>
+    /// Identifies the team resolution endpoint for routing and error handling.
+    /// </summary>
     internal const string PATH = "/api/resolution";
 }

@@ -11,6 +11,18 @@ namespace SealVector.Build;
 /// </summary>
 internal static class ParameterFlow
 {
+    /// <summary>
+    /// Finds control flow paths that use the argument before validating it.
+    /// </summary>
+    /// <param name="context">
+    /// Roslyn context for the current analysis.
+    /// </param>
+    /// <param name="method">
+    /// Method being checked.
+    /// </param>
+    /// <param name="parameter">
+    /// Parameter being checked for a null guard.
+    /// </param>
     internal static bool UnsafeAccess(SyntaxNodeAnalysisContext context, BaseMethodDeclarationSyntax method,
         IParameterSymbol parameter)
     {

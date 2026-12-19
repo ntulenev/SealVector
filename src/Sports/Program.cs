@@ -10,6 +10,12 @@ namespace Sports;
 /// </summary>
 internal static class Program
 {
+    /// <summary>
+    /// Parses the requested sports experiments and runs them in a dedicated host.
+    /// </summary>
+    /// <param name="args">
+    /// Command-line arguments supplied to the sports runner.
+    /// </param>
     internal static async Task Main(string[] args)
     {
         var plan = ExperimentPlan.Parse(args);
@@ -17,6 +23,15 @@ internal static class Program
         await RunAsync(host, plan);
     }
 
+    /// <summary>
+    /// Executes the experiment plan using services from the configured host.
+    /// </summary>
+    /// <param name="host">
+    /// Configured sports host owning the experiment services.
+    /// </param>
+    /// <param name="plan">
+    /// Experiments and provider modes selected at startup.
+    /// </param>
     internal static async Task RunAsync(IHost host, ExperimentPlan plan)
     {
         ArgumentNullException.ThrowIfNull(host);

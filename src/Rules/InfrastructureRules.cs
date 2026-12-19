@@ -9,6 +9,15 @@ namespace SealVector.Build;
 /// </summary>
 internal static class InfrastructureRules
 {
+    /// <summary>
+    /// Registers project-specific restrictions on storage, provider and workflow dependencies.
+    /// </summary>
+    /// <param name="start">
+    /// Registration context for the current compilation.
+    /// </param>
+    /// <param name="tests">
+    /// Whether the current compilation belongs to a test project.
+    /// </param>
     internal static void Register(CompilationStartAnalysisContext start, bool tests)
     {
         if (tests || !start.Options.AnalyzerConfigOptionsProvider.GlobalOptions.TryGetValue(
@@ -84,6 +93,12 @@ internal static class InfrastructureRules
         }
     }
 
+    /// <summary>
+    /// Detects stream constructors that implicitly open a file by path.
+    /// </summary>
+    /// <param name="creation">
+    /// Object creation operation to inspect.
+    /// </param>
     internal static bool OpensPath(IObjectCreationOperation creation) =>
         creation.Constructor?.Parameters.FirstOrDefault()?.Type.SpecialType == SpecialType.System_String
         && creation.Type?.ToDisplayString() is "System.IO.FileStream" or "System.IO.StreamReader"

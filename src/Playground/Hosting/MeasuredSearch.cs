@@ -63,7 +63,14 @@ internal sealed class MeasuredSearch : ISearchService
         }
     }
 
+    /// <summary>
+    /// Identifies the undecorated search service used by the telemetry wrapper.
+    /// </summary>
     internal const string ENGINE = "search-engine";
+
+    /// <summary>
+    /// Names the activity source and meter for Playground searches.
+    /// </summary>
     internal const string SOURCE = "SealVector.Playground";
     private const string OPERATION = "sealvector.search";
     private const string MODE = "search.mode";

@@ -9,6 +9,12 @@ namespace SealVector.Build;
 /// </summary>
 internal static class DiagnosticCodeRules
 {
+    /// <summary>
+    /// Reports unnamed diagnostic codes at their use sites.
+    /// </summary>
+    /// <param name="context">
+    /// Roslyn context for the current analysis.
+    /// </param>
     internal static void Check(OperationAnalysisContext context)
     {
         var (member, value) = context.Operation switch

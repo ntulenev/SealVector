@@ -5,6 +5,15 @@ namespace SealVector;
 /// </summary>
 internal sealed class IvfIndex
 {
+    /// <summary>
+    /// Trains centroids and assigns each input record to an inverted list.
+    /// </summary>
+    /// <param name="source">
+    /// Training records used to compute centroids and membership.
+    /// </param>
+    /// <param name="clusters">
+    /// Requested number of inverted lists.
+    /// </param>
     internal IvfIndex(IEnumerable<VectorRecord> source, int clusters)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -46,6 +55,18 @@ internal sealed class IvfIndex
         }
     }
 
+    /// <summary>
+    /// Reconstructs centroids and list memberships from saved partitions.
+    /// </summary>
+    /// <param name="spec">
+    /// Collection settings for the index.
+    /// </param>
+    /// <param name="rows">
+    /// Records in snapshot order.
+    /// </param>
+    /// <param name="partitions">
+    /// Stored centroids and record memberships.
+    /// </param>
     internal IvfIndex(CollectionSpec spec, IReadOnlyList<VectorRecord> rows,
         IReadOnlyList<InvertedList> partitions)
     {
@@ -84,6 +105,12 @@ internal sealed class IvfIndex
         }
     }
 
+    /// <summary>
+    /// Encodes the centroid and record positions of each inverted list.
+    /// </summary>
+    /// <param name="rows">
+    /// Records in snapshot order.
+    /// </param>
     internal IEnumerable<InvertedList> Export(IReadOnlyList<VectorRecord> rows)
     {
         var positions = rows.Select((row, i) => (row.Key, i)).ToDictionary();
@@ -93,8 +120,20 @@ internal sealed class IvfIndex
         }
     }
 
+    /// <summary>
+    /// Gets the current record count of each inverted list in centroid order.
+    /// </summary>
     internal int[] Sizes => _lists.Select(items => items.Count).ToArray();
 
+    /// <summary>
+    /// Returns records from the nearest populated inverted lists.
+    /// </summary>
+    /// <param name="query">
+    /// Query coordinates in the collection vector space.
+    /// </param>
+    /// <param name="nprobe">
+    /// Maximum number of populated lists to visit.
+    /// </param>
     internal IEnumerable<VectorRecord> Probe(ReadOnlySpan<float> query, int nprobe)
     {
         var scores = new (double Distance, int Index)[_centers.Length];

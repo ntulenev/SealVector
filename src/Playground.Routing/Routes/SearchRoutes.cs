@@ -9,8 +9,20 @@ namespace Playground.Routing;
 /// </summary>
 internal static class SearchRoutes
 {
+    /// <summary>
+    /// Registers ranked search under the collection group.
+    /// </summary>
+    /// <param name="api">
+    /// Collection route group that supplies the collection name.
+    /// </param>
     internal static void MapSearch(this RouteGroupBuilder api) => api.MapPost("/{name}/search", SearchAsync);
 
+    /// <summary>
+    /// Maps a ranked result and any hybrid score components to the HTTP response shape.
+    /// </summary>
+    /// <param name="hit">
+    /// Ranked domain match to expose to the client.
+    /// </param>
     internal static HitResponse ToResponse(Hit hit) =>
         new(hit.Id, hit.Text, hit.Metadata, hit.Score, hit.Hybrid is { } evidence
             ? new HybridResponse(evidence.Vector, evidence.Lexical, evidence.Combined) : null);

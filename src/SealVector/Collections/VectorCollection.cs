@@ -19,12 +19,21 @@ public sealed class VectorCollection
         Index = new VectorIndex(spec);
     }
 
+    /// <summary>
+    /// Wraps an existing index for use through the embedded collection API.
+    /// </summary>
+    /// <param name="index">
+    /// Index that will own the records and search operations.
+    /// </param>
     internal VectorCollection(VectorIndex index)
     {
         ArgumentNullException.ThrowIfNull(index);
         Index = index;
     }
 
+    /// <summary>
+    /// Gets the index that owns this collection's records and search state.
+    /// </summary>
     internal VectorIndex Index { get; }
 
     /// <summary>
