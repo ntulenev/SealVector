@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace SealVector.Client;
 
 /// <summary>Search by exactly one of text or vector.</summary>
@@ -13,4 +15,9 @@ public sealed record SearchRequest(
     int TopK = 5,
     IReadOnlyDictionary<string, string>? Filter = null,
     int? Probes = null,
-    int? EfSearch = null);
+    int? EfSearch = null)
+{
+    /// <summary>Enables lexical reranking of the filtered text shortlist.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Hybrid { get; init; }
+}
