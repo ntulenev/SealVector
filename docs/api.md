@@ -156,6 +156,10 @@ await client.DropAsync("clubs");
 
 ## Snapshot format v1
 
+`SnapshotStore.SaveTo` and `LoadFrom` accept an `ISnapshotStore` and a typed `CollectionName`.
+Persistence and sports replay adapters use System.IO.Abstractions to run the same stream codecs
+against in-memory files in unit tests. Integration tests exercise actual directory and file operations.
+
 Call `SnapshotStore.Save(root, name, collection)` and `SnapshotStore.Load(root, name)`
 from embedded code. Use a trusted writable root. The root contains one folder per collection.
 The manifest `collection.json` stores format version, complete settings, count and a generation GUID.
@@ -223,7 +227,7 @@ npm test
 Every production project has a matching `*.Tests` project. To work on one project, run
 `dotnet test src/SealVector.Models.Tests`, for example. Run `dotnet test src` to include all suites.
 
-`unit-coverage.ps1` filters out the Integration and Architecture categories. It merges Coverlet hits
+`unit-coverage.ps1` selects only the Unit category. SV024 rejects missing or conflicting categories. It merges Coverlet hits
 from the unit test processes and requires **at least 90% of lines and 90% of branches in each
 production assembly**, including the Roslyn rules and benchmarks. A missing report fails the check.
 Assemblies without conditional branches show `n/a` in that column. The report under

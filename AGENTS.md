@@ -100,7 +100,8 @@ documentation, screenshots and commit messages. Use teams, championships and pla
 
 - Pair each production project with a matching `*.Tests` project in the solution. Cover each
   executable type, constructor and public operation, including validation and failure paths.
-  Mark integration and architecture tests with their respective Category traits. After a Release
+  Set exactly one xUnit Category trait on each class or test method (Unit, Integration
+  or Architecture). Mark real filesystem round trips and HTTP host tests as Integration. After a Release
   build run `pwsh -File build/unit-coverage.ps1` and review the uncovered methods. Maintain at
   least 90% unit line and branch coverage per assembly and the separate combined runtime gate.
 - Cover success and failure through the affected entry point. Use typed doubles, malformed responses,

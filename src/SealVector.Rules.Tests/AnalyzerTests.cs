@@ -8,6 +8,7 @@ using SealVector.Build;
 
 namespace SealVector.Rules.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class AnalyzerTests
 {
     [Fact]
@@ -15,7 +16,7 @@ public sealed class AnalyzerTests
     {
         var analyzer = new RulesAnalyzer();
         var rules = analyzer.SupportedDiagnostics;
-        Assert.Equal(23, rules.Length);
+        Assert.Equal(24, rules.Length);
         Assert.Distinct(rules.Select(r => r.Id));
         Assert.All(rules, r => Assert.Equal(DiagnosticSeverity.Error, r.DefaultSeverity));
         Assert.Throws<ArgumentNullException>(() => analyzer.Initialize(null!));

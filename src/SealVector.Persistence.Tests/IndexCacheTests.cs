@@ -1,5 +1,6 @@
 namespace SealVector.Persistence.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class IndexCacheTests
 {
     [Theory]

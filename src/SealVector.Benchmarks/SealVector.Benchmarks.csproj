@@ -5,8 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
-    <None Include="../Playground.Sports/replay/text-embedding-3-small-256.json.gz" Link="sports.json.gz"
-          CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../Playground.Sports/replay/text-embedding-3-small-256.json.gz"
+                      LogicalName="sports.json.gz" />
     <PackageReference Include="BenchmarkDotNet" />
   </ItemGroup>
 </Project>

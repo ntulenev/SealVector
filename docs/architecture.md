@@ -105,7 +105,7 @@ All production libraries keep their existing public namespaces.
 | Models | None | Collection aggregate, record identity, math, ranking policies and immutable inputs |
 | Abstractions | Models | Typed catalog, search, import, provider, analysis and snapshot contracts |
 | Logic | Models, Abstractions | Import, query execution and bounded analysis |
-| Persistence | Models, Abstractions | File generations, manifests, binary cache codecs |
+| Persistence | Models, Abstractions | File generations, manifests, binary cache codecs using System.IO.Abstractions |
 | Transport | Models | Shared wire records, collection mapping and original SDK result types |
 | SealVector | Models, Abstractions, Logic, Persistence | Embedded API, in-memory catalog and type forwards |
 | Client | Models, Transport, SealVector¹ | Typed HTTP operations |
@@ -351,6 +351,7 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 | SV021 | Cancel a supported asynchronous text read directly |
 | SV022 | Restrict routes to approved application ports and keep index and ranking implementations out |
 | SV023 | Use wire payloads in the HTTP SDK's generic JSON calls |
+| SV024 | Require exactly one Unit, Integration or Architecture category per xUnit fact or theory |
 
 SV022 checks the referenced symbols, including aliases. A new interface in Abstractions has
 no route access until it is approved. [RoutingBoundaryTests](../src/SealVector.Tests/Architecture/RoutingBoundaryTests.cs)

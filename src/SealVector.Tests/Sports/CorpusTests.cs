@@ -2,6 +2,7 @@ using Sports;
 
 namespace SealVector.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class CorpusTests
 {
     [Fact]

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace Sports.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class HostLifetimeTests
 {
     [Theory]

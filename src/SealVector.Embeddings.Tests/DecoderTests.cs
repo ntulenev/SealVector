@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 
 namespace SealVector.Embeddings.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class DecoderTests
 {
     [Theory]

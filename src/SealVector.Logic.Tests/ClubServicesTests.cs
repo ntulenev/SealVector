@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 
 namespace SealVector.Logic.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class ClubServicesTests : IVectorCatalog, IEmbeddingProvider, IEmbeddingDirectory
 {
     [Fact]

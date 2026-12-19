@@ -8,6 +8,7 @@ using Sports;
 
 namespace SealVector.Resolution.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class ResolverTests : ISearchService
 {
     [Theory]

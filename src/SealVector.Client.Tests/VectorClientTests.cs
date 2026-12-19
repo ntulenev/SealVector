@@ -1,5 +1,6 @@
 namespace SealVector.Client.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class VectorClientTests
 {
     [Fact]

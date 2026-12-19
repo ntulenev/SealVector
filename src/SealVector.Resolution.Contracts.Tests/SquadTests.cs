@@ -2,6 +2,7 @@ using Sports;
 
 namespace SealVector.Resolution.Contracts.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class SquadTests
 {
     [Theory]

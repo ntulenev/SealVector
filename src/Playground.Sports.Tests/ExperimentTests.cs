@@ -6,6 +6,7 @@ using Sports.Hosting;
 
 namespace Sports.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class ExperimentTests
 {
     [Theory]

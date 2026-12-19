@@ -13,6 +13,7 @@ using Sports;
 
 namespace Playground.Routing.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class RouteTests : IAsyncDisposable
 {
     public RouteTests()

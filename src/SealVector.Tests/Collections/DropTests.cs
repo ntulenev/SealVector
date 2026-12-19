@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace SealVector.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class DropTests : IEmbeddingProvider
 {
     [Fact]

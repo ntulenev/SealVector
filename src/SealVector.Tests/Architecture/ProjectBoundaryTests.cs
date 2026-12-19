@@ -10,7 +10,12 @@ public sealed class ProjectBoundaryTests
     {
         foreach (var name in _boundaries.Keys.Where(n => n != CORE && !n.EndsWith(".Tests")).ToArray())
         {
-            string[] packages = name == "SealVector.Rules" ? ["Microsoft.CodeAnalysis.CSharp"] : [];
+            string[] packages = name switch
+            {
+                "SealVector.Rules" => ["Microsoft.CodeAnalysis.CSharp"],
+                STORE or "Playground.Sports" => ["System.IO.Abstractions.TestingHelpers"],
+                _ => []
+            };
             string[] targets = name == "SealVector.Rules" ?
                 [name, LOGIC, TRANSPORT, EMBEDDINGS, CONTRACTS] : [name];
             _boundaries.Add(name + ".Tests", (targets, packages));
@@ -148,7 +153,7 @@ public sealed class ProjectBoundaryTests
         [MODELS] = ([], []),
         [PORTS] = ([MODELS], []),
         [LOGIC] = ([MODELS, PORTS], []),
-        [STORE] = ([MODELS, PORTS], []),
+        [STORE] = ([MODELS, PORTS], ["System.IO.Abstractions"]),
         [CORE] = ([MODELS, PORTS, LOGIC, STORE], []),
         [TRANSPORT] = ([MODELS], []),
         [CLIENT] = ([CORE, MODELS, TRANSPORT], []),
@@ -160,7 +165,7 @@ public sealed class ProjectBoundaryTests
         ["Playground"] = ([CORE, MODELS, PORTS, LOGIC, ADAPTERS, ROUTES, EMBEDDINGS, RESOLUTION, CONTRACTS],
             ["OpenTelemetry.Extensions.Hosting", "OpenTelemetry.Exporter.OpenTelemetryProtocol"]),
         ["Playground.Sports"] = ([MODELS, PORTS, EMBEDDINGS, RESOLUTION, CONTRACTS],
-            ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting"]),
+            ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting", "System.IO.Abstractions"]),
         ["SealVector.Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
         ["SealVector.Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),
         ["SealVector.Tests"] = ([CORE, MODELS, PORTS, LOGIC, STORE, TRANSPORT, EMBEDDINGS, CLIENT,

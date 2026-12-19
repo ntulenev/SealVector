@@ -1,3 +1,4 @@
+using System.IO.Abstractions;
 using System.IO.Compression;
 using System.Text.Json;
 
@@ -19,8 +20,26 @@ internal sealed class SportsStore : ISportsStore
     /// <param name="cache">
     /// Directory for persisted embedding batches.
     /// </param>
-    internal SportsStore(string assets, string cache)
+    internal SportsStore(string assets, string cache) : this(assets, cache, new FileSystem())
     {
+    }
+
+    /// <summary>
+    /// Uses a single filesystem for fixture reads and atomic replay replacement.
+    /// </summary>
+    /// <param name="assets">
+    /// Bundled corpus and replay directory.
+    /// </param>
+    /// <param name="cache">
+    /// Writable replay directory.
+    /// </param>
+    /// <param name="files">
+    /// Filesystem supplying fixture and replay streams.
+    /// </param>
+    internal SportsStore(string assets, string cache, IFileSystem files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        _files = files;
         ArgumentException.ThrowIfNullOrWhiteSpace(assets);
         ArgumentException.ThrowIfNullOrWhiteSpace(cache);
         _assets = assets;
@@ -48,8 +67,8 @@ internal sealed class SportsStore : ISportsStore
         var name = Name(space, translations);
         var file = Path.Combine(_cache, name);
         var fallback = Path.Combine(_assets, REPLAYS, name + COMPRESSED);
-        await using Stream source = File.Exists(file) ? File.OpenRead(file)
-            : new GZipStream(File.OpenRead(fallback), CompressionMode.Decompress);
+        await using Stream source = _files.File.Exists(file) ? _files.File.OpenRead(file)
+            : new GZipStream(_files.File.OpenRead(fallback), CompressionMode.Decompress);
         var replay = await JsonSerializer.DeserializeAsync<Replay>(source, JsonSerializerOptions.Web, token);
         if (replay?.Space != space || replay.Labels is null || replay.Batch is null ||
             !labels.SequenceEqual(replay.Labels))
@@ -74,12 +93,12 @@ internal sealed class SportsStore : ISportsStore
         {
             Vectors = batch.Vectors.Select(vector => vector.ToArray()).ToArray()
         });
-        Directory.CreateDirectory(_cache);
+        _files.Directory.CreateDirectory(_cache);
         var pending = Path.Combine(_cache, Path.GetRandomFileName());
         try
         {
-            await using (var stream = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None,
-                bufferSize: BUFFER_SIZE, useAsync: true))
+            await using (var stream = _files.FileStream.New(pending, FileMode.CreateNew, FileAccess.Write,
+                FileShare.None, BUFFER_SIZE, true))
             {
                 var format = translations.IsBase ? JsonSerializerOptions.Web : JsonSerializerOptions.Default;
                 // Keep transient provider information outside the v1 replay format.
@@ -92,18 +111,18 @@ internal sealed class SportsStore : ISportsStore
                 await JsonSerializer.SerializeAsync(stream, stored, format, token);
             }
             token.ThrowIfCancellationRequested();
-            File.Move(pending, file, overwrite: true);
+            _files.File.Move(pending, file, overwrite: true);
         }
         finally
         {
-            File.Delete(pending);
+            _files.File.Delete(pending);
         }
     }
 
-    private static async Task<T> ReadFileAsync<T>(string file, CancellationToken token) where T : class
+    private async Task<T> ReadFileAsync<T>(string file, CancellationToken token) where T : class
     {
         token.ThrowIfCancellationRequested();
-        await using var stream = File.OpenRead(file);
+        await using var stream = _files.File.OpenRead(file);
         return await JsonSerializer.DeserializeAsync<T>(stream, JsonSerializerOptions.Web, token)
             ?? throw new InvalidDataException("Empty sports dataset.");
     }
@@ -124,6 +143,7 @@ internal sealed class SportsStore : ISportsStore
     private const string REPLAYS = "replay";
     private const string COMPRESSED = ".gz";
     private const string MODEL_SEPARATORS = "-._";
+    private readonly IFileSystem _files;
     private readonly string _assets;
     private readonly string _cache;
 }

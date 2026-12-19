@@ -277,6 +277,9 @@ internal static class ReplayConsumer
     Test-Rule SealVector.Tests $store @('SV017')
     Test-Rule SealVector.Tests ($store.Replace('ReplayConsumer', 'ReplayFactory')) @()
     $isolated = $true
+    $test = 'public class ClubChecks { [Xunit.Fact] public void HasRoster() {} }'
+    Test-Rule SealVector.Tests $test @('SV024')
+    Test-Rule SealVector.Tests ('[Xunit.Trait("Category", "Unit")] ' + $test) @()
     $bare = 'internal sealed class Team { public void Add() { } }'
     Test-Rule SealVector $bare @('SV001')
     Test-Rule SealVector.Tests $bare @()

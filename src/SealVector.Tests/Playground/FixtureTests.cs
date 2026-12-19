@@ -7,6 +7,7 @@ using Playground;
 
 namespace SealVector.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class FixtureTests
 {
     [Fact]

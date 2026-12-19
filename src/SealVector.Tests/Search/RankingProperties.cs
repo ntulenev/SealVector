@@ -2,6 +2,7 @@ using System.Numerics;
 
 namespace SealVector.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class RankingProperties
 {
     [Theory]

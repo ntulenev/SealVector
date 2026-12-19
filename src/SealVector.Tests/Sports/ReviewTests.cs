@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 
 using Microsoft.Extensions.AI;
@@ -7,8 +8,20 @@ using Sports;
 
 namespace SealVector.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class ReviewTests
 {
+    [Theory]
+    [InlineData("mun", "mun")]
+    [InlineData("mun-u21", null)]
+    [InlineData("MUN", null)]
+    [InlineData(null, null)]
+    public void ReviewAcceptsOnlyAnExactShortlistedId(string? proposal, string? expected)
+    {
+        Hit[] compatible = [new("mun", "Manchester United", ImmutableDictionary<string, string>.Empty, 0.9)];
+        Assert.Equal(expected, Review.AcceptedId(compatible, new ReviewAnswer(proposal, new(1, 1)))?.Value);
+    }
+
     [Theory]
     [InlineData("  mun  ", "mun")]
     [InlineData("NONE", null)]

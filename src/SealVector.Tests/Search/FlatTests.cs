@@ -1,5 +1,6 @@
 namespace SealVector.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class FlatTests
 {
     [Theory]

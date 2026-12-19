@@ -1,5 +1,6 @@
 namespace SealVector.Models.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class IndexContractTests
 {
     [Theory]
