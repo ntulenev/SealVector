@@ -39,7 +39,10 @@ collection. It validates the schema at creation, checks incoming records against
 width, and changes records and derived indexes under the same lock. `VectorRecord` has an ordinal
 `RecordId` and immutable coordinates and metadata. Replacing a record leaves older snapshots valid.
 Indexes and adjacency lists stay private to the aggregate. The persistence assembly has internal
-access for restoring derived state on a new, unpublished index.
+access for restoring derived state on a new, unpublished index. The test assembly also has
+internal access to check that an index rejects incompatible exports before replacing its
+current search state. These checks complement the on-disk recovery tests because the binary
+reader validates sizes and degrees before the model sees the cache.
 
 The [catalog](../src/SealVector/Collections/VectorDatabase.cs) owns the lifetime of named indexes.
 `IVectorCatalog` allows creation, listing and removal. `IIndexLookup` grants lookup of an existing
