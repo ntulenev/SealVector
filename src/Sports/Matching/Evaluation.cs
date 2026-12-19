@@ -52,7 +52,7 @@ internal static class Evaluation
         Ranks("Hybrid", cases, Rerank(cases, cosine, true));
         var decisions = cases.Zip(cosine)
             .Select(pair => IdentityRules.Confirm(pair.First.Source, pair.Second)).ToArray();
-        Decisions("Rules", cases, decisions);
+        Decisions("Rules", cases, decisions, Console.Out);
         foreach (var metric in new[] { DistanceMetric.Cosine, DistanceMetric.DotProduct })
         {
             var index = new VectorIndex(new CollectionSpec(space, metric));
@@ -71,12 +71,13 @@ internal static class Evaluation
         }
     }
 
-    internal static void Decisions(string name, IReadOnlyList<Example> cases, IReadOnlyList<TeamId?> predicted)
+    internal static void Decisions(string name, IReadOnlyList<Example> cases, IReadOnlyList<TeamId?> predicted,
+        TextWriter report)
     {
         var accepted = predicted.Count(x => x is not null);
         var correct = cases.Zip(predicted).Count(p => p.First.Expected is not null && p.First.Expected == p.Second);
         var falseLinks = cases.Zip(predicted).Count(p => p.First.Expected is null && p.Second is not null);
-        Console.WriteLine($"{name}: correct {correct}/{accepted}, deferred {cases.Count - accepted}, " +
+        report.WriteLine($"{name}: correct {correct}/{accepted}, deferred {cases.Count - accepted}, " +
             $"false links on absent {falseLinks}");
     }
 

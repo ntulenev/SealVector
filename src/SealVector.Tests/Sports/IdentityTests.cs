@@ -6,6 +6,27 @@ namespace SealVector.Tests;
 
 public sealed class IdentityTests
 {
+    [Theory]
+    [InlineData("Man City", "mci", "Manchester City")]
+    [InlineData("Manchester Utd FC", "mun", "Manchester United")]
+    [InlineData("Leeds Utd", "lee", "Leeds United")]
+    public void RegisteredAliasesRequireTheirSpecificTarget(string label, string id, string club)
+    {
+        var squad = new Squad("Football", "England", "Men", "Senior");
+        var source = new TeamLabel(label, squad);
+        var target = new Hit(id, club, squad.Attributes(), 1);
+        Assert.Equal(new TeamId(id), IdentityRules.Confirm(source, [target]));
+        Assert.Null(IdentityRules.Confirm(source, [target with { Id = "other" }]));
+    }
+
+    [Fact]
+    public void SubstitutionAndInsertionUseNormalizedLabelLength()
+    {
+        Assert.Equal(0.75, IdentityRules.Lexical("York", "Cork"));
+        Assert.Equal(0.8, IdentityRules.Lexical("Leds", "Leeds"), 6);
+        Assert.Equal(0, IdentityRules.Lexical("...", "York"));
+    }
+
     [Fact]
     public void EmptyNormalizedNamesAreNotEvidenceOfIdentity()
     {
