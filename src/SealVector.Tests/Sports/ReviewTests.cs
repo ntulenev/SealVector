@@ -100,6 +100,29 @@ public sealed class ReviewTests
         Assert.Contains("Rules with review: correct 2/2, deferred 1", report.ToString());
     }
 
+    [Theory]
+    [InlineData(true, "york")]
+    [InlineData(false, "club-0")]
+    public async Task ReviewShortlistFollowsTheChosenRankingModeAsync(bool hybrid, string first)
+    {
+        var clubs = Enumerable.Range(0, Evaluation.K)
+            .Select(i => new VectorRecord($"club-{i}", $"Town {i}", [1, 0], _squad.Attributes()))
+            .Append(new VectorRecord("york", "York City", [1, 1], _squad.Attributes())).ToArray();
+        await using var container = Build(messages =>
+        {
+            using var document = JsonDocument.Parse(messages.Single(m => m.Role == ChatRole.User).Text);
+            var candidates = document.RootElement.GetProperty("candidates");
+            Assert.Equal(Evaluation.K, candidates.GetArrayLength());
+            Assert.Equal(first, candidates[0].GetProperty("Id").GetString());
+            return "NONE";
+        });
+        var reviewer = container.GetRequiredService<ITeamReviewer>();
+        Example[] queries = [new(new("York Cty", _squad), new("york"))];
+        using var report = new StringWriter();
+        await Review.RunAsync(reviewer, queries, clubs, [[1, 0]], report, default, hybrid);
+        Assert.Contains("York Cty -> defer", report.ToString());
+    }
+
     [Fact]
     public async Task CancellationDuringReviewDiscardsTheAnswerAsync()
     {

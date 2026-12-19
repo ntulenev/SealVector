@@ -22,6 +22,8 @@ public sealed class IdentityTests
         Assert.Null(Resolve("Alex Ward", team, "", player));
         Assert.Null(Resolve("Alex Park", team, "Goalkeeper", player));
         Assert.Null(Resolve("---", team, "Goalkeeper", player));
+        Assert.Null(Resolve("---", team, "Goalkeeper", player with { Text = "?" }));
+        Assert.Null(Resolve("Alex Ward", team, "", player with { Position = "" }));
         Assert.Null(Resolve("Alex Ward", team, "Goalkeeper", player, player with { Id = new("other") }));
     }
 
@@ -41,6 +43,9 @@ public sealed class IdentityTests
         Assert.Null(Resolve("Premier League", "", "League", league));
         Assert.Null(Resolve("Championship", "Football", "League", league));
         Assert.Null(Resolve("---", "Football", "League", league));
+        Assert.Null(Resolve("---", "Football", "League", league with { Text = "?" }));
+        Assert.Null(Resolve("Premier League", "", "League", league with { Sport = "" }));
+        Assert.Null(Resolve("Premier League", "Football", "", league with { Format = "" }));
         Assert.Null(Resolve("Premier League", "Football", "League", league, league with { Id = new("other") }));
     }
 
