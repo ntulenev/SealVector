@@ -1,0 +1,168 @@
+text-embedding-3-small / 256D / 177 source tokens / live=False
+Unit vector check: max difference 0.0005863, Top-5 changes 0
+Embeddings: Top-1 13/14, Top-5 14/14
+Manchester United -> Manchester United
+Levenshtein: Top-1 11/14, Top-5 13/14
+Man Utd -> Atlanta United, MUFC -> Bayern Munich, Manchester United -> Manchester United
+Hybrid: Top-1 12/14, Top-5 14/14
+MUFC -> United FC, Manchester United -> Manchester United
+Rules: correct 4/4, deferred 12, false links on absent 0
+Cosine p95 9.30 us
+DotProduct p95 7.70 us
+Variant | recall | p50 us | p95 us | vector bytes | build allocated | build ms
+Flat | 1.0000 | 2.90 | 8.60 | 24576 | 2392 | 0.479
+IVF · p1 | 0.4125 | 2.10 | 23.00 | 24576 | 14264 | 6.507
+IVF · p2 | 0.6750 | 2.70 | 15.30 | 24576 | 14240 | 0.429
+IVF · p8 | 1.0000 | 4.20 | 17.70 | 24576 | 14240 | 0.085
+HNSW · 4/24/8 | 0.9875 | 6.50 | 12.00 | 24576 | 75936 | 23.456
+HNSW · 4/24/32 | 1.0000 | 12.80 | 19.00 | 24576 | 75512 | 0.211
+HNSW · 12/24/32 | 1.0000 | 15.10 | 17.70 | 24576 | 81160 | 0.346
+HNSW · 12/64/32 | 1.0000 | 14.60 | 15.70 | 24576 | 80912 | 0.167
+HNSW · churn | 1.0000 | 18.40 | 20.80 | 24576 | 28976 | 0.601
+HNSW · rebuilt | 1.0000 | 17.70 | 65.80 | 24576 | 78496 | 0.150
+Packed · Float32 | 1.0000 | 3.10 | 4.30 | 24576 | 30736 | 11.556
+Packed · Half | 1.0000 | 12.00 | 13.30 | 12288 | 18424 | 0.132
+Packed · Int8 | 1.0000 | 7.00 | 8.30 | 6240 | 12376 | 0.059
+Partition sizes: 7, 2, 4, 1, 1, 1, 4, 4
+2D Euclidean recall against original Euclidean: 0.6250
+Synthetic player features: 1000 x 64, 50 queries, seed 101
+Variant | recall | p50 us | p95 us | vector bytes | build allocated | build ms
+Flat | 1.0000 | 29.20 | 34.00 | 256000 | 110336 | 0.119
+IVF · p1 | 0.3120 | 6.70 | 12.50 | 256000 | 157680 | 4.223
+IVF · p2 | 0.4920 | 12.30 | 40.20 | 256000 | 157680 | 5.419
+IVF · p8 | 1.0000 | 30.70 | 42.30 | 256000 | 157928 | 3.428
+HNSW · 4/24/8 | 0.1880 | 12.50 | 36.10 | 256000 | 13531064 | 45.917
+HNSW · 4/24/32 | 0.4400 | 27.70 | 66.40 | 256000 | 13531312 | 33.302
+HNSW · 12/24/32 | 0.8880 | 49.90 | 76.40 | 256000 | 19964008 | 53.121
+HNSW · 12/64/32 | 0.9120 | 44.70 | 62.40 | 256000 | 38771344 | 78.163
+HNSW · churn | 0.8720 | 46.50 | 65.70 | 256000 | 10016656 | 17.883
+HNSW · rebuilt | 0.9120 | 47.50 | 78.80 | 256000 | 38660736 | 84.473
+Packed · Float32 | 1.0000 | 34.80 | 40.50 | 256000 | 384376 | 0.376
+Packed · Half | 1.0000 | 128.10 | 156.80 | 128000 | 256376 | 0.782
+Packed · Int8 | 0.9920 | 63.20 | 77.30 | 68000 | 196376 | 0.583
+Partition sizes: 117, 141, 148, 124, 121, 88, 141, 120
+2D Euclidean recall against original Euclidean: 0.0106
+Context and translation tokens 673
+With context: Top-1 14/14, Top-5 14/14
+
+English to translated: Top-1 13/24, Top-5 17/24
+Manchester United U21 -> FC United of Manchester, Manchester City -> Manchester United, Leeds United -> United FC, Newcastle United -> United FC, West Ham United -> Chelsea, Sheffield United -> United FC, Cambridge United -> Chelsea, D.C. United -> Chelsea, Atlanta United -> Chelsea, Melbourne United -> Chelsea, Paris Saint-Germain -> Manchester United
+Translated to English: Top-1 21/24, Top-5 23/24
+Sheffield United -> Newcastle United, Cambridge United -> Melbourne United, D.C. United -> Newcastle United
+Man Utd                   expected=mun     rank=1 nearest=Manchester United
+  0.86713  Manchester United               confirmed alias
+  0.72500  Manchester United Women         gender
+  0.71282  FC United of Manchester         review
+  0.70867  Manchester United U21           age
+  0.69125  Manchester United U19           age
+Manchester Utd FC         expected=mun     rank=1 nearest=Manchester United
+Manchestr United          expected=mun     rank=1 nearest=Manchester United
+Man United Women          expected=mun-w   rank=1 nearest=Manchester United Women
+Man Utd U19               expected=mun-19  rank=1 nearest=Manchester United U19
+MUFC                      expected=mun     rank=1 nearest=Manchester United
+Leeds Utd                 expected=lee     rank=1 nearest=Leeds United
+United                    expected=        rank=0 nearest=United FC
+Man City                  expected=mci     rank=1 nearest=Manchester City
+Northport Comets          expected=        rank=0 nearest=Newcastle United
+Bayern Muenchen           expected=bay     rank=1 nearest=Bayern Munich
+Internazionale Milano     expected=inter   rank=1 nearest=Inter Milan
+FC Barcelona              expected=bar     rank=1 nearest=Barcelona
+Newcastle Utd             expected=new     rank=1 nearest=Newcastle United
+Manchester United         expected=mun-w   rank=3 nearest=Manchester United
+Paris SG                  expected=psg     rank=1 nearest=Paris Saint-Germain
+text-embedding-3-small / 512D / 177 source tokens / live=False
+Unit vector check: max difference 0.0004723, Top-5 changes 0
+Embeddings: Top-1 13/14, Top-5 14/14
+Manchester United -> Manchester United
+Levenshtein: Top-1 11/14, Top-5 13/14
+Man Utd -> Atlanta United, MUFC -> Bayern Munich, Manchester United -> Manchester United
+Hybrid: Top-1 13/14, Top-5 14/14
+Manchester United -> Manchester United
+Rules: correct 4/4, deferred 12, false links on absent 0
+Cosine p95 5.00 us
+DotProduct p95 4.00 us
+Man Utd                   expected=mun     rank=1 nearest=Manchester United
+  0.86161  Manchester United               confirmed alias
+  0.71230  FC United of Manchester         review
+  0.68695  Manchester United U21           age
+  0.68141  Manchester United Women         gender
+  0.67352  Manchester United U19           age
+Manchester Utd FC         expected=mun     rank=1 nearest=Manchester United
+Manchestr United          expected=mun     rank=1 nearest=Manchester United
+Man United Women          expected=mun-w   rank=1 nearest=Manchester United Women
+Man Utd U19               expected=mun-19  rank=1 nearest=Manchester United U19
+MUFC                      expected=mun     rank=1 nearest=Manchester United
+Leeds Utd                 expected=lee     rank=1 nearest=Leeds United
+United                    expected=        rank=0 nearest=United FC
+Man City                  expected=mci     rank=1 nearest=Manchester City
+Northport Comets          expected=        rank=0 nearest=Newcastle United
+Bayern Muenchen           expected=bay     rank=1 nearest=Bayern Munich
+Internazionale Milano     expected=inter   rank=1 nearest=Inter Milan
+FC Barcelona              expected=bar     rank=1 nearest=Barcelona
+Newcastle Utd             expected=new     rank=1 nearest=Newcastle United
+Manchester United         expected=mun-w   rank=3 nearest=Manchester United
+Paris SG                  expected=psg     rank=1 nearest=Paris Saint-Germain
+text-embedding-3-small / 1536D / 177 source tokens / live=False
+Unit vector check: max difference 0.0005479, Top-5 changes 0
+Embeddings: Top-1 13/14, Top-5 14/14
+Manchester United -> Manchester United
+Levenshtein: Top-1 11/14, Top-5 13/14
+Man Utd -> Atlanta United, MUFC -> Bayern Munich, Manchester United -> Manchester United
+Hybrid: Top-1 13/14, Top-5 14/14
+Manchester United -> Manchester United
+Rules: correct 4/4, deferred 12, false links on absent 0
+Cosine p95 13.50 us
+DotProduct p95 10.20 us
+Man Utd                   expected=mun     rank=1 nearest=Manchester United
+  0.84991  Manchester United               confirmed alias
+  0.68537  FC United of Manchester         review
+  0.67563  Manchester United Women         gender
+  0.67524  Manchester United U21           age
+  0.67129  Manchester United U19           age
+Manchester Utd FC         expected=mun     rank=1 nearest=Manchester United
+Manchestr United          expected=mun     rank=1 nearest=Manchester United
+Man United Women          expected=mun-w   rank=1 nearest=Manchester United Women
+Man Utd U19               expected=mun-19  rank=1 nearest=Manchester United U19
+MUFC                      expected=mun     rank=1 nearest=Manchester United
+Leeds Utd                 expected=lee     rank=1 nearest=Leeds United
+United                    expected=        rank=0 nearest=United FC
+Man City                  expected=mci     rank=1 nearest=Manchester City
+Northport Comets          expected=        rank=0 nearest=Newcastle United
+Bayern Muenchen           expected=bay     rank=1 nearest=Bayern Munich
+Internazionale Milano     expected=inter   rank=1 nearest=Inter Milan
+FC Barcelona              expected=bar     rank=1 nearest=Barcelona
+Newcastle Utd             expected=new     rank=1 nearest=Newcastle United
+Manchester United         expected=mun-w   rank=2 nearest=Manchester United
+Paris SG                  expected=psg     rank=1 nearest=Paris Saint-Germain
+text-embedding-3-large / 256D / 177 source tokens / live=False
+Unit vector check: max difference 0.0007759, Top-5 changes 0
+Embeddings: Top-1 12/14, Top-5 14/14
+MUFC -> United FC, Manchester United -> Manchester United
+Levenshtein: Top-1 11/14, Top-5 13/14
+Man Utd -> Atlanta United, MUFC -> Bayern Munich, Manchester United -> Manchester United
+Hybrid: Top-1 12/14, Top-5 14/14
+MUFC -> United FC, Manchester United -> Manchester United
+Rules: correct 4/4, deferred 12, false links on absent 0
+Cosine p95 4.70 us
+DotProduct p95 3.10 us
+Man Utd                   expected=mun     rank=1 nearest=Manchester United
+  0.92181  Manchester United               confirmed alias
+  0.81118  United FC                       country
+  0.70334  Manchester United U19           age
+  0.69948  Manchester United Women         gender
+  0.68780  Manchester United U21           age
+Manchester Utd FC         expected=mun     rank=1 nearest=Manchester United
+Manchestr United          expected=mun     rank=1 nearest=Manchester United
+Man United Women          expected=mun-w   rank=1 nearest=Manchester United Women
+Man Utd U19               expected=mun-19  rank=1 nearest=Manchester United U19
+MUFC                      expected=mun     rank=2 nearest=United FC
+Leeds Utd                 expected=lee     rank=1 nearest=Leeds United
+United                    expected=        rank=0 nearest=United FC
+Man City                  expected=mci     rank=1 nearest=Manchester City
+Northport Comets          expected=        rank=0 nearest=Melbourne United
+Bayern Muenchen           expected=bay     rank=1 nearest=Bayern Munich
+Internazionale Milano     expected=inter   rank=1 nearest=Inter Milan
+FC Barcelona              expected=bar     rank=1 nearest=Barcelona
+Newcastle Utd             expected=new     rank=1 nearest=Newcastle United
+Manchester United         expected=mun-w   rank=3 nearest=Manchester United
+Paris SG                  expected=psg     rank=1 nearest=Paris Saint-Germain

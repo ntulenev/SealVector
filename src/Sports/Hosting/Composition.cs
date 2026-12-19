@@ -1,3 +1,4 @@
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -21,6 +22,12 @@ internal static class Composition
         builder.Services.AddHttpClient();
         builder.Services.AddSingleton<IEmbeddingDecoder, EmbeddingDecoder>();
         builder.Services.AddSingleton<IEmbeddingProvider, OpenAiProvider>();
+        if (live)
+        {
+            const string REVIEW_MODEL = "gpt-4.1-mini";
+            builder.Services.AddSingleton<IChatClient>(_ =>
+                new OpenAI.Chat.ChatClient(REVIEW_MODEL, key!).AsIChatClient());
+        }
         return builder.Build();
     }
 }

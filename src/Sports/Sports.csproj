@@ -5,11 +5,13 @@
   </PropertyGroup>
   <ItemGroup>
     <None Update="replay/*.gz" CopyToOutputDirectory="PreserveNewest" />
+    <InternalsVisibleTo Include="SealVector.Tests" />
     <None Update="corpus.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../SealVector/SealVector.csproj" />
     <ProjectReference Include="../SealVector.Embeddings/SealVector.Embeddings.csproj" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
 </Project>

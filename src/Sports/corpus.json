@@ -424,67 +424,158 @@
   "queries": [
     {
       "text": "Man Utd",
-      "expected": "mun"
+      "expected": "mun",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
     },
     {
       "text": "Manchester Utd FC",
-      "expected": "mun"
+      "expected": "mun",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
     },
     {
       "text": "Manchestr United",
-      "expected": "mun"
+      "expected": "mun",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
     },
     {
       "text": "Man United Women",
-      "expected": "mun-w"
+      "expected": "mun-w",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Women",
+        "age": "Senior"
+      }
     },
     {
       "text": "Man Utd U19",
-      "expected": "mun-19"
+      "expected": "mun-19",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "U19"
+      }
     },
     {
       "text": "MUFC",
-      "expected": "mun"
+      "expected": "mun",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
     },
     {
       "text": "Leeds Utd",
-      "expected": "lee"
+      "expected": "lee",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
     },
     {
       "text": "United",
-      "expected": ""
+      "expected": "",
+      "metadata": {}
     },
     {
       "text": "Man City",
-      "expected": "mci"
+      "expected": "mci",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
     },
     {
       "text": "Northport Comets",
-      "expected": ""
+      "expected": "",
+      "metadata": {
+        "country": "England",
+        "gender": "Men",
+        "sport": "Football",
+        "age": "Senior"
+      }
     },
     {
       "text": "Bayern Muenchen",
-      "expected": "bay"
+      "expected": "bay",
+      "metadata": {
+        "country": "Germany",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
     },
     {
       "text": "Internazionale Milano",
-      "expected": "inter"
+      "expected": "inter",
+      "metadata": {
+        "country": "Italy",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
     },
     {
       "text": "FC Barcelona",
-      "expected": "bar"
+      "expected": "bar",
+      "metadata": {
+        "country": "Spain",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
     },
     {
       "text": "Newcastle Utd",
-      "expected": "new"
+      "expected": "new",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
     },
     {
       "text": "Manchester United",
-      "expected": "mun-w"
+      "expected": "mun-w",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Women",
+        "age": "Senior"
+      }
     },
     {
       "text": "Paris SG",
-      "expected": "psg"
+      "expected": "psg",
+      "metadata": {
+        "country": "France",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
     }
   ]
 }

@@ -1,0 +1,24 @@
+using System.Collections.Immutable;
+using Sports;
+
+namespace SealVector.Tests;
+
+public sealed class IdentityTests
+{
+    [Fact]
+    public void ConfirmedAliasRequiresAllSquadAttributes()
+    {
+        var attributes = new Dictionary<string, string>
+        {
+            ["country"] = "England", ["sport"] = "Football", ["gender"] = "Men", ["age"] = "Senior"
+        }.ToImmutableDictionary();
+        var source = new Example("Man. Utd", "mun", attributes);
+        var target = new Hit("mun", "Manchester United", attributes, 1);
+        Assert.Equal("mun", IdentityRules.Confirm(source, [target]));
+        Assert.Null(IdentityRules.Confirm(source with { Metadata = attributes.Remove("sport") }, [target]));
+        Assert.Null(IdentityRules.Confirm(source, [target with { Metadata = attributes.SetItem("age", "U19") }]));
+        Assert.Null(IdentityRules.Confirm(source, [target with { Metadata = attributes.SetItem("gender", "Women") }]));
+        Assert.Equal(1, IdentityRules.Lexical("Man. Utd", "man utd"));
+        Assert.Equal(0.8, IdentityRules.Lexical("Leeds", "Leds"), 6);
+    }
+}
