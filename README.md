@@ -498,7 +498,7 @@ The Playground.Sports experiment adds a separate, optional identity check. A hig
 a youth squad to the senior side. [IdentityRules](src/SealVector.Resolution/Matching/IdentityRules.cs) checks
 sport, country, age and gender and looks for a unique exact name or confirmed alias.
 When `--review` is enabled and a case is unresolved, [Review](src/SealVector.Resolution/Matching/Review.cs)
-passes compatible candidates from the top five to
+passes the first five compatible candidates to
 [ChatTeamReviewer](src/SealVector.Resolution/Adapters/ChatTeamReviewer.cs) through `ITeamReviewer`.
 The chat client sees the source label, attributes and shortlisted IDs and names. The expected
 answer stays in the evaluation code. Only an exact shortlisted ID is accepted. An empty

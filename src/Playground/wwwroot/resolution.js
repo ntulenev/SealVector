@@ -12,11 +12,14 @@ const form = $('#feed')
 const region = $('#resolution-result')
 let sequence = 0
 
-export async function resolution(labels) {
+export async function resolution(labels, signal) {
   const request = ++sequence
   region.replaceChildren()
-  const [teams, capability] = await Promise.all([api('collections/teams/records'),api('collections/teams/embedding')])
-  if (request !== sequence || $('#resolution').hidden) return
+  const [teams, capability] = await Promise.all([
+    api('collections/teams/records', 'GET', undefined, signal),
+    api('collections/teams/embedding', 'GET', undefined, signal)
+  ])
+  if (signal.aborted || request !== sequence || $('#resolution').hidden) return
   for (const key of Object.keys(fields)) {
     const values = [...new Set(teams.map(t => t.metadata[key]).filter(Boolean))].sort()
     form.elements[key].replaceChildren(new Option('Unknown',''), ...values.map(value => new Option(value,value)))
@@ -28,7 +31,7 @@ export async function resolution(labels) {
   $('#example').onchange = loadExample
   form.onsubmit = event => {
     event.preventDefault()
-    resolve(false)
+    resolve(false, signal)
   }
   form.oninput = () => {
     sequence++
@@ -44,24 +47,24 @@ function loadExample() {
   form.requestSubmit()
 }
 
-async function resolve(review) {
+async function resolve(review, signal) {
   const request = ++sequence
   const {text,...squad} = Object.fromEntries(new FormData(form))
   for (const key in squad) if (!squad[key]) delete squad[key]
   showError()
   region.replaceChildren(node('p', review ? 'Reviewing compatible teams…' : 'Comparing squads…','empty'))
   try {
-    const result = await api('resolution' + (review ? '?review=true' : ''),'POST',{text:text.trim(),squad})
-    if (request !== sequence || $('#resolution').hidden) return
-    render(result,squad)
+    const result = await api('resolution' + (review ? '?review=true' : ''),'POST',{text:text.trim(),squad}, signal)
+    if (signal.aborted || request !== sequence || $('#resolution').hidden) return
+    render(result,squad,signal)
   } catch (error) {
-    if (request !== sequence || $('#resolution').hidden) return
+    if (signal.aborted || request !== sequence || $('#resolution').hidden) return
     region.replaceChildren()
     showError(error)
   }
 }
 
-function render(result,squad) {
+function render(result,squad,signal) {
   const list = node('div',null,'panel choices')
   const inspector = node('aside',null,'panel decision')
   const head = node('div',null,'summary')
@@ -110,7 +113,7 @@ function render(result,squad) {
       inspector.append(actions)
       if (result.canReview && !result.reviewed) {
         const ask = node('button','Request AI review · paid','plain')
-        ask.onclick = () => resolve(true)
+        ask.onclick = () => resolve(true, signal)
         inspector.append(ask)
       }
     }

@@ -1,12 +1,11 @@
-import {api,node,showError} from './ui.js'
-const $ = s => document.querySelector(s)
-let selected = 0
+import { $, api, node, showError } from './ui.js'
 
-export async function explore(base, records, info, focusId) {
+export async function explore(base, records, info, focusId, signal) {
+  let selection
   const panel = $('#explorer')
   panel.replaceChildren(node('p','Calculating projection…'))
   if (!records.length) { panel.replaceChildren(node('p','Import records in Collections first.')); return }
-  const points = await api(base + '/projection')
+  const points = await api(base + '/projection', 'GET', undefined, signal)
   const rows = new Map(records.map(row => [row.id,row]))
   const chart = node('div',null,'chart')
   const inspector = node('div',null,'panel inspector')
@@ -25,13 +24,15 @@ export async function explore(base, records, info, focusId) {
   const picker = node('select')
   picker.setAttribute('aria-label','Focus record')
   async function focus(id) {
-    const sequence = ++selected
+    selection?.abort()
+    selection = new AbortController()
+    const active = AbortSignal.any([signal, selection.signal])
     for (const [key,btn] of buttons) btn.classList.toggle('active',key === id)
     picker.value = id
     inspector.replaceChildren(node('h2','Original space'),picker)
-    const row = await api(base + '/record?id=' + encodeURIComponent(id))
-    const result = await api(base + '/search','POST',{vector:row.vector,topK:6})
-    if (sequence !== selected) return
+    const row = await api(base + '/record?id=' + encodeURIComponent(id), 'GET', undefined, active)
+    const result = await api(base + '/search','POST',{vector:row.vector,topK:6}, active)
+    active.throwIfAborted()
     const hits = result.hits.filter(hit => hit.id !== id).slice(0,5)
     inspector.append(node('p',['Cosine similarity','Dot product','Euclidean distance'][info.spec.metric]))
     for (const hit of hits) {

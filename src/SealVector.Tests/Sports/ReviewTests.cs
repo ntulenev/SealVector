@@ -27,9 +27,9 @@ public sealed class ReviewTests
     [InlineData("NONE", null)]
     [InlineData("MUN", null)]
     [InlineData("mun-w", null)]
-    [InlineData("sixth", null)]
+    [InlineData("sixth", "sixth")]
     [InlineData("mun plus commentary", null)]
-    public async Task ReviewChecksTheOriginalShortlistAndCountsRejectedRequestsAsync(string reply, string? expected)
+    public async Task ReviewSkipsIncompatibleSquadsBeforeLimitingCandidatesAsync(string reply, string? expected)
     {
         var label = new TeamLabel("Man United AFC", _squad);
         var women = _squad with { Gender = new("Women") };
@@ -50,9 +50,9 @@ public sealed class ReviewTests
             Assert.Equal(["Metadata", "Text", "candidates"],
                 prompt.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
             Assert.Equal(label.Text, prompt.GetProperty("Text").GetString());
-            var candidate = Assert.Single(prompt.GetProperty("candidates").EnumerateArray());
-            Assert.Equal("mun", candidate.GetProperty("Id").GetString());
-            Assert.Equal(["Id", "Text"], candidate.EnumerateObject().Select(p => p.Name));
+            var candidates = prompt.GetProperty("candidates").EnumerateArray().ToArray();
+            Assert.Equal(["mun", "sixth"], candidates.Select(c => c.GetProperty("Id").GetString()));
+            Assert.All(candidates, item => Assert.Equal(["Id", "Text"], item.EnumerateObject().Select(p => p.Name)));
             return reply;
         });
         var reviewer = container.GetRequiredService<ITeamReviewer>();
@@ -128,7 +128,7 @@ public sealed class ReviewTests
             var candidates = document.RootElement.GetProperty("candidates");
             Assert.Equal(Evaluation.K, candidates.GetArrayLength());
             Assert.Equal(first, candidates[0].GetProperty("Id").GetString());
-            return "NONE";
+            return hybrid ? "club-4" : "york";
         });
         var reviewer = container.GetRequiredService<ITeamReviewer>();
         Example[] queries = [new(new("York Cty", _squad), new("york"))];
