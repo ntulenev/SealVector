@@ -59,7 +59,7 @@ internal static class TeamSource
         'System.Text.Json.JsonSerializer.Serialize(path)')) @('SV018')
     Test-Rule Sports $read @('SV020') 'Matching'
     Test-Rule Sports $read @() 'Storage'
-    Test-Rule Playground ($read.Replace('System.IO.File.ReadAllText(path)',
+    Test-Rule SealVector.Logic ($read.Replace('System.IO.File.ReadAllText(path)',
         'new System.Net.Http.HttpClient().ToString()!')) @('SV020') 'Search'
 
     $logger = @'

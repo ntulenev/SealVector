@@ -1,13 +1,11 @@
-using SealVector;
-
-namespace Playground;
+namespace SealVector;
 
 /// <summary>Runs a query against one collection and reports provider and engine timings.</summary>
-internal interface ISearchService
+public interface ISearchService
 {
     /// <summary>Ranks matching rows in the selected collection.</summary>
     /// <param name="name">Validated catalog key.</param>
     /// <param name="query">Validated query and search settings.</param>
     /// <param name="token">Cancels pending provider work.</param>
-    Task<SearchResult> SearchAsync(CollectionName name, Query query, CancellationToken token);
+    Task<SearchResult> SearchAsync(CollectionName name, VectorQuery query, CancellationToken token);
 }

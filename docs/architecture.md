@@ -33,7 +33,7 @@ and `SearchResponse` to their new assembly for existing callers. Their namespace
 1. [CollectionRoutes](../src/Playground/Routing/CollectionRoutes.cs) converts each wire document to
    a `VectorInput`. The catalog validates the collection name. Record IDs compare ordinally.
    The input takes a snapshot of coordinates and metadata before the first asynchronous call.
-2. [VectorImport](../src/SealVector/Collections/VectorImport.cs) validates the full batch against
+2. [VectorImport](../src/SealVector.Logic/Collections/VectorImport.cs) validates the full batch against
    the collection's space and metric. Only rows without coordinates require embedding.
 3. [SportsProvider](../src/Playground/Embedding/SportsProvider.cs) routes local trigrams separately.
    For a hosted model, it copies captured vectors, requests just the missing labels and places each
@@ -47,7 +47,7 @@ For example, import a captured `Man Utd`, a new team label and a player with exp
 Only the new label needs the hosted provider. An invalid player vector rejects the entire import
 before that request. [ImportTests](../src/SealVector.Tests/ImportTests.cs) exercise these cases.
 
-[SearchService](../src/Playground/Search/SearchService.cs) accepts a validated query and separates
+[SearchService](../src/SealVector.Logic/Search/SearchService.cs) accepts a validated query and separates
 embedding time from index time. Explicit vector searches bypass embedding. The HTTP boundary maps
 the result back to a wire record. Compare IVF and HNSW against the exact flat scan with the same
 metric and filter. HNSW keeps tombstones traversable until rebuild. Adjacency spans are valid only

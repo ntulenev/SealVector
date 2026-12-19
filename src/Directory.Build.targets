@@ -16,6 +16,7 @@
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'SealVector' or
                             '$(MSBuildProjectName)' == 'SealVector.Models' or
                             '$(MSBuildProjectName)' == 'SealVector.Abstractions' or
+                            '$(MSBuildProjectName)' == 'SealVector.Logic' or
                             '$(MSBuildProjectName)' == 'SealVector.Transport' or
                             '$(MSBuildProjectName)' == 'SealVector.Client' or
                             '$(MSBuildProjectName)' == 'SealVector.Embeddings'">

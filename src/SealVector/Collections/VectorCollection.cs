@@ -62,7 +62,7 @@ public sealed class VectorCollection
     public Task<int> UpsertBatchAsync(IEmbeddingProvider provider, IEnumerable<VectorInput> inputs,
         CancellationToken token = default)
     {
-        return VectorImport.ApplyAsync(this, provider, inputs, token);
+        return VectorImport.ApplyAsync(Index, provider, inputs, token);
     }
 
     /// <summary>Removes an existing record and reports whether it existed.</summary>
@@ -79,14 +79,10 @@ public sealed class VectorCollection
         IReadOnlyDictionary<string, string>? filter = null, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(provider);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(topK);
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
-        token.ThrowIfCancellationRequested();
-        var attributes = filter?.ToImmutableDictionary(StringComparer.Ordinal);
-        var batch = await provider.GenerateAsync(Spec.Space, query, token);
-        token.ThrowIfCancellationRequested();
-        batch.Validate(Spec.Space, 1);
-        return (SearchVector(batch.Vectors[0], topK, attributes), batch.InputTokens);
+        var request = new VectorQuery(query, null, topK, filter);
+        var result = await SearchService.RankAsync(Index, provider, request, token);
+        return (result.Hits.ToArray(), result.Tokens);
     }
 
     /// <summary>Builds or rebuilds derived search data from current records.</summary>

@@ -10,4 +10,5 @@
   <Project Path="SealVector.Transport/SealVector.Transport.csproj" />
   <Project Path="SealVector.Models/SealVector.Models.csproj" />
   <Project Path="SealVector.Abstractions/SealVector.Abstractions.csproj" />
+  <Project Path="SealVector.Logic/SealVector.Logic.csproj" />
 </Solution>

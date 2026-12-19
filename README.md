@@ -61,7 +61,7 @@ Query    Man Utd                          →  one embedding request  →  one 2
 Rank     query vector + stored vectors    →  local cosine search    →  ranked team IDs
 ```
 
-[VectorImport](src/SealVector/Collections/VectorImport.cs) collects the labels that need vectors.
+[VectorImport](src/SealVector.Logic/Collections/VectorImport.cs) collects the labels that need vectors.
 [OpenAiProvider](src/SealVector.Embeddings/OpenAiProvider.cs) sends them to
 `POST https://api.openai.com/v1/embeddings` using an HTTP client from the host. For the two clubs
 above, the request body looks like this.
