@@ -1,3 +1,6 @@
+using SealVector;
+using SealVector.Embeddings;
+
 namespace Sports;
 
 /// <summary>Explicit experiment modes selected at the CLI boundary.</summary>
@@ -14,6 +17,21 @@ internal sealed record ExperimentPlan(bool Live, bool Compare, bool Study, bool 
 
     internal bool RequiresEmbeddings => Live || Refresh;
 
+    internal IEnumerable<VectorSpace> Spaces()
+    {
+        yield return Primary;
+        if (Compare)
+        {
+            yield return new VectorSpace(OpenAiOptions.SMALL, MEDIUM);
+            yield return new VectorSpace(OpenAiOptions.SMALL, OpenAiOptions.SMALL_WIDTH);
+            yield return new VectorSpace(OpenAiOptions.LARGE, COMPACT);
+        }
+    }
+
+    internal static VectorSpace Primary { get; } = new(OpenAiOptions.SMALL, COMPACT);
+
+    private const int COMPACT = 256;
+    private const int MEDIUM = 512;
     private const string LIVE = "--live";
     private const string COMPARE = "--compare";
     private const string STUDY = "--study";
