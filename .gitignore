@@ -429,3 +429,6 @@ FodyWeavers.xsd
 BenchmarkDotNet.Artifacts/
 artifacts/
 .env
+
+tests/test-results/
+tests/playwright-report/

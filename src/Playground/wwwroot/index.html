@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SealVector · Search Playground</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="#search"><svg width="35" height="36" viewBox="0 0 36 36" aria-hidden="true">
+    <path d="M2 10 18 2 34 10 18 18Z" fill="#67e8d2"/><path d="m2 15 16 8 16-8v6l-16 8-16-8Z" fill="#31bca4"/>
+    <path d="m2 24 16 8 16-8v4l-16 8-16-8Z" fill="#20a28e"/></svg>SealVector</a>
+  <nav><a href="#search">Search</a><a href="#collections">Collections</a></nav>
+  <span class="status"><i></i>Local server</span>
+</div></header>
+<main class="wrap">
+  <div class="heading"><h1>Search playground</h1>
+    <label class="picker">Collection <select id="collection"></select></label>
+  </div>
+  <div role="alert" hidden></div>
+  <section id="search">
+    <form class="query panel" id="query">
+      <div class="row">
+        <label class="input"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input aria-label="Query" id="text" list="labels" value="Man Utd" required autocomplete="off"></label>
+        <datalist id="labels"></datalist>
+        <label class="top">Top K <input id="k" type="number" value="5" min="1" max="100" required></label>
+        <button class="primary">Search <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="options">
+        <button id="toggle" type="button" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20"
+          stroke="currentColor" fill="white" stroke-width="1.6"><path d="M2 6h16M2 14h16"/>
+          <circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Filters</button>
+        <span id="spec"></span><span id="metric"></span>
+      </div>
+      <div hidden id="filters"></div>
+    </form>
+    <div class="results">
+      <div class="panel list">
+        <div class="summary"><h2>Nearest neighbors</h2><span id="count"></span></div>
+        <div class="column heads"><span>Rank</span><span>Record</span><span id="score">Similarity</span></div>
+        <div id="rows" aria-live="polite"></div>
+        <footer id="timing"></footer>
+      </div>
+      <aside class="panel" id="details"></aside>
+    </div>
+  </section>
+  <section id="collections" hidden>
+    <form class="panel form" id="create">
+      <h2>New collection</h2>
+      <label>Name<input name="name" pattern="[a-z][a-z0-9_-]{0,63}" placeholder="clubs" required></label>
+      <label>Model<select name="model"><option>local-trigrams</option><option>text-embedding-3-small</option>
+      <option>text-embedding-3-large</option><option>custom</option></select></label>
+      <label>Dimensions<input type="number" name="width" value="256" min="1" max="8192" required></label>
+      <label>Metric<select name="metric"><option>Cosine</option><option>Dot product</option><option>Euclidean</option></select></label>
+      <button class="primary">Create</button>
+    </form>
+    <div class="panel manage">
+      <h2 id="current"></h2><p id="settings"></p>
+      <form id="import"><label>Import JSON or CSV <input required type="file" accept=".json,.csv"></label>
+      <button>Import</button></form>
+      <p>Use id and text columns. Additional CSV columns become metadata. Imports replace matching IDs.</p>
+      <div id="records"></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/main.js"></script>
+</body></html>
