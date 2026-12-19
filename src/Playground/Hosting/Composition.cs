@@ -30,6 +30,14 @@ internal static class Composition
         services.AddSingleton<IEmbeddingProvider, SportsProvider>();
         services.AddSingleton<ISearchService, SearchService>();
         services.AddSingleton<ISportsFixtures, SportsSeed>();
-        services.AddSingleton<IVectorDatabase>(sp => sp.GetRequiredService<ISportsFixtures>().Create());
+        services.AddSingleton<IImportService, ImportService>();
+        services.AddSingleton<ICollectionAnalysis, CollectionAnalysis>();
+        services.AddSingleton<IVectorCatalog>(sp =>
+        {
+            IVectorCatalog catalog = new VectorDatabase();
+            sp.GetRequiredService<ISportsFixtures>().Populate(catalog);
+            return catalog;
+        });
+        services.AddSingleton<IIndexLookup>(sp => sp.GetRequiredService<IVectorCatalog>());
     }
 }

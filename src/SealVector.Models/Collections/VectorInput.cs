@@ -25,6 +25,11 @@ public sealed class VectorInput
         Vector = vector?.ToImmutableArray();
     }
 
+    /// <summary>Creates a record using supplied coordinates or a copy of the generated vector.</summary>
+    /// <param name="generated">Fallback coordinates for a text-only input.</param>
+    public VectorRecord Materialize(ReadOnlySpan<float> generated) =>
+        new(this, Vector ?? ImmutableArray.Create(generated));
+
     /// <summary>Gets the target key.</summary>
     public RecordId Id { get; }
 

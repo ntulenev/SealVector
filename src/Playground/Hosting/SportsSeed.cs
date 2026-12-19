@@ -10,21 +10,20 @@ namespace Playground;
 internal sealed class SportsSeed : ISportsFixtures
 {
     /// <inheritdoc/>
-    public IVectorDatabase Create()
+    public void Populate(IVectorCatalog catalog)
     {
         const string CORPUS = "corpus.json";
-        var db = new VectorDatabase();
+        ArgumentNullException.ThrowIfNull(catalog);
         using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, CORPUS));
         var sports = JsonSerializer.Deserialize<SportsData>(file, JsonSerializerOptions.Web)!;
-        Add(db, "teams", sports.Teams);
-        Add(db, "championships", sports.Championships);
-        Add(db, "players", sports.Players);
-        return db;
+        Add(catalog, "teams", sports.Teams);
+        Add(catalog, "championships", sports.Championships);
+        Add(catalog, "players", sports.Players);
     }
 
-    private static void Add(IVectorDatabase db, string name, Document[] rows)
+    private static void Add(IVectorCatalog db, string name, Document[] rows)
     {
-        var collection = db.Create(name, new CollectionSpec(Data.Space));
+        var collection = db.Create(new CollectionName(name), new CollectionSpec(Data.Space));
         collection.UpsertBatch(rows.Select(r => new VectorRecord(r.Id, r.Text, Vectors[r.Text], r.Metadata)));
     }
 

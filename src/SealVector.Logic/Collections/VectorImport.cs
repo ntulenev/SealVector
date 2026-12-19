@@ -1,11 +1,17 @@
 namespace SealVector;
 
 /// <summary>Validates supplied coordinates before resolving missing ones in input order.</summary>
-internal static class VectorImport
+public static class VectorImport
 {
-    internal static async Task<int> ApplyAsync(VectorCollection target, IEmbeddingProvider provider,
+    /// <summary>Validates and writes a mixed batch, returning provider input usage.</summary>
+    /// <param name="target">Destination index.</param>
+    /// <param name="provider">Provider for missing coordinates.</param>
+    /// <param name="inputs">Rows in write order.</param>
+    /// <param name="token">Cancels provider work.</param>
+    public static async Task<int> ApplyAsync(VectorIndex target, IEmbeddingProvider provider,
         IEnumerable<VectorInput> inputs, CancellationToken token)
     {
+        ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(inputs);
         token.ThrowIfCancellationRequested();
@@ -18,7 +24,7 @@ internal static class VectorImport
             ArgumentNullException.ThrowIfNull(row);
             if (row.Vector is { } vector)
             {
-                VectorMath.Validate(vector.AsSpan(), spec.Space.Dimensions, spec.Metric);
+                target.ValidateVector(vector.AsSpan());
             }
             else
             {
@@ -34,8 +40,7 @@ internal static class VectorImport
         token.ThrowIfCancellationRequested();
         batch.Validate(spec.Space, pending.Count);
         var index = 0;
-        var records = rows.Select(row => new VectorRecord(row, row.Vector
-            ?? [.. batch.Vectors[index++]]));
+        var records = rows.Select(row => row.Materialize(row.Vector is null ? batch.Vectors[index++] : []));
         target.UpsertBatch(records);
         return batch.InputTokens;
     }

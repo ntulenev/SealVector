@@ -49,6 +49,11 @@ public sealed class VectorIndex
         }
     }
 
+    /// <summary>Checks coordinates against this index without changing its state.</summary>
+    /// <param name="vector">Coordinates supplied by the caller.</param>
+    public void ValidateVector(ReadOnlySpan<float> vector) =>
+        VectorMath.Validate(vector, Spec.Space.Dimensions, Spec.Metric);
+
     /// <summary>Replaces the complete document with this key.</summary>
     /// <param name="row">Validated document in this collection's vector space.</param>
     public void UpsertVector(VectorRecord row) => UpsertBatch([row]);
@@ -62,7 +67,7 @@ public sealed class VectorIndex
         foreach (var row in batch)
         {
             ArgumentNullException.ThrowIfNull(row);
-            VectorMath.Validate(row.Vector.AsSpan(), Spec.Space.Dimensions, Spec.Metric);
+            ValidateVector(row.Vector.AsSpan());
         }
         lock (_gate)
         {
@@ -116,7 +121,7 @@ public sealed class VectorIndex
     public Hit[] SearchVector(ReadOnlySpan<float> query, int topK,
         IReadOnlyDictionary<string, string>? filter = null, int? probes = null, int? efSearch = null)
     {
-        VectorMath.Validate(query, Spec.Space.Dimensions, Spec.Metric);
+        ValidateVector(query);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(topK);
         lock (_gate)
         {
