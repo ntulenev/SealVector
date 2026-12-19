@@ -5,6 +5,35 @@ namespace SealVector.Tests;
 public sealed class RankingProperties
 {
     [Theory]
+    [InlineData(float.NegativeInfinity)]
+    [InlineData(float.PositiveInfinity)]
+    [InlineData(float.NaN)]
+    public void NeitherOperandMayIntroduceNonfiniteScores(float invalid)
+    {
+        float[] good = [1, 0];
+        float[] bad = [invalid, 1];
+        foreach (var metric in Enum.GetValues<DistanceMetric>())
+        {
+            var failure = Assert.Throws<ArgumentException>(() => VectorMath.Score(bad, good, metric));
+            Assert.Contains("finite", failure.Message);
+            Assert.Throws<ArgumentException>(() => SimdMath.Score(bad, good, metric));
+            Assert.Throws<ArgumentException>(() => SimdMath.Score(good, bad, metric));
+            VectorRecord[] clubs = [new("lee", "Leeds United", bad)];
+            Assert.Throws<ArgumentException>(() => FlatIndex.Search(clubs, good, 1, metric));
+        }
+    }
+
+    [Fact]
+    public void InvalidScanInputsExplainTheRequiredCorrection()
+    {
+        Assert.Throws<ArgumentNullException>(() => FlatIndex.Search(null!, [1, 0], 1));
+        var empty = Assert.Throws<ArgumentException>(() => FlatIndex.Search([], [], 1));
+        Assert.Contains("non-empty", empty.Message);
+        var zero = Assert.Throws<ArgumentException>(() => FlatIndex.Search([], [0, 0], 1));
+        Assert.Contains("nonzero", zero.Message);
+    }
+
+    [Theory]
     [InlineData(101)]
     [InlineData(371)]
     [InlineData(2026)]
