@@ -29,6 +29,27 @@ public sealed class CachedEmbeddingTests
     }
 
     [Fact]
+    public async Task ProviderBufferReuseCannotChangeAnEarlierCacheEntryAsync()
+    {
+        float[] buffer = [1, 0];
+        var provider = new StubProvider { Response = new EmbeddingBatch([buffer], 1) };
+        using var cache = new CachedEmbeddings(provider);
+        var space = new VectorSpace("football", 2);
+        await cache.GenerateBatchAsync(space, ["Leeds"], default);
+
+        buffer[0] = 0;
+        buffer[1] = 1;
+        var mixed = await cache.GenerateBatchAsync(space, ["Manchester", "Leeds"], default);
+        Assert.Equal(["Manchester"], provider.Inputs);
+        Assert.Equal([0f, 1f], mixed.Vectors[0]);
+        Assert.Equal([1f, 0f], mixed.Vectors[1]);
+
+        var repeat = await cache.GenerateBatchAsync(space, ["Leeds"], default);
+        Assert.True(repeat.CacheHit);
+        Assert.Equal([1f, 0f], repeat.Vectors[0]);
+    }
+
+    [Fact]
     public async Task LargeImportsSurviveEvictionAndSkipLongLabelsAsync()
     {
         using var cache = new CachedEmbeddings(new StubProvider());
