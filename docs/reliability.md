@@ -43,6 +43,38 @@ overflowing coordinates. Remaining mutations included null guards, cancellation,
 empty normalized labels and the sign of a token count. The later hybrid scorer
 moves label distance into Models, so compare scores on the same revision and suite.
 
+A second run verified hosted dependencies at `b95047a` and the expanded identity
+rules at `d416148`. The latter now checks dirty roster data where both sides lack
+the same attribute. It also checks that the optional review can see a sixth-ranked
+club promoted into the top five by its name.
+
+| Suite | Detected / tested | Score | Surviving changes |
+| --- | ---: | ---: | --- |
+| Ranking | 141 / 153 | 92.16% | SIMD dispatch and equal-ID comparisons |
+| Identity | 87 / 91 | 95.60% | Three review argument guards and an early cancellation check |
+| Provider | 35 / 38 | 92.11% | Null checks on space, labels and response content |
+
+Removing those provider guards still caused downstream argument failures in
+the tests. The early review check can avoid ranking on cancellation even when
+the next stage also observes cancellation. The guards remain in production.
+Each score refers to tested mutants only, with compiler failures reported
+separately by Stryker.
+
+## Hosted search checks
+
+The [smoke script](../build/verify-publish.ps1) starts a locally published Playground
+on a temporary loopback port. Run `pwsh -File build/verify-publish.ps1` for replay
+or add `-Live` with `OPENAI_API_KEY` set to allow a paid request. Neither command
+uploads a package. A live search for **Manchester Utd Football Club** put Manchester
+United first with five input tokens. Repeating the label in hybrid mode returned
+`cacheHit: true`, zero tokens and both scoring signals. The offline **Man Utd**
+replay also consumed zero tokens and did not report a live cache hit.
+
+[TelemetryTests](../src/SealVector.Tests/Playground/TelemetryTests.cs) sends a sampled
+request through the in-process host. Its test collector checks the exported trace
+and metrics for successful, failed and canceled searches, including the absence of
+the test query and collection name. Export is optional in the Playground.
+
 ## Player benchmark
 
 Run from the repository root with .NET 10. Large and stress runs are opt-in and

@@ -39,12 +39,13 @@ The illustrated badges are original examples and do not represent official club 
 
 The sparkle in the header shows that the selected collection can use OpenAI. This recording
 starts with a saved vector for **Man Utd**. Submitting **Man Un** sends the shorter label to
-`text-embedding-3-small`. Watch the signal pulse while the request runs, then look for
+`text-embedding-3-small`. On the first request, watch the signal pulse while the request runs, then look for
 **OpenAI** and **2 tokens** below the results. The server ranks the teams locally.
 
 ![A real Man Un query goes through OpenAI vectorization and returns five ranked teams](docs/live-search.gif)
 
-The animation only appears for live requests. **Saved vector** means the server reused a captured
+The animation appears after 120 ms for a possible live request. The footer confirms the source.
+**Cached vector** means a live vector was already in memory. **Saved vector** means the server reused a captured
 embedding. **Local** means it used the character model. **Supplied vector** means the search
 already had coordinates. See [offline and live runs](#offline-and-live-runs) for startup options.
 
@@ -361,6 +362,7 @@ offline host declines it. With live calls enabled, the server embeds the query a
 stored team vectors. In one live run it used two input tokens and returned Manchester United Women,
 Manchester City and Manchester United in that order. A short prefix can be ambiguous. Selecting
 **Manchester United** from the suggestions submits the full name instead.
+Repeat **Man Un** on the same live host to see **Cached vector** and zero input tokens.
 
 For arbitrary offline labels create a **local-trigrams** collection and import
 [clubs.csv](examples/clubs.csv) or [players.json](examples/players.json).
