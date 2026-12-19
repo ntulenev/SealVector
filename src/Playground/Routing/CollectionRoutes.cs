@@ -33,6 +33,23 @@ internal static class CollectionRoutes
             db.Open(name).Delete(id) ? Results.NoContent() : Results.NotFound());
         api.MapPost("/{name}/records", ImportAsync);
         api.MapPost("/{name}/search", SearchAsync);
+        api.MapGet("/{name}/projection", (string name, IVectorDatabase db) =>
+        {
+            var rows = db.Open(name).Snapshot();
+            CheckSize(rows.Length);
+            return Projection.Pca(rows);
+        });
+        api.MapGet("/{name}/benchmarks", (string name, IVectorDatabase db) =>
+        {
+            const int QUERY_LIMIT = 32;
+            const int TOP = 5;
+            var collection = db.Open(name);
+            var rows = collection.Snapshot();
+            CheckSize(rows.Length);
+            return Comparison.Run(collection.Spec, rows,
+                rows.Take(QUERY_LIMIT).Select(r => r.Vector.ToArray()).ToArray(),
+                TOP);
+        });
         app.MapGet("/api/labels", () => SportsSeed.Data.Labels);
     }
 
@@ -71,6 +88,15 @@ internal static class CollectionRoutes
         timer.Restart();
         var hits = collection.SearchVector(query, request.TopK, request.Filter, request.Probes, request.EfSearch);
         return new SearchResponse(hits, embedding, timer.Elapsed.TotalMilliseconds, batch?.InputTokens ?? 0);
+    }
+
+    private static void CheckSize(int count)
+    {
+        const int LIMIT = 2000;
+        if (count is 0 or > LIMIT)
+        {
+            throw new ArgumentException("Interactive analysis requires 1 to 2000 records.");
+        }
     }
 
     private const int MAX_WIDTH = 8192;

@@ -9,7 +9,8 @@ export function node(tag, content, className) {
 }
 const collection = $('#collection')
 let catalog, records, revision = 0
-const views = {}
+import {explore,compare} from './analysis.js'
+const views = {explorer:explore,benchmarks:compare}
 export async function api(path, method = 'GET', body) {
   const response = await fetch('/api/' + path, { method, headers: {'Content-Type':'application/json'},
     body: JSON.stringify(body) })
@@ -55,7 +56,7 @@ function inspect(row, button, query) {
   title.append(node('h3', row.text), id)
   preview.append(kit(row), title)
   const list = node('dl')
-  for (const [key, value] of Object.entries(row.metadata)) {
+  for (const [key, value] of Object.entries(row.metadata).sort()) {
     const field = node('div')
     field.append(node('dt', key),node('dd',value))
     list.append(field)
@@ -141,6 +142,7 @@ async function refresh(name = 'teams') {
 }
 async function navigate(reset = false) {
   const version = ++revision
+  window.scrollTo(0,0)
   showError()
   const page = location.hash.slice(1) || 'search'
   document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== page)
@@ -160,7 +162,7 @@ async function navigate(reset = false) {
   records = items
   const {space,metric} = info().spec
   $('#spec').textContent = space.model + '  ·  ' + space.dimensions + 'D'
-  $('#metric').textContent = ['Cosine','Dot product','Euclidean'][metric]
+  $('#metric').textContent = ['Cosine','Dot product','Euclidean'][metric] + ' · ' + ['Flat','IVF','HNSW'][info().spec.index]
   if (reset) {
     $('#text').value = department() === 'teams' ? 'Man Utd' : records[0]?.text || ''
     $('#filters').replaceChildren()
@@ -176,7 +178,7 @@ async function navigate(reset = false) {
       $('#filters').append(label)
     }
     $('#toggle').disabled = !keys.size
-    $('#toggle').textContent = 'Filters'
+    $('#toggle').lastChild.textContent = 'Filters'
     $('#filters').hidden = true
     $('#toggle').setAttribute('aria-expanded','false')
   }
@@ -199,7 +201,7 @@ action('#create', async form => {
   const data = new FormData(form)
   const name = data.get('name')
   await api('collections/' + name,'PUT',{space:{model:data.get('model'),dimensions:Number(data.get('width'))},
-    metric:form.elements.metric.selectedIndex})
+    metric:form.elements.metric.selectedIndex,index:form.elements.index.selectedIndex})
   form.reset()
   await refresh(name)
 })
@@ -217,7 +219,7 @@ $('#toggle').onclick = () => {
 }
 $('#filters').onchange = () => {
   const count = Object.keys(filters()).length
-  $('#toggle').textContent = count ? 'Filters (' + count + ')' : 'Filters'
+  $('#toggle').lastChild.textContent = count ? 'Filters (' + count + ')' : 'Filters'
   showError()
   search()
 }
