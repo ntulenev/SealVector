@@ -16,7 +16,7 @@ in the filters. On a phone, tap **Filters** to expand them. **Reset** clears all
 
 ![Search for Man Utd with five ranked clubs and a squad inspector](docs/search.png)
 
-[OpenAI walkthrough](#how-openai-turns-a-team-name-into-a-search-result) · [Worked examples](docs/guide.md) · [Measured results](docs/results.md) · [API and storage](docs/api.md) · [Mobile screenshot](docs/mobile.png)
+[Live search demo](#live-search-demo) · [Playground screenshots](#playground-screenshots) · [OpenAI walkthrough](#how-openai-turns-a-team-name-into-a-search-result) · [Worked examples](docs/guide.md) · [Measured results](docs/results.md) · [API and storage](docs/api.md)
 
 ## Search the sports catalog
 
@@ -34,6 +34,19 @@ in the filters. On a phone, tap **Filters** to expand them. **Reset** clears all
 The Playground serves its assets locally, including [Inter](src/Playground/wwwroot/fonts/LICENSE.txt)
 and [flag-icons](src/Playground/wwwroot/flags/LICENSE.txt). The stadium image is AI-generated.
 The illustrated badges are original examples and do not represent official club branding.
+
+## Live search demo
+
+The sparkle in the header shows that the selected collection can use OpenAI. This recording
+starts with a saved vector for **Man Utd**. Submitting **Man Un** sends the shorter label to
+`text-embedding-3-small`. Watch the signal pulse while the request runs, then look for
+**OpenAI** and **2 tokens** below the results. The server ranks the teams locally.
+
+![A real Man Un query goes through OpenAI vectorization and returns five ranked teams](docs/live-search.gif)
+
+The animation only appears for live requests. **Saved vector** means the server reused a captured
+embedding. **Local** means it used the character model. **Supplied vector** means the search
+already had coordinates. See [offline and live runs](#offline-and-live-runs) for startup options.
 
 ## What the first result means
 
@@ -225,6 +238,34 @@ Local model vectors and hosted embeddings belong in different collections.
 The web catalog starts from the fixtures each time and keeps edits in memory.
 The embedded snapshot API provides explicit persistence. There is no authentication,
 write-ahead log, replication, or multi-user durability guarantee.
+
+## Playground screenshots
+
+### Collections
+
+Create a collection, choose a model and index, then import team records from CSV or JSON.
+
+![Collection setup and the team catalog](docs/collections.png)
+
+### Vector explorer
+
+Select a team to compare its position in the two-dimensional projection with its neighbors
+in the original embedding space.
+
+![Manchester United and its nearest neighbors in Vector explorer](docs/explorer.png)
+
+### Benchmarks
+
+Compare recall and latency against a flat scan on the selected collection. The times below
+come from one run and will vary by machine.
+
+![Index recall, latency, build time and memory measurements](docs/benchmarks.png)
+
+### Mobile search
+
+Tap a ranked result to inspect the squad. **Back to results** returns focus to that row.
+
+<img src="docs/mobile.png" width="360" alt="Mobile team search and Manchester United squad details">
 
 ## Domain boundaries
 

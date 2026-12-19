@@ -21,6 +21,7 @@
       <a href="#benchmarks" data-icon="chart">Benchmarks</a>
     </nav>
     <span class="status">Local server</span>
+    <span id="model" hidden></span>
     <button id="shortcuts" class="plain" data-icon="keyboard" aria-label="Keyboard shortcuts"
       title="Keyboard shortcuts (?)"></button>
   </div>
@@ -73,6 +74,14 @@
         </div>
         <div class="column heads" aria-hidden="true">
           <span class="rank-label">Rank</span><span id="entity">Team</span><span id="attribute"></span><span id="score">Similarity</span>
+        </div>
+        <div id="vectorizing" hidden>
+          <div class="signal" aria-hidden="true">
+            <svg><use href="/icons.svg#spark"/></svg>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <strong>Vectorizing with OpenAI</strong>
+          <p id="vector-space"></p>
         </div>
         <div id="rows" aria-label="Ranked records" role="group"></div>
         <footer id="timing"></footer>

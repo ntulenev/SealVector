@@ -1,3 +1,6 @@
+using System.Net.Http.Json;
+
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 using SealVector.Client;
@@ -6,6 +9,38 @@ namespace SealVector.Tests;
 
 public sealed class ApiTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task EmbeddingCapabilitiesRespectHostAndVectorSpaceAsync(bool enabled)
+    {
+        await using var application = new WebApplicationFactory<Playground.PlaygroundHost>();
+        await using var factory = application.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("EnableOpenAI", enabled.ToString());
+            builder.UseSetting("OPENAI_API_KEY", "test-only");
+        });
+        using var http = factory.CreateClient();
+        var client = new VectorClient(http);
+        await client.CreateAsync("clubs", new CollectionSpec(new("text-embedding-3-small", 512)));
+        await client.CreateAsync("local", new CollectionSpec(new("local-trigrams", 256)));
+        await client.CreateAsync("custom", new CollectionSpec(new("custom", 2)));
+        const string API = "/api/collections/";
+        var response = await http.GetStringAsync(API + "teams/embedding");
+        Assert.DoesNotContain("test-only", response);
+        Assert.Equal(new EmbeddingInfo(enabled, true), await http.GetFromJsonAsync<EmbeddingInfo>(
+            API + "teams/embedding"));
+        Assert.Equal(new EmbeddingInfo(enabled, false), await http.GetFromJsonAsync<EmbeddingInfo>(
+            API + "clubs/embedding"));
+        foreach (var name in new[] { "local", "custom" })
+        {
+            Assert.Equal(new EmbeddingInfo(false, false), await http.GetFromJsonAsync<EmbeddingInfo>(
+                API + name + "/embedding"));
+        }
+        using var missing = await http.GetAsync(API + "missing/embedding");
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
     [Fact]
     public async Task HttpClientMatchesEmbeddedAndRejectsBadWidthAsync()
     {

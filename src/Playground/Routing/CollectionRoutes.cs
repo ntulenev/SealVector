@@ -1,12 +1,13 @@
 using SealVector;
 using SealVector.Client;
+using SealVector.Embeddings;
 
 namespace Playground;
 
 /// <summary>HTTP boundary for the embedded catalog and search engine.</summary>
 internal static class CollectionRoutes
 {
-    internal static void MapCollections(this WebApplication app)
+    internal static void MapCollections(this WebApplication app, bool openAiEnabled)
     {
         var api = app.MapGroup("/api/collections");
         api.MapGet("/", (IVectorCatalog db) => db.List()
@@ -26,6 +27,11 @@ internal static class CollectionRoutes
                 ? Results.Ok(new Document(row.Id, row.Text, row.Metadata, row.Vector.ToArray())) : Results.NotFound());
         api.MapGet("/{name}/records", (string name, IIndexLookup db) =>
             db.Open(new CollectionName(name)).Snapshot().Select(r => new Document(r.Id, r.Text, r.Metadata)));
+        api.MapGet("/{name}/embedding", (string name, IIndexLookup db, ICapturedEmbeddings fixtures) =>
+        {
+            var space = db.Open(new CollectionName(name)).Spec.Space;
+            return new EmbeddingInfo(openAiEnabled && OpenAiOptions.Supports(space), space == fixtures.Space);
+        });
         api.MapDelete("/{name}/record", (string name, string id, IIndexLookup db) =>
             db.Open(new CollectionName(name)).Delete(new RecordId(id))
                 ? Results.NoContent() : Results.NotFound());
