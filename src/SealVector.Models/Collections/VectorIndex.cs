@@ -3,7 +3,7 @@ using System.Collections.Immutable;
 namespace SealVector;
 
 /// <summary>
-/// Owns one vector space and serializes access to its mutable index.
+/// Owns record mutations and captures stable candidates for ranking outside the write lock.
 /// </summary>
 public sealed class VectorIndex
 {
@@ -18,6 +18,12 @@ public sealed class VectorIndex
         ArgumentNullException.ThrowIfNull(spec);
         (_probes, _width) = spec.Validate();
         Spec = spec;
+        _strategy = spec.Index switch
+        {
+            IndexType.Ivf => new IvfStrategy(_rows.Values, spec.Clusters, _probes),
+            IndexType.Hnsw => new HnswStrategy(_rows.Values, spec, _width),
+            _ => new FlatStrategy(_rows.Values)
+        };
     }
 
     /// <summary>
@@ -42,10 +48,23 @@ public sealed class VectorIndex
     /// <summary>
     /// Returns a stable snapshot of all active records.
     /// </summary>
-    public ImmutableArray<VectorRecord> Snapshot()
+    public ImmutableArray<VectorRecord> Snapshot() => Snapshot(int.MaxValue);
+
+    /// <summary>
+    /// Copies the current records only if the entire collection fits the caller's budget.
+    /// </summary>
+    /// <param name="maximum">
+    /// Largest number of records that the caller can process.
+    /// </param>
+    public ImmutableArray<VectorRecord> Snapshot(int maximum)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(maximum);
         lock (_gate)
         {
+            if (_rows.Count > maximum)
+            {
+                throw new ArgumentException($"The collection exceeds the limit of {maximum} records.");
+            }
             return [.. _rows.Values];
         }
     }
@@ -102,8 +121,7 @@ public sealed class VectorIndex
             EnsureActive();
             foreach (var row in batch)
             {
-                _ivf = null;
-                _graph?.Insert(row);
+                _strategy.Upsert(row);
                 _rows[row.Key] = row;
             }
         }
@@ -121,8 +139,7 @@ public sealed class VectorIndex
         lock (_gate)
         {
             EnsureActive();
-            _ivf = null;
-            _graph?.Delete(id);
+            _strategy.Delete(id);
             return _rows.Remove(id);
         }
     }
@@ -134,8 +151,7 @@ public sealed class VectorIndex
     {
         lock (_gate)
         {
-            _graph = Spec.Index == IndexType.Hnsw ? new HnswIndex(Spec, _rows.Values) : null;
-            _ivf = Spec.Index == IndexType.Ivf ? new IvfIndex(_rows.Values, Spec.Clusters) : null;
+            _strategy.Rebuild();
         }
     }
 
@@ -146,7 +162,7 @@ public sealed class VectorIndex
     {
         lock (_gate)
         {
-            return Spec.Index == IndexType.Ivf ? Ivf.Sizes : [];
+            return _strategy is IvfStrategy ivf ? ivf.Sizes() : [];
         }
     }
 
@@ -189,24 +205,12 @@ public sealed class VectorIndex
     {
         ArgumentNullException.ThrowIfNull(limits);
         ValidateVector(query);
-        var topK = limits.Results;
+        IEnumerable<VectorRecord> candidates;
         lock (_gate)
         {
-            IEnumerable<VectorRecord> rows = Spec.Index switch
-            {
-                IndexType.Ivf => Ivf.Probe(query, limits.Probes ?? _probes),
-                IndexType.Hnsw => (_graph ??= new HnswIndex(Spec, _rows.Values))
-                    .Probe(query, (limits.Width ?? _width).ForResults(topK)),
-                _ => _rows.Values
-            };
-            var hits = FlatIndex.Rank(ApplyFilter(rows, filter), query, topK, Spec.Metric);
-            if (Spec.Index == IndexType.Hnsw && hits.Length < Math.Min(topK.Value, _rows.Count))
-            {
-                // A narrow frontier can be exhausted by tombstones or filter conflicts.
-                return FlatIndex.Rank(ApplyFilter(_rows.Values, filter), query, topK, Spec.Metric);
-            }
-            return hits;
+            candidates = _strategy.Candidates(query, limits, filter);
         }
+        return FlatIndex.Rank(candidates, query, limits.Results, Spec.Metric);
     }
 
     /// <summary>
@@ -228,11 +232,6 @@ public sealed class VectorIndex
         }
     }
 
-    private static IEnumerable<VectorRecord> ApplyFilter(IEnumerable<VectorRecord> rows,
-        IReadOnlyDictionary<string, string>? filter) =>
-        filter is not { Count: > 0 } ? rows
-            : rows.Where(r => filter.All(p => r.Metadata.TryGetValue(p.Key, out var value) && value == p.Value));
-
     // Restoration runs on a private, newly loaded index before publication.
     /// <summary>
     /// Restores the inverted lists that refer to the current record snapshot.
@@ -241,7 +240,7 @@ public sealed class VectorIndex
     /// Saved centroids and record positions for each partition.
     /// </param>
     internal void RestorePartitions(IReadOnlyList<InvertedList> lists) =>
-        _ivf = new IvfIndex(Spec, Snapshot(), lists);
+        _strategy = new IvfStrategy(_rows.Values, Spec.Clusters, _probes, new IvfIndex(Spec, Snapshot(), lists));
 
     /// <summary>
     /// Restores graph connectivity from vertices ordered like the current record snapshot.
@@ -250,15 +249,12 @@ public sealed class VectorIndex
     /// Saved graph levels and links in snapshot order.
     /// </param>
     internal void RestoreGraph(IReadOnlyList<VertexLinks> vertices) =>
-        _graph = new HnswIndex(Spec, Snapshot(), vertices);
-
-    private IvfIndex Ivf => _ivf ??= new IvfIndex(_rows.Values, Spec.Clusters);
+        _strategy = new HnswStrategy(_rows.Values, Spec, _width, new HnswIndex(Spec, Snapshot(), vertices));
 
     private bool _detached;
     private readonly ProbeCount _probes;
     private readonly SearchWidth _width;
-    private HnswIndex? _graph;
-    private IvfIndex? _ivf;
+    private IIndexStrategy _strategy;
     private readonly Lock _gate = new();
     private readonly Dictionary<RecordId, VectorRecord> _rows = [];
 }

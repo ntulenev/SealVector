@@ -6,7 +6,10 @@ A collection fixes its model, dimension, metric and index. Use names matching
 `[a-z][a-z0-9_-]{0,63}`. Record keys are ordinal, case-sensitive, nonblank strings.
 Upserts replace the entire record. Imports validate all vectors before committing.
 The final occurrence of a duplicate ID wins. Reads return immutable documents.
-Concurrent reads and mutations take a per-collection lock. Embedding happens outside that lock.
+Each collection locks mutations and candidate selection. Flat searches reuse a frozen snapshot until
+a write invalidates it. IVF searches retain their partitions and HNSW captures matching records before
+releasing the lock. Embedding and final ranking run outside the lock. Interactive analysis checks
+the 2,000-record limit under the same lock before allocating its snapshot.
 Dropping a collection closes its existing handles to writes. An in-flight import that loses
 its collection fails with a conflict, even if a new collection now has the same name.
 Previously acquired handles can still read the detached data.
