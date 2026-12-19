@@ -85,5 +85,6 @@ write-ahead log, replication, or multi-user durability guarantee.
 | [Rules](src/Rules) | Shared Roslyn errors, adapted from SimpleAgent |
 | [SealVector.Tests](src/SealVector.Tests) | xUnit correctness, storage, mapping and API tests |
 
+Start with [the architecture guide](docs/architecture.md) and [repository instructions](AGENTS.md).
 See [verification instructions](docs/api.md#verification) for analyzer probes, Playwright and a published-server smoke test.
 Released under the [MIT license](LICENSE).

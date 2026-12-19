@@ -1,0 +1,84 @@
+# Working on SealVector
+
+This guide applies to the whole repository, including tools and tests. Use English for code,
+documentation, screenshots and commit messages. Use teams, championships and players for examples.
+
+## Before editing
+
+- Follow one user action from the SDK, HTTP route or CLI through the relevant service and its tests.
+  Read [the architecture guide](docs/architecture.md) and a neighboring implementation.
+- Check [the editor settings](src/.editorconfig), [build defaults](src/Directory.Build.props)
+  and [shared targets](src/Directory.Build.targets). Put package versions in
+  [Directory.Packages.props](src/Directory.Packages.props). Reference them without versions.
+- Preserve the public .NET API, HTTP shapes, CLI flags, configuration keys and defaults, snapshot
+  versions and replay formats. Document intentional changes and test existing consumers or old inputs.
+- Keep focused changes on separate `feature/*` branches. For a requested release, merge into
+  `main` with merge commits, align the package version and annotated `vMAJOR.MINOR.PATCH` tag,
+  push the branches and tag, and verify CI. Keep secrets and local caches out of Git.
+
+## Where code belongs
+
+- Group related domain values, entities and rules by responsibility under `src/SealVector`.
+  Preserve namespaces and public contracts when reorganizing folders. Keep the engine independent
+  of hosts, SDKs and provider packages. Keep file access in `Storage`.
+- Check [ProjectBoundaryTests](src/SealVector.Tests/Architecture/ProjectBoundaryTests.cs) before
+  adding a dependency. Update the dependency table, tests and rationale together when a boundary changes.
+- Parse external input once at the boundary. Use `CollectionName`, `RecordId` and `VectorSpace`
+  to preserve identity. Use immutable snapshots for retained state. Give consumers the narrowest
+  collection contract they need. Keep index mutations behind operations on the owning type.
+- Keep wire records in `SealVector.Transport`, HTTP client logic in `SealVector.Client` and provider
+  protocol details in adapters. Routes map and validate inputs, delegate work and translate results.
+  Put ranking and matching decisions in the engine or the appropriate application service.
+- Pass cancellation to the underlying operation, including reads and provider calls. Distinguish
+  missing data from malformed data. Validate supplied vectors before spending tokens and validate
+  provider output before writes. Keep model and width consistent across a collection.
+- Treat AI answers as untrusted input. Never send expected answers to the reviewer. Reject any ID
+  outside the compatible shortlist. Preserve abstention as an explicit outcome.
+
+## Dependencies and configuration
+
+- Inject service interfaces through explicit constructors. Register and resolve by interface, even
+  for a single implementation. Construct registered services at composition, in DI callbacks or in
+  a dedicated factory returning the interface. Models, requests and results are values.
+- Guard required references before use with `ArgumentNullException.ThrowIfNull` or a stronger
+  applicable guard. Pass required `ILogger` or `ILogger<T>` explicitly when logging. Guard the
+  logger before work or storage, in the receiving constructor for a delegated call.
+  Use `GetRequiredService` for manual construction and an explicit test logger in tests.
+  Never use optional or nullable loggers, `NullLogger`, `NullLogger<T>` or `NullLoggerFactory`.
+- Read environment variables and `IConfiguration`, select sections and bind settings only in each
+  host's `Hosting/Composition.cs`. Set `CompositionType` to the fully qualified type. Define each key
+  once. Validate every `AddOptions<T>()` registration and chain `ValidateOnStart()`. Require
+  `IOptions<T>` in services. Pass typed values to domain code. Respect client and catalog lifetimes.
+
+## C# and XML documentation
+
+- Use UTF-8, LF, four spaces, Allman braces and file-scoped namespaces with usings above them.
+  Keep C# lines within `max_line_length` (120 here), including strings, comments and test fixtures.
+- Declare one handwritten type per file, including delegates and test helpers. Reserve `partial`
+  for generated companions. Prefer `internal` for host details and `sealed` for standalone classes.
+- Prefix interfaces with `I`, suffix asynchronous operations with `Async`, use `_camelCase` for
+  private fields and `UPPER_SNAKE_CASE` for constant fields. Place constructors, methods and properties
+  before constants and fields, including in tests. Preserve field initialization order.
+- Name behavioral numbers, characters, protocol keys and diagnostic codes by purpose. Reuse API
+  constants and derive related values. Prefer `const` for fixed values and `readonly` for runtime
+  values. A named local is enough inside one method. Keep test inputs and expected results literal.
+  Name delays, timeouts and cancellation deadlines in tests.
+- Outside test projects, document every handwritten type at every visibility and every public method
+  and constructor, including those on internal types. Document the externally visible API. Write a
+  meaningful English `<summary>` or use `<inheritdoc/>` for inherited contracts.
+- Supply a nonempty `<param>` for each parameter using its exact declared name, including primary
+  constructors. Align `///` with the declaration. Place opening and closing tags of multiline
+  elements on separate lines.
+
+## Verification
+
+- Cover success and failure through the affected entry point. Use typed doubles, malformed responses,
+  and offline fixtures. Compare approximate results to a flat scan. Verify a failed import leaves
+  the collection unchanged. Keep real API access explicit and separate from CI.
+- Run the [verification commands](docs/api.md#verification) from the repository root. Check any
+  regenerated screenshots before committing. Report results and anything that could not run.
+- Fix diagnostics at their source. When changing a rule, add passing and failing cases to
+  [verify-rules.ps1](build/verify-rules.ps1) and update the
+  [diagnostic reference](docs/architecture.md#roslyn-diagnostics) and analyzer release file.
+  Exclude generated code. Keep XML documentation enabled centrally and the `IsTestProject=true`
+  exemption in the shared targets after project properties are evaluated.

@@ -1,0 +1,90 @@
+using System.Reflection;
+using System.Xml.Linq;
+
+namespace SealVector.Tests;
+
+[Trait("Category", "Architecture")]
+public sealed class ProjectBoundaryTests
+{
+    [Fact]
+    public void EveryProjectHasExplicitDependencyAndPackageBoundaries()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root != null && !File.Exists(Path.Combine(root.FullName, SOLUTION)))
+        {
+            root = root.Parent;
+        }
+
+        Assert.NotNull(root);
+        var solution = XDocument.Load(Path.Combine(root.FullName, SOLUTION));
+        var entries = solution.Descendants("Project").Select(item => item.Attribute("Path")!.Value);
+        var projects = root.EnumerateDirectories().SelectMany(d => d.EnumerateFiles("*.csproj"))
+            .ToDictionary(file => Path.GetFileNameWithoutExtension(file.Name));
+        Assert.Equal(_boundaries.Keys.Order(), projects.Keys.Order());
+        Assert.Equal(projects.Values.Select(file => Path.GetRelativePath(root.FullName, file.FullName)
+            .Replace('\\', '/')).Order(), entries.Order());
+
+        var versions = XDocument.Load(Path.Combine(root.FullName, "Directory.Packages.props"));
+        var packages = versions.Descendants("PackageVersion").Select(Include).ToHashSet();
+        foreach (var (name, file) in projects)
+        {
+            var (allowed, dependencies) = _boundaries[name];
+            var project = XDocument.Load(file.FullName);
+            foreach (var item in project.Descendants("ProjectReference"))
+            {
+                var path = Path.GetFullPath(Include(item), file.DirectoryName!);
+                var target = Path.GetFileNameWithoutExtension(path);
+                Assert.Contains(target, allowed);
+                Assert.Equal(projects[target].FullName, path);
+            }
+
+            foreach (var item in project.Descendants("PackageReference"))
+            {
+                Assert.Contains(Include(item), dependencies);
+                Assert.Contains(Include(item), packages);
+                Assert.DoesNotContain(item.Attributes(), a => a.Name.LocalName is "Version" or "VersionOverride");
+                Assert.DoesNotContain(item.Elements(), e => e.Name.LocalName is "Version" or "VersionOverride");
+            }
+        }
+    }
+
+    [Fact]
+    public void CompiledReferencesStayInsideTheSameBoundaries()
+    {
+        foreach (var (name, boundary) in _boundaries)
+        {
+            // Neither the compiler plug-in nor the benchmark executable is loaded by the test host.
+            if (name is "Rules" or "Benchmarks")
+            {
+                continue;
+            }
+
+            var references = Assembly.Load(name).GetReferencedAssemblies().Select(reference => reference.Name!);
+            foreach (var target in references.Where(_boundaries.ContainsKey))
+            {
+                Assert.Contains(target, boundary.Projects);
+            }
+        }
+    }
+
+    private static string Include(XElement element) => element.Attribute("Include")!.Value;
+
+    private const string SOLUTION = "SealVector.slnx";
+    private const string CORE = "SealVector";
+    private const string TRANSPORT = "SealVector.Transport";
+    private const string EMBEDDINGS = "SealVector.Embeddings";
+    private const string CLIENT = "SealVector.Client";
+    private static readonly Dictionary<string, (string[] Projects, string[] Packages)> _boundaries = new()
+    {
+        [CORE] = ([], []),
+        [TRANSPORT] = ([CORE], []),
+        [CLIENT] = ([CORE, TRANSPORT], []),
+        [EMBEDDINGS] = ([CORE], ["Microsoft.Extensions.Http", "Microsoft.Extensions.Options"]),
+        ["Playground"] = ([CORE, TRANSPORT, EMBEDDINGS], []),
+        ["Sports"] = ([CORE, EMBEDDINGS], ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting"]),
+        ["Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
+        ["Benchmarks"] = ([CORE], ["BenchmarkDotNet"]),
+        ["SealVector.Tests"] = ([CORE, TRANSPORT, EMBEDDINGS, CLIENT, "Playground", "Sports"],
+            ["Microsoft.AspNetCore.Mvc.Testing", "Microsoft.NET.Test.Sdk", "xunit", "xunit.runner.visualstudio"])
+    };
+}

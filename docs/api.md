@@ -23,6 +23,25 @@ and token usage. A custom provider can run entirely offline. For an OpenAI examp
 Use raw vector operations without provider registration. Store raw vectors from the
 same embedding space as the collection.
 
+### Mixed imports in 1.1
+
+Use `UpsertBatchAsync` when some teams already have coordinates. In this example `provider` implements
+`IEmbeddingProvider`, and `united` is a 256-dimensional vector from the collection's model.
+
+```csharp
+VectorInput[] clubs =
+[
+    new(new RecordId("mun"), "Manchester United", vector: united),
+    new(new RecordId("lee"), "Leeds United")
+];
+int inputTokens = await teams.UpsertBatchAsync(provider, clubs);
+```
+
+Only Leeds United needs embedding. An invalid supplied vector rejects the batch before a provider
+call. The SDK and embedded lookup and delete operations now reject invalid collection names and
+blank record IDs with an argument error. A well-formed key that is absent retains its usual
+missing-record behavior.
+
 ## Local HTTP server
 
 Run `dotnet run --project src/Playground -- --urls http://127.0.0.1:5274`.
@@ -128,6 +147,8 @@ The embedding adapter depends on the core. The Roslyn project remains a private 
 ```sh
 dotnet build src -c Release
 dotnet test src/SealVector.Tests -c Release --no-build
+dotnet format src/SealVector.slnx whitespace --verify-no-changes --no-restore
+dotnet run -c Release --no-build --project src/Sports -- --compare --study
 pwsh -File build/verify-rules.ps1
 pwsh -File build/verify-publish.ps1
 cd tests
@@ -144,4 +165,4 @@ The analyzer targets netstandard2.0. Shared targets add it after evaluating `IsT
 A bootstrap compilation lets the project analyze itself. Tests retain the dependency,
 ordering and single-type rules. They allow undocumented declarations and literal test data.
 Keep raw configuration in `Hosting/Composition.cs`. Validate options on startup. See
-[diagnostics](../src/Rules/AnalyzerReleases.Shipped.md) for all rule IDs.
+[the architecture guide](architecture.md#roslyn-diagnostics) for all rule IDs.

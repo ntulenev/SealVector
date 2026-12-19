@@ -1,0 +1,112 @@
+# Architecture
+
+SealVector is an embedded .NET engine with two applications. The Playground hosts an in-memory
+catalog over HTTP. Sports measures ranking and entity resolution against a labeled dataset.
+Both can run offline. The engine can run in a third application without either host.
+
+## Dependency map
+
+The table lists permitted direct runtime project references. The shared build imports also attach
+`Rules` as a private analyzer. [ProjectBoundaryTests](../src/SealVector.Tests/Architecture/ProjectBoundaryTests.cs)
+check the solution, project files, package allowlists and references in assemblies loaded by the tests.
+
+| Project | May reference | Owns |
+| --- | --- | --- |
+| SealVector | None | Collections, math, search, analysis, snapshots and provider contracts |
+| SealVector.Transport | SealVector | HTTP request and response records |
+| SealVector.Client | SealVector, Transport | HTTP paths, serialization and client calls |
+| SealVector.Embeddings | SealVector | OpenAI embedding requests and indexed response decoding |
+| Playground | SealVector, Transport, Embeddings | Web composition, routes, search coordination and UI |
+| Sports | SealVector, Embeddings | Sports rules, scoring, replay storage and optional review |
+| Benchmarks | SealVector | BenchmarkDotNet harness |
+| Rules | None | Compile-time checks |
+| SealVector.Tests | SealVector, Transport, Client, Embeddings, Playground, Sports | Offline tests and architecture checks |
+
+Transport, Client and Embeddings refer to their respective SealVector packages.
+The engine and transport have no external package dependencies. The client and server both
+reference Transport. The version 1.1 SDK forwards `Document`, `CollectionInfo`, `SearchRequest`
+and `SearchResponse` to their new assembly for existing callers. Their namespace remains
+`SealVector.Client`. Deploy the new transport library with the client. NuGet resolves it transitively.
+
+## How a team reaches the index
+
+1. [CollectionRoutes](../src/Playground/Routing/CollectionRoutes.cs) converts each wire document to
+   a `VectorInput`. The catalog validates the collection name. Record IDs compare ordinally.
+   The input takes a snapshot of coordinates and metadata before the first asynchronous call.
+2. [VectorImport](../src/SealVector/Collections/VectorImport.cs) validates the full batch against
+   the collection's space and metric. Only rows without coordinates require embedding.
+3. [SportsProvider](../src/Playground/Embedding/SportsProvider.cs) routes local trigrams separately.
+   For a hosted model, it copies captured vectors, requests just the missing labels and places each
+   answer back at the original position. Offline mode refuses misses. The decoder checks provider
+   positions, vector count, width and finite values.
+4. The collection validates the assembled records before acquiring its write lock. No provider
+   call holds the lock. The last write for a duplicate ID wins. A rejected request or malformed
+   embedding batch leaves the collection unchanged.
+
+For example, import a captured `Man Utd`, a new team label and a player with explicit coordinates.
+Only the new label needs the hosted provider. An invalid player vector rejects the entire import
+before that request. [ImportTests](../src/SealVector.Tests/ImportTests.cs) exercise these cases.
+
+[SearchService](../src/Playground/Search/SearchService.cs) accepts a validated query and separates
+embedding time from index time. Explicit vector searches bypass embedding. The HTTP boundary maps
+the result back to a wire record. Compare IVF and HNSW against the exact flat scan with the same
+metric and filter. HNSW keeps tombstones traversable until rebuild. Adjacency spans are valid only
+until the next mutation of their layer.
+
+## Storage and replay
+
+[SnapshotStore](../src/SealVector/Storage/SnapshotStore.cs) owns the files and publishes the manifest
+last. Indexes encode their own derived structures through supplied binary readers and writers.
+See [the API guide](api.md) for the file format and recovery limits.
+
+The Sports host injects `ISportsStore`. A local cache takes precedence over bundled compressed
+fixtures. A mismatched cache fails explicitly. Reads verify the model, width, ordered labels and
+batch shape. Translated labels stay private, so the extra replay checks their count and dimensions.
+Refresh it when translations change. A temporary file protects the previous cache during writes.
+
+[Review](../src/Sports/Matching/Review.cs) first applies deterministic identity rules. It offers
+only compatible candidates from the top five to `ITeamReviewer` for unresolved cases. The chat
+adapter serializes the incoming label, attributes and candidate IDs and names. The expected ID
+stays with evaluation. An unknown ID or abstention leaves the case unresolved.
+
+## Roslyn diagnostics
+
+[Rules](../src/Rules) targets .NET Standard 2.0. A bootstrap build checks the analyzer itself.
+[Directory.Build.targets](../src/Directory.Build.targets) exposes project properties to Roslyn,
+including the exact composition type and test flag. Diagnostics are errors. Generated code is
+excluded. Compiler XML checks complement the handwritten declaration rules.
+
+| ID | What the build checks |
+| --- | --- |
+| SV001 | Meaningful summary or inherited documentation on required declarations |
+| SV002 | Each parameter documented once by its actual name |
+| SV003 | Aligned XML comments, multiline tag placement and XML width |
+| SV004 | Raw settings confined to host composition, required options and startup validation |
+| SV005 | Required, guarded loggers and no null logger implementations |
+| SV006 | Fields and constants after properties, constructors and methods |
+| SV007 | Named numeric and character limits, configuration keys, delays and test deadlines |
+| SV008 | One handwritten type per source file, including nested types |
+| SV009 | Interface-based service registration and resolution |
+| SV010 | Configured C# line width, including tests |
+| SV011 | Async suffix on task, value task and async stream operations |
+| SV012 | Guard required dependencies and public arguments before use |
+| SV013 | Inject the service contract in constructors |
+| SV014 | Narrow mutable collection contracts and protect retained storage |
+| SV015 | Name repeated JSON fields and shared protocol values |
+| SV016 | Allow partial types with a generated companion |
+| SV017 | Construct registered services at composition or in factories |
+| SV018 | Keep direct infrastructure calls out of Transport and the engine outside Storage |
+| SV019 | Name application diagnostic codes |
+| SV020 | Keep file, network, JSON and provider calls out of Sports/Matching and Playground/Search |
+| SV021 | Cancel a supported asynchronous text read directly |
+
+SV014 keeps the published array signatures for `IVectorDatabase.Names()`, `EmbeddingBatch.Vectors`,
+`Measurement.Lists`, `Document.Vector`, `SearchRequest.Vector` and `SearchResponse.Hits`.
+Treat these as caller-owned buffers. Snapshot the contents before retaining them.
+For new contracts prefer read-only inputs and immutable saved values.
+
+Tests are exempt from XML and ordinary literal rules. They retain checks such as logger safety,
+async naming, member order, line width and named deadlines. The
+[probe script](../build/verify-rules.ps1) compiles temporary good and bad inputs with the actual
+project imports and checks the diagnostic IDs. Run it separately from other builds in the same
+checkout. See [verification](api.md#verification) for the full sequence.
