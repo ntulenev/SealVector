@@ -1,6 +1,3 @@
-using SealVector;
-using SealVector.Embeddings;
-
 namespace Sports;
 
 /// <summary>
@@ -44,27 +41,6 @@ internal sealed record ExperimentPlan(bool Live, bool Compare, bool Study, bool 
     /// </summary>
     internal bool RequiresEmbeddings => Live || Refresh;
 
-    /// <summary>
-    /// Enumerates the embedding spaces selected for comparison.
-    /// </summary>
-    internal IEnumerable<VectorSpace> Spaces()
-    {
-        yield return Primary;
-        if (Compare)
-        {
-            yield return new VectorSpace(OpenAiOptions.SMALL, MEDIUM);
-            yield return new VectorSpace(OpenAiOptions.SMALL, OpenAiOptions.SMALL_WIDTH);
-            yield return new VectorSpace(OpenAiOptions.LARGE, COMPACT);
-        }
-    }
-
-    /// <summary>
-    /// Gets the compact embedding space used for the default sports replay.
-    /// </summary>
-    internal static VectorSpace Primary { get; } = new(OpenAiOptions.SMALL, COMPACT);
-
-    private const int COMPACT = 256;
-    private const int MEDIUM = 512;
     private const string HYBRID = "--hybrid";
     private const string LIVE = "--live";
     private const string COMPARE = "--compare";

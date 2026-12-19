@@ -32,25 +32,32 @@ internal static class Study
     /// <param name="batch">
     /// Embedding results for the additional study labels.
     /// </param>
-    internal static void Extras(Corpus corpus, IReadOnlyList<VectorRecord> teams, int inputCount, EmbeddingBatch batch)
+    /// <param name="report">
+    /// Presentation destination for the computed results.
+    /// </param>
+    internal static void Extras(Corpus corpus, IReadOnlyList<VectorRecord> teams, int inputCount,
+        EmbeddingBatch batch, IExperimentReport report)
     {
-        Console.WriteLine($"Context and translation tokens {batch.InputTokens}");
+        report.Context(batch.InputTokens);
         var vectors = batch.Vectors;
         var contextual = teams.Select((t, i) => new VectorRecord(t.Id, t.Text, vectors[i])).ToArray();
         Evaluation.Ranks("With context", corpus.Queries, vectors[teams.Count..inputCount]
-            .Select(q => FlatIndex.Search(contextual, q, Evaluation.K)).ToArray());
+            .Select(q => FlatIndex.Search(contextual, q, Evaluation.K)).ToArray(), report);
         var other = teams.Select((t, i) => new VectorRecord(t.Id, t.Text, vectors[i + inputCount])).ToArray();
         var expected = corpus.Teams.Select(t => new Example(new TeamLabel(t.Text, t.Squad), t.Id)).ToArray();
         Evaluation.Ranks("English to translated", expected,
-            teams.Select(t => FlatIndex.Search(other, t.Vector.AsSpan(), Evaluation.K)).ToArray());
+            teams.Select(t => FlatIndex.Search(other, t.Vector.AsSpan(), Evaluation.K)).ToArray(), report);
         Evaluation.Ranks("Translated to English", expected,
-            other.Select(t => FlatIndex.Search(teams, t.Vector.AsSpan(), Evaluation.K)).ToArray());
+            other.Select(t => FlatIndex.Search(teams, t.Vector.AsSpan(), Evaluation.K)).ToArray(), report);
     }
 
     /// <summary>
     /// Benchmarks index strategies on reproducible synthetic player features.
     /// </summary>
-    internal static void Synthetic()
+    /// <param name="report">
+    /// Presentation destination for the computed results.
+    /// </param>
+    internal static void Synthetic(IExperimentReport report)
     {
         const int COUNT = 1000;
         const int WIDTH = 64;
@@ -65,8 +72,8 @@ internal static class Study
         var players = Enumerable.Range(0, COUNT)
             .Select(i => new VectorRecord($"player-{i}", $"Player {i}", Features())).ToArray();
         var queries = Enumerable.Range(0, QUERIES).Select(_ => Features()).ToArray();
-        Console.WriteLine($"Synthetic player features: {COUNT} x {WIDTH}, {QUERIES} queries, seed {SEED}");
-        Indexes(new VectorSpace("synthetic", WIDTH), players, queries);
+        report.Synthetic(COUNT, WIDTH, QUERIES, SEED);
+        Indexes(new VectorSpace("synthetic", WIDTH), players, queries, report);
     }
 
     /// <summary>
@@ -81,16 +88,13 @@ internal static class Study
     /// <param name="queries">
     /// Query vectors aligned with the evaluation cases.
     /// </param>
-    internal static void Indexes(VectorSpace space, VectorRecord[] teams, float[][] queries)
+    /// <param name="report">
+    /// Presentation destination for the computed results.
+    /// </param>
+    internal static void Indexes(VectorSpace space, VectorRecord[] teams, float[][] queries,
+        IExperimentReport report)
     {
-        Console.WriteLine("Variant | recall | p50 us | p95 us | vector bytes | build allocated | build ms");
-        var results = Comparison.Run(new CollectionSpec(space), teams, queries, Evaluation.K);
-        foreach (var m in results)
-        {
-            Console.WriteLine($"{m.Variant} | {m.Recall:F4} | {m.P50Us:F2} | {m.P95Us:F2} | " +
-                $"{m.PayloadBytes} | {m.BuildAllocated} | {m.BuildMs:F3}");
-        }
-        Console.WriteLine($"Partition sizes: {string.Join(", ", results.First(m => m.Lists.Length > 0).Lists)}");
+        report.Measurements(Comparison.Run(new CollectionSpec(space), teams, queries, Evaluation.K));
         var map = Projection.Pca(teams).Select(p => new VectorRecord(p.Id, p.Id, [(float)p.X, (float)p.Y])).ToArray();
         var recall = teams.Zip(map).Average(p =>
         {
@@ -98,7 +102,7 @@ internal static class Study
             var projected = Nearest(map, p.Second);
             return projected.Intersect(truth).Count() / (double)Evaluation.K;
         });
-        Console.WriteLine($"2D Euclidean recall against original Euclidean: {recall:F4}");
+        report.Projection(recall);
     }
 
     private static string[] Nearest(VectorRecord[] rows, VectorRecord item) =>

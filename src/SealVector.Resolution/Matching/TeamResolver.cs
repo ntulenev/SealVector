@@ -39,10 +39,7 @@ internal sealed class TeamResolver : ITeamResolution
         {
             throw new InvalidOperationException("Chat review is disabled for this host.");
         }
-        const string MUNICH = "Bayern München";
-        const string REPLAY_LABEL = "Bayern Muenchen";
-        var text = source.Text.Equals(MUNICH, StringComparison.OrdinalIgnoreCase) ? REPLAY_LABEL : source.Text;
-        var query = new VectorQuery(text, null, LIMIT) { Hybrid = true };
+        var query = new VectorQuery(source.Text, null, LIMIT) { Hybrid = true };
         var ranked = await _search.SearchAsync(_teams, query, token);
         var attributes = source.Squad.Attributes();
         var candidates = ranked.Hits.Select(hit => new TeamCandidate(hit, IdentityRules.Compatible(source, hit),

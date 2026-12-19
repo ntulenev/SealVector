@@ -35,7 +35,7 @@ internal static class ReviewReport
     /// </param>
     internal static async Task RunAsync(ITeamReviewer reviewer, IReadOnlyList<Example> cases,
         IReadOnlyList<VectorRecord> teams,
-        float[][] queries, TextWriter report, CancellationToken token, bool hybrid = false)
+        float[][] queries, IExperimentReport report, CancellationToken token, bool hybrid = false)
     {
         var decisions = new TeamId?[queries.Length];
         long input = 0, output = 0;
@@ -56,10 +56,10 @@ internal static class ReviewReport
             {
                 input += decision.InputTokens;
                 output += decision.OutputTokens;
-                report.WriteLine($"Review {source.Text} -> {decision.Team?.Value ?? "defer"}");
+                report.Review(source, decision.Team);
             }
         }
-        report.WriteLine($"Review tokens {input} in, {output} out. Wall time {timer.Elapsed.TotalSeconds:F2} s");
+        report.Usage(input, output, timer.Elapsed);
         Evaluation.Decisions("Rules with review", cases, decisions, report);
     }
 }

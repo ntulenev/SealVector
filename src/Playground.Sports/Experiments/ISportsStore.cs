@@ -44,8 +44,14 @@ internal interface ISportsStore
     /// <summary>
     /// Publishes a complete batch after validating its shape.
     /// </summary>
-    /// <param name="replay">
-    /// Submitted labels, model and provider response.
+    /// <param name="space">
+    /// Vector space used to generate the batch.
+    /// </param>
+    /// <param name="labels">
+    /// Public input labels in order, excluding private translations.
+    /// </param>
+    /// <param name="batch">
+    /// Generated vectors and original provider usage.
     /// </param>
     /// <param name="translations">
     /// Additional translation vectors, excluded from the public labels.
@@ -53,5 +59,6 @@ internal interface ISportsStore
     /// <param name="token">
     /// Cancels the pending write.
     /// </param>
-    Task SaveAsync(Replay replay, int translations, CancellationToken token);
+    Task SaveAsync(VectorSpace space, IReadOnlyList<string> labels, EmbeddingBatch batch, int translations,
+        CancellationToken token);
 }
