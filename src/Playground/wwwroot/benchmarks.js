@@ -90,6 +90,9 @@ export async function compare(base, records, choice = defaultIndex, order = 'ori
     }
   }
   const comparison = compareFlat(rows,choice,drawRows)
+  if (!rows.some(row => row.variant === 'Packed · Half')) {
+    comparison.append(node('p','Half precision unavailable for these vectors. Try Float32 or Int8.','caption'))
+  }
   sort.onchange = () => drawRows(rows.find(row => row.variant === choice))
   run.onclick = () => compare(base,records,choice,sort.value).catch(showError)
   const scroll = node('div',null,'scroll')
