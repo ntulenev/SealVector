@@ -73,6 +73,30 @@ public sealed class ProjectBoundaryTests
         }
     }
 
+    [Fact]
+    public void HttpPayloadsContainOnlyTransportAndFrameworkTypes()
+    {
+        var payloads = Assembly.Load(ROUTES).GetTypes().Where(t => t.Namespace == "Playground.Routing.Transport");
+        Assert.NotEmpty(payloads);
+        foreach (var payload in payloads)
+        {
+            foreach (var property in payload.GetProperties())
+            {
+                Check(property.PropertyType);
+            }
+        }
+
+        static void Check(Type type)
+        {
+            Assert.True(type.Assembly.GetName().Name == ROUTES || type.Namespace!.StartsWith("System",
+                StringComparison.Ordinal), type.FullName);
+            foreach (var argument in type.GetGenericArguments())
+            {
+                Check(argument);
+            }
+        }
+    }
+
     private static string Include(XElement element) => element.Attribute("Include")!.Value;
 
     private const string SOLUTION = "SealVector.slnx";
@@ -84,6 +108,9 @@ public sealed class ProjectBoundaryTests
     private const string TRANSPORT = "SealVector.Transport";
     private const string EMBEDDINGS = "SealVector.Embeddings";
     private const string RESOLUTION = "SealVector.Resolution";
+    private const string CONTRACTS = "SealVector.Resolution.Contracts";
+    private const string ROUTES = "Playground.Routing";
+    private const string ADAPTERS = "Playground.Infrastructure";
     private const string CLIENT = "SealVector.Client";
     private static readonly Dictionary<string, (string[] Projects, string[] Packages)> _boundaries = new()
     {
@@ -95,15 +122,18 @@ public sealed class ProjectBoundaryTests
         [TRANSPORT] = ([MODELS], []),
         [CLIENT] = ([CORE, MODELS, TRANSPORT], []),
         [EMBEDDINGS] = ([CORE, MODELS, PORTS], ["Microsoft.Extensions.Http", "Microsoft.Extensions.Options"]),
-        [RESOLUTION] = ([MODELS, PORTS, EMBEDDINGS], ["Microsoft.Extensions.AI.OpenAI"]),
-        ["Playground"] = ([CORE, MODELS, PORTS, LOGIC, TRANSPORT, EMBEDDINGS, RESOLUTION],
+        [CONTRACTS] = ([MODELS], []),
+        [ROUTES] = ([MODELS, PORTS, TRANSPORT, CONTRACTS], []),
+        [ADAPTERS] = ([MODELS, PORTS, EMBEDDINGS], ["Microsoft.Extensions.Options"]),
+        [RESOLUTION] = ([MODELS, PORTS, EMBEDDINGS, CONTRACTS], ["Microsoft.Extensions.AI.OpenAI"]),
+        ["Playground"] = ([CORE, MODELS, PORTS, LOGIC, ADAPTERS, ROUTES, EMBEDDINGS, RESOLUTION, CONTRACTS],
             ["OpenTelemetry.Extensions.Hosting", "OpenTelemetry.Exporter.OpenTelemetryProtocol"]),
-        ["Sports"] = ([MODELS, PORTS, EMBEDDINGS, RESOLUTION],
+        ["Sports"] = ([MODELS, PORTS, EMBEDDINGS, RESOLUTION, CONTRACTS],
             ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting"]),
         ["Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
         ["Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),
         ["SealVector.Tests"] = ([CORE, MODELS, PORTS, LOGIC, STORE, TRANSPORT, EMBEDDINGS, CLIENT,
-            "Playground", "Sports", RESOLUTION],
+            "Playground", "Sports", RESOLUTION, CONTRACTS, ADAPTERS, ROUTES],
             ["coverlet.collector", "Microsoft.AspNetCore.Mvc.Testing", "Microsoft.NET.Test.Sdk",
                 "xunit", "xunit.runner.visualstudio"])
     };

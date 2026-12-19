@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Playground;
+namespace Playground.Routing;
 
 /// <summary>
 /// Maps expected request failures without exposing provider response bodies.
@@ -14,7 +14,7 @@ internal static class ApiErrors
             await next(context);
         }
         catch (Exception ex) when (context.Request.Path == ResolutionRoutes.PATH
-            && ex is System.ClientModel.ClientResultException or HttpRequestException)
+            && ex is HttpRequestException)
         {
             await Results.Problem("Team resolution provider failed.", statusCode: StatusCodes.Status502BadGateway)
                 .ExecuteAsync(context);

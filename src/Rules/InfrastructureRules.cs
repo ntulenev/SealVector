@@ -18,18 +18,26 @@ internal static class InfrastructureRules
         }
         var project = start.Compilation.AssemblyName;
         if (project is not ("SealVector" or "SealVector.Transport" or "SealVector.Models"
+            or "SealVector.Resolution.Contracts" or "Playground.Routing"
             or "SealVector.Abstractions" or "SealVector.Logic" or "Sports" or "SealVector.Resolution" or "Playground"))
         {
             return;
         }
+        if (project == "Playground.Routing")
+        {
+            start.RegisterSyntaxNodeAction(CheckRoute, Microsoft.CodeAnalysis.CSharp.SyntaxKind.IdentifierName);
+        }
+
         start.RegisterOperationAction(context =>
         {
             var path = context.Operation.Syntax.SyntaxTree.FilePath;
             bool Inside(string folder) => path.StartsWith(Path.Combine(root, folder) + Path.DirectorySeparatorChar,
                 _pathComparison);
             bool model = project is "SealVector" or
-                "SealVector.Models" or "SealVector.Abstractions" or "SealVector.Transport";
-            bool workflow = project == "SealVector.Logic" || project == "Playground" && Inside("Search")
+                "SealVector.Models" or "SealVector.Abstractions" or "SealVector.Transport"
+                or "SealVector.Resolution.Contracts";
+            bool workflow = project is "SealVector.Logic" or "Playground.Routing"
+                || project == "Playground" && Inside("Search")
                 || project is "Sports" or "SealVector.Resolution"
                     && (Inside("Matching") || Inside("Roster") || Inside("Competitions") || Inside("Experiments"));
             if (!model && !workflow)
@@ -62,6 +70,18 @@ internal static class InfrastructureRules
             }
         }, OperationKind.Invocation, OperationKind.ObjectCreation, OperationKind.PropertyReference,
             OperationKind.MethodReference);
+    }
+
+    private static void CheckRoute(SyntaxNodeAnalysisContext context)
+    {
+        var symbol = context.SemanticModel.GetSymbolInfo(context.Node, context.CancellationToken).Symbol;
+        if (symbol is INamedTypeSymbol type && type.ContainingNamespace.ToDisplayString() == "SealVector"
+            && type.Name is "IVectorCatalog" or "IIndexLookup" or "ISnapshotStore" or "IEmbeddingProvider"
+                or "IEmbeddingDirectory" or "VectorIndex" or "FlatIndex" or "Projection" or "Comparison")
+        {
+            context.ReportDiagnostic(Diagnostic.Create(RulesAnalyzer.RouteBoundary, context.Node.GetLocation(),
+                type.Name));
+        }
     }
 
     internal static bool OpensPath(IObjectCreationOperation creation) =>

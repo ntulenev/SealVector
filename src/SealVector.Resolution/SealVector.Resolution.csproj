@@ -7,6 +7,7 @@
     <InternalsVisibleTo Include="Playground" />
     <InternalsVisibleTo Include="SealVector.Tests" />
     <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
+    <ProjectReference Include="../SealVector.Resolution.Contracts/SealVector.Resolution.Contracts.csproj" />
     <ProjectReference Include="../SealVector.Abstractions/SealVector.Abstractions.csproj" />
     <ProjectReference Include="../SealVector.Embeddings/SealVector.Embeddings.csproj" />
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />

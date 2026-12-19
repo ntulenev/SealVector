@@ -128,6 +128,10 @@ internal static class RegistrationRules
         Include("SealVector.VectorDatabase", "SealVector.IVectorCatalog");
         Include("SealVector.SearchService", "SealVector.ISearchService");
         Include("SealVector.ImportService", "SealVector.IImportService");
+        Include("SealVector.CollectionService", "SealVector.ICollectionService");
+        Include("SealVector.RecordService", "SealVector.IRecordService");
+        Include("SealVector.EmbeddingInfoService", "SealVector.IEmbeddingInfoService");
+        Include("Playground.EmbeddingDirectory", "SealVector.IEmbeddingDirectory");
         Include("SealVector.CollectionAnalysis", "SealVector.ICollectionAnalysis");
         Include("Playground.CapturedEmbeddings", "Playground.ICapturedEmbeddings");
         Include("Playground.SportsSeed", "Playground.ICatalogSeed");

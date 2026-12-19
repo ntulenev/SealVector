@@ -337,7 +337,9 @@ directories alone. Deletion bypasses the recycle bin. The next build recreates t
 | [SealVector.Client](src/SealVector.Client) | Typed SDK for the HTTP API |
 | [SealVector.Transport](src/SealVector.Transport) | Wire records shared by the SDK and server |
 | [SealVector.Resolution](src/SealVector.Resolution) | Shared sports identities, conflict checks and optional chat review |
-| [Playground](src/Playground) | Minimal API, DI composition and browser modules |
+| [Playground.Routing](src/Playground.Routing) | HTTP endpoints and request and response mappings |
+| [Playground.Infrastructure](src/Playground.Infrastructure) | Seed data, captured embeddings and provider adapters |
+| [Playground](src/Playground) | Web host, DI composition, telemetry and browser modules |
 | [Sports](src/Sports) | Labeled corpus, replay, study and review evaluation |
 | [Benchmarks](src/Benchmarks) | BenchmarkDotNet scans and allocation diagnostics |
 | [Rules](src/Rules) | Shared Roslyn errors, adapted from SimpleAgent |
@@ -421,8 +423,8 @@ the Playground with the following command. Live calls incur charges. The browser
 dotnet run --project src/Playground -- --urls http://127.0.0.1:5274 --EnableOpenAI=true
 ```
 
-The [provider router](src/Playground/Embedding/SportsProvider.cs) checks the replay and
-[per-host cache](src/Playground/Embedding/CachedEmbeddings.cs) before calling OpenAI.
+The [provider router](src/Playground.Infrastructure/Embedding/SportsProvider.cs) checks the replay and
+[per-host cache](src/Playground.Infrastructure/Embedding/CachedEmbeddings.cs) before calling OpenAI.
 The cache keeps up to 256 exact labels of at most 512 UTF-16 code units and their vectors,
 keyed by model and dimensions, until FIFO eviction or restart. Concurrent misses share one
 gate to avoid duplicate charges. Unrelated requests can wait behind a slow call.

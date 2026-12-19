@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Playground" />
+    <InternalsVisibleTo Include="SealVector.Tests" />
+    <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
+    <ProjectReference Include="../SealVector.Abstractions/SealVector.Abstractions.csproj" />
+    <ProjectReference Include="../SealVector.Transport/SealVector.Transport.csproj" />
+    <ProjectReference Include="../SealVector.Resolution.Contracts/SealVector.Resolution.Contracts.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Routing" />
+  </ItemGroup>
+</Project>

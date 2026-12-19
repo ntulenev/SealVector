@@ -21,7 +21,7 @@ public sealed class RulesAnalyzer : DiagnosticAnalyzer
             LineLength, AsyncName, RequiredService, ConcreteService, Collection, JsonKey,
             ManualService,
             ModelInfrastructure,
-            DiagnosticCode, WorkflowInfrastructure, ReadCancellation, PartialType];
+            DiagnosticCode, WorkflowInfrastructure, ReadCancellation, PartialType, RouteBoundary];
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -295,6 +295,9 @@ public sealed class RulesAnalyzer : DiagnosticAnalyzer
     internal static readonly DiagnosticDescriptor WorkflowInfrastructure = Rule("SV020",
         "Keep I/O out of workflow code",
         "Move {0} access behind a workflow adapter");
+    internal static readonly DiagnosticDescriptor RouteBoundary = Rule("SV022",
+        "Route requests through application services",
+        "Replace '{0}' in HTTP routing with an application service interface");
     internal static readonly DiagnosticDescriptor ReadCancellation = Rule("SV021",
         "Cancel the underlying asynchronous read",
         "Pass the cancellation token directly to {0} instead of cancelling only the wait");

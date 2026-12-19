@@ -5,7 +5,7 @@ namespace SealVector;
 /// <summary>
 /// Samples collections for a bounded interactive comparison.
 /// </summary>
-public sealed class CollectionAnalysis : ICollectionAnalysis
+public sealed class CollectionAnalysis : IInteractiveAnalysis
 {
     /// <summary>
     /// Uses the current collection catalog.
@@ -24,6 +24,14 @@ public sealed class CollectionAnalysis : ICollectionAnalysis
     {
         ArgumentNullException.ThrowIfNull(name);
         return [.. Projection.Pca(Capture(_reader.Open(name)))];
+    }
+
+    /// <inheritdoc/>
+    public QueryProjection ProjectQuery(CollectionName name, ImmutableArray<float> query)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var points = ProjectQuery(_reader.Open(name), query.AsSpan());
+        return new QueryProjection(points[^1], [.. points.AsSpan(0, points.Length - 1)]);
     }
 
     /// <inheritdoc/>

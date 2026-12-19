@@ -32,7 +32,10 @@ documentation, screenshots and commit messages. Use teams, championships and pla
 - Parse external input once at the boundary. Use `CollectionName`, `RecordId` and `VectorSpace`
   to preserve identity. Use immutable snapshots for retained state. Give consumers the narrowest
   collection contract they need. Keep index mutations behind operations on the owning type.
-- Keep wire records in `SealVector.Transport`, HTTP client logic in `SealVector.Client` and provider
+- Put HTTP handlers and server payloads in `Playground.Routing`. Inject application interfaces
+  and pass domain values. Only services may call catalog and index ports for requests.
+  Keep seed data formats and replay adapters in `Playground.Infrastructure`.
+- Keep shared wire records in `SealVector.Transport`, HTTP client logic in `SealVector.Client` and provider
   protocol details in adapters. Routes map and validate inputs, delegate work and translate results.
   Put ranking and matching decisions in the engine or the appropriate application service.
 - Pass cancellation to the underlying operation, including reads and provider calls. Distinguish

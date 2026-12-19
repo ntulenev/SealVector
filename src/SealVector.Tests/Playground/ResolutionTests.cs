@@ -76,11 +76,15 @@ public sealed class ResolutionTests
         Assert.Equal(1, requests);
     }
 
-    [Fact]
-    public async Task FailedReviewKeepsTransportDetailsPrivateAsync()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task FailedReviewKeepsTransportDetailsPrivateAsync(bool providerError)
     {
         await using var application = new WebApplicationFactory<PlaygroundHost>();
-        await using var factory = Hosted(application, _ => throw new HttpRequestException("private"));
+        await using var factory = Hosted(application, _ => throw (providerError
+            ? (Exception)new System.ClientModel.ClientResultException("private")
+            : new HttpRequestException("private")));
         using var http = factory.CreateClient();
         var input = new TeamLabel("United", new("Football", "England", "Men", "Senior"));
         using var result = await http.PostAsJsonAsync(REVIEW, input);

@@ -15,7 +15,9 @@
     <ProjectReference Include="../SealVector.Logic/SealVector.Logic.csproj" />
     <ProjectReference Include="../SealVector/SealVector.csproj" />
     <ProjectReference Include="../SealVector.Embeddings/SealVector.Embeddings.csproj" />
-    <ProjectReference Include="../SealVector.Transport/SealVector.Transport.csproj" />
+    <ProjectReference Include="../Playground.Infrastructure/Playground.Infrastructure.csproj" />
+    <ProjectReference Include="../Playground.Routing/Playground.Routing.csproj" />
+    <ProjectReference Include="../SealVector.Resolution.Contracts/SealVector.Resolution.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />

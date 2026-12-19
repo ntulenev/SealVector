@@ -63,6 +63,25 @@ internal static class IndexLookup
 '@
     Test-Rule SealVector.Models $record @()
     Test-Rule SealVector.Models ($record.Replace('RecordId id', 'CollectionName id')) @('CS1503')
+    $route = @'
+using SealVector;
+
+/// <summary>
+/// Exercises the HTTP dependency boundary.
+/// </summary>
+internal static class ClubRoute
+{
+    /// <summary>
+    /// Lists the collections visible to the portal.
+    /// </summary>
+    /// <param name="service">
+    /// Collection management service.
+    /// </param>
+    internal static object List(ICollectionService service) => service.List();
+}
+'@
+    Test-Rule Playground.Routing $route @()
+    Test-Rule Playground.Routing ($route.Replace('ICollectionService', 'IVectorCatalog')) @('SV022')
     $lookup = @'
 namespace SealVector;
 

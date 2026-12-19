@@ -4,6 +4,14 @@
 ; 1.2.0 extends SV017 to cross-project services and SV020 to service lookup inside workflows.
 ; 1.2.0 extends SV018 to binary codecs and domain assemblies and SV020 to application and sports workflows.
 
+## Release 1.13.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+SV022 | Repository | Error | Keep storage and embedding adapters behind services in Playground routes
+
 ## Release 1.1.0
 
 ### New Rules

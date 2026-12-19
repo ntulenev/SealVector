@@ -54,6 +54,7 @@ public sealed class ApiTests
         collection.UpsertBatch(rows.Select(r => new VectorRecord(r.Id, r.Text, r.Vector)));
         await client.UpsertAsync("clubs", rows);
         var hits = await client.SearchAsync("clubs", new(Vector: [1, 0]));
+        Assert.Equal(0d, hits.EmbeddingMs);
         Assert.Equal(collection.SearchVector([1, 0], 5).Select(x => (x.Id, x.Score)),
             hits.Hits.Select(x => (x.Id, x.Score)));
         Assert.Equal("United", (await client.GetAsync("clubs", "a")).Text);
