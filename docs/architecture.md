@@ -210,8 +210,10 @@ reuse the web application's service registrations with a recording provider and 
    For a hosted model, it copies captured vectors, requests just the missing labels and places each
    answer back at the original position. Offline mode refuses misses. The HTTP adapter freezes
    the submitted labels before serialization and uses that snapshot to validate the response size.
-   The decoder checks provider
-   positions, vector count, width and finite values.
+   The decoder checks provider positions, vector count, width and finite values.
+   [CachedEmbeddings](../src/Playground.Infrastructure/Embedding/CachedEmbeddings.cs) takes an
+   immutable copy of each provider vector before caching it. Every result gets independent buffers,
+   even for duplicate labels in a single request.
 4. The collection validates the assembled records before acquiring its write lock. No provider
    call holds the lock. The last write for a duplicate ID wins. A rejected request or malformed
    embedding batch leaves the collection unchanged.
