@@ -11,6 +11,18 @@ namespace SealVector.Tests;
 public sealed class ProviderRequestTests
 {
     [Fact]
+    public void MissingHostServicesAreIdentifiedBeforeTheFirstRequest()
+    {
+        using var services = Build((_, _) => throw new InvalidOperationException("Unexpected HTTP call."));
+        var clients = services.GetRequiredService<IHttpClientFactory>();
+        var settings = services.GetRequiredService<Microsoft.Extensions.Options.IOptions<OpenAiOptions>>();
+        var decoder = services.GetRequiredService<IEmbeddingDecoder>();
+        Assert.Throws<ArgumentNullException>("clients", () => ProviderFactory.CreateHosted(null!, settings, decoder));
+        Assert.Throws<ArgumentNullException>("settings", () => ProviderFactory.CreateHosted(clients, null!, decoder));
+        Assert.Throws<ArgumentNullException>("decoder", () => ProviderFactory.CreateHosted(clients, settings, null!));
+    }
+
+    [Fact]
     public async Task EmptyRequestsAndMissingCredentialsFailBeforeTransportAsync()
     {
         var services = new ServiceCollection();
