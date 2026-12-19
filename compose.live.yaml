@@ -1,0 +1,6 @@
+services:
+  playground:
+    environment:
+      EnableOpenAI: "true"
+      EnableReview: "${ENABLE_REVIEW:-false}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:?Set OPENAI_API_KEY to enable paid embeddings}"
