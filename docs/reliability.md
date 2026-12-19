@@ -36,6 +36,13 @@ produced the expected score. Four heap comparisons changed behavior on equally
 ranked entries with the same ID. These remain visible in the score. Performance
 changes need benchmarks, and the collection already enforces unique active IDs.
 
+The follow-up at `f525f3f` improved identity from 70.67% to 92.00% (69/75)
+and provider handling from 57.89% to 84.21% (32/38). It exercised alias lookup,
+review abstentions, cancellation, rejected HTTP responses, invalid labels and
+overflowing coordinates. Remaining mutations included null guards, cancellation,
+empty normalized labels and the sign of a token count. The later hybrid scorer
+moves label distance into Models, so compare scores on the same revision and suite.
+
 ## Player benchmark
 
 Run from the repository root with .NET 10. Large and stress runs are opt-in and
@@ -64,6 +71,7 @@ Payload counts only coordinates and quantization scales. Neither is process RSS.
 | [1,000](benchmarks/small.csv) | 256 | 3.60 ms | 0.24 ms / 42.4% | 0.39 ms / 31.8% | 1.42 ms / 99.8% |
 | [10,000](benchmarks/medium.csv) | 512 | 16.12 ms | 4.33 ms / 32.4% | 0.41 ms / 3.8% | 23.55 ms / 99.4% |
 | [100,000](benchmarks/large.csv) | 1,536 | 352.78 ms | 85.01 ms / 30% | 0.67 ms / 0% | 801.61 ms / 99% |
+| [1,000,000](benchmarks/stress.csv) | 256 | 1,006.57 ms | 125.74 ms / 37.2% | 0.42 ms / 0.4% | 1,023.42 ms / 99.6% |
 
 Use the linked CSVs for all six variants, p50, p95, p99, throughput, build time
 and memory measurements. The low approximate recall on this unstructured workload
