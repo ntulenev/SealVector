@@ -1,0 +1,490 @@
+{
+  "teams": [
+    {
+      "id": "mun",
+      "text": "Manchester United",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "mun-w",
+      "text": "Manchester United Women",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Women",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "mun-19",
+      "text": "Manchester United U19",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "U19"
+      }
+    },
+    {
+      "id": "mun-21",
+      "text": "Manchester United U21",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "U21"
+      }
+    },
+    {
+      "id": "mci",
+      "text": "Manchester City",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "lee",
+      "text": "Leeds United",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "new",
+      "text": "Newcastle United",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "whu",
+      "text": "West Ham United",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "liv",
+      "text": "Liverpool",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "ars",
+      "text": "Arsenal",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "che",
+      "text": "Chelsea",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "shu",
+      "text": "Sheffield United",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "cam",
+      "text": "Cambridge United",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "man",
+      "text": "FC United of Manchester",
+      "metadata": {
+        "country": "England",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "dc",
+      "text": "D.C. United",
+      "metadata": {
+        "country": "USA",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "atl",
+      "text": "Atlanta United",
+      "metadata": {
+        "country": "USA",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "mu",
+      "text": "Melbourne United",
+      "metadata": {
+        "country": "Australia",
+        "sport": "Basketball",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "bay",
+      "text": "Bayern Munich",
+      "metadata": {
+        "country": "Germany",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "inter",
+      "text": "Inter Milan",
+      "metadata": {
+        "country": "Italy",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "bvb",
+      "text": "Borussia Dortmund",
+      "metadata": {
+        "country": "Germany",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "rma",
+      "text": "Real Madrid",
+      "metadata": {
+        "country": "Spain",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "bar",
+      "text": "Barcelona",
+      "metadata": {
+        "country": "Spain",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "psg",
+      "text": "Paris Saint-Germain",
+      "metadata": {
+        "country": "France",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    },
+    {
+      "id": "utd",
+      "text": "United FC",
+      "metadata": {
+        "country": "Canada",
+        "sport": "Football",
+        "gender": "Men",
+        "age": "Senior"
+      }
+    }
+  ],
+  "championships": [
+    {
+      "id": "league-0",
+      "text": "Premier League",
+      "metadata": {
+        "sport": "Football",
+        "format": "League"
+      }
+    },
+    {
+      "id": "league-1",
+      "text": "Championship",
+      "metadata": {
+        "sport": "Football",
+        "format": "League"
+      }
+    },
+    {
+      "id": "league-2",
+      "text": "FA Cup",
+      "metadata": {
+        "sport": "Football",
+        "format": "Cup"
+      }
+    },
+    {
+      "id": "league-3",
+      "text": "UEFA Champions League",
+      "metadata": {
+        "sport": "Football",
+        "format": "Cup"
+      }
+    },
+    {
+      "id": "league-4",
+      "text": "Women's Champions League",
+      "metadata": {
+        "sport": "Football",
+        "format": "Cup"
+      }
+    },
+    {
+      "id": "league-5",
+      "text": "UEFA Europa League",
+      "metadata": {
+        "sport": "Football",
+        "format": "Cup"
+      }
+    },
+    {
+      "id": "league-6",
+      "text": "La Liga",
+      "metadata": {
+        "sport": "Football",
+        "format": "League"
+      }
+    },
+    {
+      "id": "league-7",
+      "text": "Bundesliga",
+      "metadata": {
+        "sport": "Football",
+        "format": "League"
+      }
+    },
+    {
+      "id": "league-8",
+      "text": "Serie A",
+      "metadata": {
+        "sport": "Football",
+        "format": "League"
+      }
+    },
+    {
+      "id": "league-9",
+      "text": "Ligue 1",
+      "metadata": {
+        "sport": "Football",
+        "format": "League"
+      }
+    }
+  ],
+  "players": [
+    {
+      "id": "player-0",
+      "text": "Alex Ward",
+      "metadata": {
+        "team": "Manchester United",
+        "position": "Goalkeeper"
+      }
+    },
+    {
+      "id": "player-1",
+      "text": "Jamie Park",
+      "metadata": {
+        "team": "Manchester United",
+        "position": "Forward"
+      }
+    },
+    {
+      "id": "player-2",
+      "text": "Maya Stone",
+      "metadata": {
+        "team": "Manchester United Women",
+        "position": "Goalkeeper"
+      }
+    },
+    {
+      "id": "player-3",
+      "text": "Lena Brooks",
+      "metadata": {
+        "team": "Manchester United Women",
+        "position": "Forward"
+      }
+    },
+    {
+      "id": "player-4",
+      "text": "Eli Ward",
+      "metadata": {
+        "team": "Manchester United U19",
+        "position": "Goalkeeper"
+      }
+    },
+    {
+      "id": "player-5",
+      "text": "Jo Carter",
+      "metadata": {
+        "team": "Manchester United U19",
+        "position": "Forward"
+      }
+    },
+    {
+      "id": "player-6",
+      "text": "Sam Gray",
+      "metadata": {
+        "team": "Manchester United U21",
+        "position": "Goalkeeper"
+      }
+    },
+    {
+      "id": "player-7",
+      "text": "Ari Scott",
+      "metadata": {
+        "team": "Manchester United U21",
+        "position": "Forward"
+      }
+    },
+    {
+      "id": "player-8",
+      "text": "Rory Hall",
+      "metadata": {
+        "team": "Manchester City",
+        "position": "Goalkeeper"
+      }
+    },
+    {
+      "id": "player-9",
+      "text": "Will Reed",
+      "metadata": {
+        "team": "Manchester City",
+        "position": "Forward"
+      }
+    },
+    {
+      "id": "player-10",
+      "text": "Dan Dale",
+      "metadata": {
+        "team": "Leeds United",
+        "position": "Goalkeeper"
+      }
+    },
+    {
+      "id": "player-11",
+      "text": "Sam Ward",
+      "metadata": {
+        "team": "Leeds United",
+        "position": "Forward"
+      }
+    }
+  ],
+  "queries": [
+    {
+      "text": "Man Utd",
+      "expected": "mun"
+    },
+    {
+      "text": "Manchester Utd FC",
+      "expected": "mun"
+    },
+    {
+      "text": "Manchestr United",
+      "expected": "mun"
+    },
+    {
+      "text": "Man United Women",
+      "expected": "mun-w"
+    },
+    {
+      "text": "Man Utd U19",
+      "expected": "mun-19"
+    },
+    {
+      "text": "MUFC",
+      "expected": "mun"
+    },
+    {
+      "text": "Leeds Utd",
+      "expected": "lee"
+    },
+    {
+      "text": "United",
+      "expected": ""
+    },
+    {
+      "text": "Man City",
+      "expected": "mci"
+    },
+    {
+      "text": "Northport Comets",
+      "expected": ""
+    },
+    {
+      "text": "Bayern Muenchen",
+      "expected": "bay"
+    },
+    {
+      "text": "Internazionale Milano",
+      "expected": "inter"
+    },
+    {
+      "text": "FC Barcelona",
+      "expected": "bar"
+    },
+    {
+      "text": "Newcastle Utd",
+      "expected": "new"
+    },
+    {
+      "text": "Manchester United",
+      "expected": "mun-w"
+    },
+    {
+      "text": "Paris SG",
+      "expected": "psg"
+    }
+  ]
+}

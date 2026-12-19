@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <CompositionType>Sports.Hosting.Composition</CompositionType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="replay/*.gz" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="corpus.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SealVector/SealVector.csproj" />
+    <ProjectReference Include="../SealVector.Embeddings/SealVector.Embeddings.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+</Project>

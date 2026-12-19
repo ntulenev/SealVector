@@ -2,4 +2,6 @@
   <Project Path="Rules/Rules.csproj" />
   <Project Path="SealVector/SealVector.csproj" />
   <Project Path="SealVector.Tests/SealVector.Tests.csproj" />
+  <Project Path="SealVector.Embeddings/SealVector.Embeddings.csproj" />
+  <Project Path="Sports/Sports.csproj" />
 </Solution>
