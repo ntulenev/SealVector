@@ -40,6 +40,7 @@ Run one suite at a time in a clean checkout. Stryker instruments build outputs d
 each run. Keep regular builds and coverage runs separate.
 
 ```powershell
+pwsh -File build/mutations.ps1 -Suite hybrid
 pwsh -File build/mutations.ps1 -Suite ranking
 pwsh -File build/mutations.ps1 -Suite identity
 pwsh -File build/mutations.ps1 -Suite provider
@@ -48,6 +49,20 @@ pwsh -File build/mutations.ps1 -Suite provider
 The pinned tool writes HTML and JSON to `artifacts/mutations/<suite>/reports`.
 Each suite selects its production files and relevant tests in the script. Scores
 apply only to those files. No dashboard or API credentials are required.
+
+The hybrid suite runs [HybridRankingTests](../src/SealVector.Models.Tests/HybridRankingTests.cs)
+against [HybridRanking](../src/SealVector.Models/Search/HybridRanking.cs). It checks edit
+distance after normalization, the input length boundary, each metric's scale, combined scores,
+ordinal ties, cancellation and argument errors. CI requires at least **90%** for this suite,
+checks for a fresh report with detected changes and uploads the HTML and JSON reports
+as **hybrid-mutations**. The other three suites remain manual experiments.
+
+On the v1.22.0 Windows run, Stryker 5.2.0 reported **48 of 49 tested mutants killed
+(97.96%)**, with no timeouts. The first run killed 47. Checking that a null collection is
+reported as `hits` caught a removed guard that previously failed later inside LINQ.
+The surviving change replaces `||` with `&&` in the empty-label check. When just one
+normalized label is empty, the edit distance equals the length of the other label,
+so the full calculation gives the same zero similarity as the early return.
 
 Ranking improved from **86.93% to 92.16%** on 153 tested mutants after adding
 checks for missing rows, nonfinite operands and actionable validation errors.
