@@ -22,7 +22,7 @@ multiplication. SIMD widens each pack to two double-precision vectors and handle
 with scalar arithmetic. Different reduction orders can affect nearly tied scores.
 
 See [the reference implementation](../src/SealVector.Models/Search/VectorMath.cs),
-[SIMD](../src/SealVector.Models/Search/SimdMath.cs) and [the hand-calculated tests](../src/SealVector.Tests/FlatTests.cs).
+[SIMD](../src/SealVector.Models/Search/SimdMath.cs) and [the hand-calculated tests](../src/SealVector.Tests/Search/FlatTests.cs).
 
 ## 2. Maintain the best two
 

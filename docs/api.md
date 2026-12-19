@@ -143,8 +143,13 @@ dotnet pack src/SealVector.Client -c Release -o artifacts/packages
 dotnet pack src/SealVector.Embeddings -c Release -o artifacts/packages
 ```
 
-Use the output directory as a local NuGet source alongside nuget.org. The SDK depends on the core and shared transport packages.
-The embedding adapter depends on the core. The Roslyn project remains a private build dependency.
+Use the output directory as a local NuGet source alongside nuget.org. Keep all eight packages at
+the same version. Installing `SealVector` brings Models, Abstractions, Logic and Persistence.
+The SDK adds Transport. The optional OpenAI adapter is `SealVector.Embeddings`. Roslyn remains
+a private build dependency. See the [dependency map](architecture.md#dependency-map) for details.
+
+Version 1.2 keeps the 1.x API, HTTP shapes and snapshot format. A manual deployment must include
+the new assemblies. Use NuGet restore or publish the consuming application to resolve dependencies.
 
 ## Verification
 

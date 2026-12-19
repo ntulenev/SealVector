@@ -40,7 +40,8 @@ public static class VectorImport
         token.ThrowIfCancellationRequested();
         batch.Validate(spec.Space, pending.Count);
         var index = 0;
-        var records = rows.Select(row => row.Materialize(row.Vector is null ? batch.Vectors[index++] : []));
+        var records = rows.Select(row => row.Vector is null
+            ? row.Materialize(batch.Vectors[index++]) : row.Materialize());
         target.UpsertBatch(records);
         return batch.InputTokens;
     }

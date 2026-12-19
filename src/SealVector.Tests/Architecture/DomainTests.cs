@@ -8,7 +8,9 @@ public sealed class DomainTests
     {
         var index = new VectorIndex(new CollectionSpec(new("sports", 2)));
         var key = new RecordId("mun");
-        index.UpsertVector(new VectorRecord(key.Value, "Manchester United", [1, 0]));
+        var input = new VectorInput(key, "Manchester United", vector: [1, 0]);
+        index.UpsertVector(input.Materialize());
+        Assert.Throws<ArgumentException>(() => new VectorInput(key, "United").Materialize());
         var saved = index.Snapshot();
         Assert.Equal(key, index.Get(key)!.Key);
         Assert.True(index.Delete(key));
@@ -16,6 +18,24 @@ public sealed class DomainTests
         Assert.Equal(key, Assert.Single(saved).Key);
         Assert.Equal(typeof(RecordId), Assert.Single(typeof(VectorIndex).GetMethod("Delete")!.GetParameters())
             .ParameterType);
+    }
+
+    [Fact]
+    public void ApplicationPortsExposeTypedDataOnly()
+    {
+        var contracts = typeof(IIndexLookup).Assembly.GetExportedTypes();
+        Assert.All(contracts, type => Assert.True(type.IsInterface));
+        var methods = contracts.SelectMany(type => type.GetMethods());
+        foreach (var method in methods)
+        {
+            var parameters = method.GetParameters();
+            if (method.DeclaringType != typeof(IEmbeddingProvider) && parameters.Length > 0)
+            {
+                Assert.Equal(typeof(CollectionName), parameters[0].ParameterType);
+            }
+            Assert.DoesNotContain(parameters, p => p.ParameterType == typeof(string)
+                && method.DeclaringType != typeof(IEmbeddingProvider));
+        }
     }
 
     [Fact]
