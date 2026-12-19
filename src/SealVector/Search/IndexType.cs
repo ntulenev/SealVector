@@ -6,5 +6,7 @@ public enum IndexType
     /// <summary>Complete scan.</summary>
     Flat,
     /// <summary>Probe selected K-Means partitions.</summary>
-    Ivf
+    Ivf,
+    /// <summary>Hierarchical navigable small-world graph.</summary>
+    Hnsw
 }

@@ -6,12 +6,18 @@ namespace SealVector;
 /// <param name="Index">Candidate selection strategy.</param>
 /// <param name="Clusters">IVF list count.</param>
 /// <param name="NProbe">Nearest lists visited per search.</param>
+/// <param name="M">Graph degree per upper layer.</param>
+/// <param name="EfConstruction">Construction candidate width.</param>
+/// <param name="EfSearch">Search candidate width.</param>
 public sealed record CollectionSpec(
     VectorSpace Space,
     DistanceMetric Metric = DistanceMetric.Cosine,
     IndexType Index = IndexType.Flat,
     int Clusters = 8,
-    int NProbe = 2)
+    int NProbe = 2,
+    int M = 12,
+    int EfConstruction = 64,
+    int EfSearch = 32)
 {
     internal void Validate()
     {
@@ -22,5 +28,10 @@ public sealed record CollectionSpec(
         }
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(Clusters);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(NProbe);
+        const int MAX_DEGREE = 512;
+        if (M <= 1 || M > MAX_DEGREE || EfConstruction < M || EfSearch <= 0)
+        {
+            throw new ArgumentException("Expected 2 to 512 links, construction width at least M and positive search.");
+        }
     }
 }
