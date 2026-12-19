@@ -40,7 +40,11 @@ internal sealed class SportsProvider : IEmbeddingProvider
         var positions = new List<int>();
         for (var i = 0; i < texts.Count; i++)
         {
-            if (!_fixtures.TryCopy(space, texts[i], out result[i]))
+            if (_fixtures.TryGet(space, texts[i], out var saved))
+            {
+                result[i] = saved.ToArray();
+            }
+            else
             {
                 missing.Add(texts[i]);
                 positions.Add(i);

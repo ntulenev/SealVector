@@ -43,11 +43,13 @@ internal sealed class SportsSeed : ISportsFixtures
     public IReadOnlyList<string> Labels => Array.AsReadOnly(Data.Labels);
 
     /// <inheritdoc/>
-    public bool TryCopy(VectorSpace space, string label, out float[] vector)
+    public bool TryGet(VectorSpace space, string label, out ReadOnlySpan<float> vector)
     {
+        ArgumentNullException.ThrowIfNull(space);
+        ArgumentNullException.ThrowIfNull(label);
         if (space == Data.Space && Vectors.TryGetValue(label, out var saved))
         {
-            vector = saved.ToArray();
+            vector = saved;
             return true;
         }
         vector = [];

@@ -5,10 +5,10 @@ public sealed class TextTests
     [Fact]
     public async Task UsesCollectionModelForWritesAndQueriesAndPropagatesCancellationAsync()
     {
-        var provider = new StubProvider();
+        var provider = ProviderFactory.Create(out var recorder);
         var teams = new VectorCollection(new(new("local", 2)));
         Assert.Equal(3, await teams.UpsertAsync(provider, "mun", "Man Utd"));
-        Assert.Equal(teams.Spec.Space, provider.Last);
+        Assert.Equal(teams.Spec.Space, recorder.Last);
         var result = await teams.SearchAsync(provider, "Man Utd", 1);
         Assert.Equal(3, result.Tokens);
         Assert.Equal("mun", Assert.Single(result.Hits).Id);

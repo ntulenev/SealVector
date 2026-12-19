@@ -7,7 +7,7 @@ namespace SealVector.Tests;
 public sealed class ReplayTests : IDisposable
 {
     [Fact]
-    public async Task CachedBatchRequiresTheSameLabelOrderAndShape()
+    public async Task CachedBatchRequiresTheSameLabelOrderAndShapeAsync()
     {
         ISportsStore store = new SportsStore(_folder.FullName, _folder.FullName);
         string[] labels = ["United", "City"];
@@ -27,7 +27,7 @@ public sealed class ReplayTests : IDisposable
     }
 
     [Fact]
-    public async Task AdditionalReplayRequiresMatchingModelAndTranslationCount()
+    public async Task AdditionalReplayRequiresMatchingModelAndTranslationCountAsync()
     {
         ISportsStore store = new SportsStore(_folder.FullName, _folder.FullName);
         string[] labels = ["United | senior"];

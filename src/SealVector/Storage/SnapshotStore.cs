@@ -12,6 +12,8 @@ public static class SnapshotStore
     public static void Save(string root, string name, VectorCollection collection)
     {
         ArgumentNullException.ThrowIfNull(collection);
+        ArgumentNullException.ThrowIfNull(root);
+        ArgumentNullException.ThrowIfNull(name);
         var directory = DirectoryFor(root, new CollectionName(name));
         var records = collection.Snapshot();
         var header = new SnapshotHeader(VERSION, collection.Spec, records.Length, Guid.NewGuid());
@@ -58,6 +60,8 @@ public static class SnapshotStore
     /// <param name="name">Collection name.</param>
     public static VectorCollection Load(string root, string name)
     {
+        ArgumentNullException.ThrowIfNull(root);
+        ArgumentNullException.ThrowIfNull(name);
         var directory = DirectoryFor(root, new CollectionName(name));
         var header = JsonSerializer.Deserialize<SnapshotHeader>(File.ReadAllText(Path.Combine(directory, MANIFEST)));
         if (header?.Version != VERSION || header.Count < 0 || header.Spec?.Space is null)

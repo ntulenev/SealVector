@@ -14,7 +14,7 @@ public sealed class ImportTests
     [Fact]
     public async Task ValidatesTheWholeRequestBeforeContactingAProviderAsync()
     {
-        var provider = new StubProvider();
+        var provider = ProviderFactory.Create(out var recorder);
         await using var app = new WebApplicationFactory<PlaygroundHost>();
         await using var custom = app.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             services.AddSingleton<IEmbeddingProvider>(provider)));
@@ -27,12 +27,12 @@ public sealed class ImportTests
         var invalid = await Assert.ThrowsAsync<HttpRequestException>(() =>
             client.SearchAsync("clubs", new("Leeds", Probes: 0)));
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
-        Assert.Null(provider.Last);
+        Assert.Null(recorder.Last);
         Assert.Equal(0, (await client.ListAsync()).Single(c => c.Name == "clubs").Count);
         var tokens = await client.UpsertAsync("clubs",
             [new("a", "Leeds"), new("b", "City", Vector: [0, 1]), new("c", "United")]);
         Assert.Equal(3, tokens);
-        Assert.Equal(["Leeds", "United"], provider.Inputs);
+        Assert.Equal(["Leeds", "United"], recorder.Inputs);
         var first = await client.GetAsync("clubs", "a");
         var second = await client.GetAsync("clubs", "b");
         var third = await client.GetAsync("clubs", "c");
@@ -44,13 +44,13 @@ public sealed class ImportTests
     [Fact]
     public async Task CapturedLabelsStayLocalAndPositionsArePreservedAsync()
     {
-        var hosted = new StubProvider();
-        var local = new StubProvider();
+        var hosted = ProviderFactory.Create(out var remoteCalls);
+        var local = ProviderFactory.Create(out var localCalls);
         var space = new VectorSpace("text-embedding-3-small", 256);
         var router = new SportsProvider(local, new SportsSeed(), hosted);
         var batch = await router.GenerateBatchAsync(space, ["Man Utd", "York", "Leeds United", "Spurs"], default);
-        Assert.Equal(["York", "Spurs"], hosted.Inputs);
-        Assert.Null(local.Last);
+        Assert.Equal(["York", "Spurs"], remoteCalls.Inputs);
+        Assert.Null(localCalls.Last);
         Assert.Equal(4, batch.Vectors[1][^1]);
         Assert.Equal(5, batch.Vectors[3][^1]);
         Assert.NotEqual(batch.Vectors[0], batch.Vectors[2]);
@@ -65,7 +65,7 @@ public sealed class ImportTests
     public async Task InvalidProviderResultsDoNotCommitEvenExplicitVectorsAsync()
     {
         var teams = new VectorCollection(new(new("test", 2)));
-        var provider = new StubProvider { Response = new EmbeddingBatch([], 0) };
+        var provider = ProviderFactory.Create(out _, new EmbeddingBatch([], 0));
         VectorInput[] rows = [new(new("a"), "United"), new(new("b"), "City", vector: [1, 0])];
         await Assert.ThrowsAsync<InvalidDataException>(() => teams.UpsertBatchAsync(provider, rows));
         Assert.Empty(teams.Snapshot());
@@ -80,9 +80,9 @@ public sealed class ImportTests
         var input = new VectorInput(new("mun"), "United", metadata, vector);
         metadata.Clear();
         vector[0] = 0;
-        var provider = new StubProvider();
+        var provider = ProviderFactory.Create(out var recorder);
         Assert.Equal(0, await teams.UpsertBatchAsync(provider, [input]));
-        Assert.Null(provider.Last);
+        Assert.Null(recorder.Last);
         Assert.Equal("Senior", teams.Get("mun")!.Metadata["age"]);
         Assert.Equal(1, teams.Get("mun")!.Vector[0]);
     }

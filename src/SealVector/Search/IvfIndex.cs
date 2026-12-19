@@ -5,6 +5,7 @@ internal sealed class IvfIndex
 {
     internal IvfIndex(IEnumerable<VectorRecord> source, int clusters)
     {
+        ArgumentNullException.ThrowIfNull(source);
         var rows = source.ToArray();
         var count = Math.Min(clusters, rows.Length);
         _centers = new float[count][];
@@ -45,6 +46,9 @@ internal sealed class IvfIndex
 
     internal IvfIndex(CollectionSpec spec, IReadOnlyList<VectorRecord> rows, BinaryReader reader)
     {
+        ArgumentNullException.ThrowIfNull(spec);
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(reader);
         var count = Math.Min(spec.Clusters, rows.Count);
         _centers = new float[count][];
         _lists = new List<VectorRecord>[count];

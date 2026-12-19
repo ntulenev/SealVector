@@ -22,6 +22,7 @@ public sealed class VectorRecord
 
     internal VectorRecord(VectorInput row, ImmutableArray<float> vector)
     {
+        ArgumentNullException.ThrowIfNull(row);
         Key = row.Id;
         Text = row.Text;
         Vector = vector;

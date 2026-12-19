@@ -106,7 +106,7 @@ internal static class DependencyRules
             return [generic];
         }
         var value = arguments.FirstOrDefault(a => a.Parameter?.Name == "serviceType")?.Value;
-        return value is null ? [] : new[] { value }.OfType<ITypeOfOperation>()
+        return value is null ? [] : ReachingValues.Of(context, value).OfType<ITypeOfOperation>()
             .Select(operation => operation.TypeOperand).OfType<ITypeSymbol>();
     }
 
@@ -144,7 +144,7 @@ internal static class DependencyRules
 
         if (value.ConstantValue is { HasValue: true, Value: null }
             || logger && !tests && argument.Parent is IObjectCreationOperation
-                && !IsResolvedLogger(value))
+                && !ReachingValues.Of(context, value).All(IsResolvedLogger))
         {
             var rule = logger ? RulesAnalyzer.Logger : RulesAnalyzer.Configuration;
             context.ReportDiagnostic(Diagnostic.Create(rule, argument.Syntax.GetLocation()));

@@ -5,6 +5,8 @@ internal sealed class HnswIndex
 {
     internal HnswIndex(CollectionSpec spec, IEnumerable<VectorRecord> rows)
     {
+        ArgumentNullException.ThrowIfNull(spec);
+        ArgumentNullException.ThrowIfNull(rows);
         _spec = spec;
         foreach (var row in rows)
         {
@@ -14,7 +16,10 @@ internal sealed class HnswIndex
 
     internal HnswIndex(CollectionSpec spec, IReadOnlyList<VectorRecord> rows, BinaryReader reader)
     {
+        ArgumentNullException.ThrowIfNull(spec);
+        ArgumentNullException.ThrowIfNull(rows);
         _spec = spec;
+        ArgumentNullException.ThrowIfNull(reader);
         var nodes = new GraphNode[rows.Count];
         for (var i = 0; i < rows.Count; i++)
         {
@@ -46,7 +51,7 @@ internal sealed class HnswIndex
                     {
                         throw new InvalidDataException("Invalid graph edge.");
                     }
-                    node.Links[layer].Add(nodes[position]);
+                    node.Connect(layer, nodes[position]);
                 }
             }
         }
@@ -62,9 +67,10 @@ internal sealed class HnswIndex
         }
         foreach (var node in nodes)
         {
-            foreach (var links in node.Links)
+            for (var layer = 0; layer <= node.Level; layer++)
             {
-                writer.Write(links.Count);
+                var links = node.Neighbors(layer);
+                writer.Write(links.Length);
                 foreach (var adjacent in links)
                 {
                     writer.Write(positions[adjacent]);
@@ -124,12 +130,11 @@ internal sealed class HnswIndex
                 {
                     continue;
                 }
-                node.Links[layer].Add(neighbor);
-                var reverse = neighbor.Links[layer];
-                reverse.Add(node);
-                if (reverse.Count > Capacity(layer))
+                node.Connect(layer, neighbor);
+                neighbor.Connect(layer, node);
+                if (neighbor.Neighbors(layer).Length > Capacity(layer))
                 {
-                    Prune(neighbor, reverse);
+                    Prune(neighbor, layer);
                 }
                 if (++count == _spec.M)
                 {
@@ -139,8 +144,8 @@ internal sealed class HnswIndex
             if (count == 0)
             {
                 // A tombstone may be the only bridge into an older component.
-                node.Links[layer].Add(start);
-                start.Links[layer].Add(node);
+                node.Connect(layer, start);
+                start.Connect(layer, node);
             }
             start = nearest[0];
         }
@@ -173,7 +178,7 @@ internal sealed class HnswIndex
         do
         {
             previous = current;
-            foreach (var neighbor in previous.Links[layer])
+            foreach (var neighbor in previous.Neighbors(layer))
             {
                 var score = Evaluate(neighbor, query);
                 if (score.CompareTo(best) > 0)
@@ -206,7 +211,7 @@ internal sealed class HnswIndex
             {
                 break;
             }
-            foreach (var neighbor in current.Links[layer])
+            foreach (var neighbor in current.Neighbors(layer))
             {
                 if (!visited.Add(neighbor))
                 {
@@ -237,12 +242,13 @@ internal sealed class HnswIndex
         return ordered;
     }
 
-    private void Prune(GraphNode origin, List<GraphNode> links)
+    private void Prune(GraphNode origin, int layer)
     {
+        var links = origin.Neighbors(layer);
         var worst = 0;
         var query = origin.Row.Vector.AsSpan();
         var minimum = Evaluate(links[0], query);
-        for (var i = 1; i < links.Count; i++)
+        for (var i = 1; i < links.Length; i++)
         {
             var score = Evaluate(links[i], query);
             if (score.CompareTo(minimum) < 0)
@@ -251,7 +257,7 @@ internal sealed class HnswIndex
                 minimum = score;
             }
         }
-        links.RemoveAt(worst);
+        origin.Disconnect(layer, worst);
     }
 
     private int Capacity(int layer) => layer == 0 ? BASE_FACTOR * _spec.M : _spec.M;

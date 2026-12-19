@@ -10,12 +10,16 @@ public sealed class OpenAiOptions
 
     /// <summary>Validates supported hosted models before submitting input.</summary>
     /// <param name="space">Target vector space.</param>
-    public static bool Supports(VectorSpace space) => space.Model switch
+    public static bool Supports(VectorSpace space)
     {
-        SMALL => space.Dimensions <= SMALL_WIDTH,
-        LARGE => space.Dimensions <= LARGE_WIDTH,
-        _ => false
-    };
+        ArgumentNullException.ThrowIfNull(space);
+        return space.Model switch
+        {
+            SMALL => space.Dimensions <= SMALL_WIDTH,
+            LARGE => space.Dimensions <= LARGE_WIDTH,
+            _ => false
+        };
+    }
 
     /// <summary>Environment key for OpenAI requests.</summary>
     public const string KEY = "OPENAI_API_KEY";
