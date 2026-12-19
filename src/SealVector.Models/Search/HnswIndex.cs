@@ -5,11 +5,12 @@ namespace SealVector;
 /// <summary>Hierarchical proximity graph. Deleted vertices remain traversable until rebuild.</summary>
 internal sealed class HnswIndex
 {
-    internal HnswIndex(CollectionSpec spec, IEnumerable<VectorRecord> rows)
+    internal HnswIndex(CollectionSpec spec, IEnumerable<VectorRecord> rows, int seed = SEED)
     {
         ArgumentNullException.ThrowIfNull(spec);
         ArgumentNullException.ThrowIfNull(rows);
         _spec = spec;
+        _random = new Random(seed);
         foreach (var row in rows)
         {
             Insert(row);
@@ -17,11 +18,12 @@ internal sealed class HnswIndex
     }
 
     internal HnswIndex(CollectionSpec spec, IReadOnlyList<VectorRecord> rows,
-        IReadOnlyList<VertexLinks> vertices)
+        IReadOnlyList<VertexLinks> vertices, int seed = SEED)
     {
         ArgumentNullException.ThrowIfNull(spec);
         ArgumentNullException.ThrowIfNull(rows);
         _spec = spec;
+        _random = new Random(seed);
         ArgumentNullException.ThrowIfNull(vertices);
         if (vertices.Count != rows.Count)
         {
@@ -278,10 +280,11 @@ internal sealed class HnswIndex
 
     internal const int LEVEL_LIMIT = 32;
     private const int BASE_FACTOR = 2;
+    // Both v1 cache construction and restoration must start with the same sequence.
     private const int SEED = 371;
     private static readonly IComparer<Neighbor> _bestFirst = Comparer<Neighbor>.Create((a, b) => b.CompareTo(a));
     private readonly CollectionSpec _spec;
-    private readonly Random _random = new(SEED);
+    private readonly Random _random;
     private readonly Dictionary<RecordId, GraphNode> _active = [];
     private GraphNode? _entry;
 }
