@@ -72,6 +72,52 @@ public sealed class HostedEmbeddingTests
         Assert.Equal("harbor", Assert.Single(live.Hits).Id);
         Assert.Equal(1, live.Tokens);
         Assert.Equal(["Harbor AFC"], requests.Last());
+        var repeat = await client.SearchAsync("clubs", new("Harbor AFC", TopK: 1));
+        Assert.Equal("harbor", Assert.Single(repeat.Hits).Id);
+        Assert.Equal(0, repeat.Tokens);
+        Assert.Equal(2, requests.Count);
+    }
+
+    [Fact]
+    public async Task ConcurrentSearchesShareOneSuccessfulRetryAsync()
+    {
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        async Task<HttpResponseMessage> RespondAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            if (Interlocked.Increment(ref calls) == 1)
+            {
+                return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+            }
+            entered.TrySetResult();
+            await release.Task.WaitAsync(token);
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""
+                    {"data":[{"index":0,"embedding":[1,0]}],"usage":{"prompt_tokens":2}}
+                    """)
+            };
+        }
+        await using var application = new WebApplicationFactory<PlaygroundHost>();
+        await using var factory = Hosted(application, RespondAsync);
+        var provider = factory.Services.GetRequiredService<IEmbeddingProvider>();
+        var space = new VectorSpace(OpenAiOptions.SMALL, 2);
+        const string NAME = "Harbor AFC";
+        const int TIMEOUT_SECONDS = 15;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(TIMEOUT_SECONDS));
+        await Assert.ThrowsAsync<HttpRequestException>(() => provider.GenerateAsync(space, NAME, timeout.Token));
+        var first = provider.GenerateAsync(space, NAME, timeout.Token);
+        await entered.Task.WaitAsync(timeout.Token);
+        var second = provider.GenerateAsync(space, NAME, timeout.Token);
+        using var canceled = new CancellationTokenSource();
+        var third = provider.GenerateAsync(space, NAME, canceled.Token);
+        await canceled.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => third);
+        release.SetResult();
+        Assert.Equal(2, (await first).InputTokens);
+        Assert.Equal(0, (await second).InputTokens);
+        Assert.Equal(2, calls);
     }
 
     [Fact]

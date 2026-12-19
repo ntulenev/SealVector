@@ -1,0 +1,83 @@
+using SealVector;
+
+namespace Playground;
+
+/// <summary>Shares validated live vectors within one host and returns caller-owned copies.</summary>
+internal sealed class CachedEmbeddings : IEmbeddingProvider, IDisposable
+{
+    /// <summary>Wraps the live transport before replay results are merged.</summary>
+    /// <param name="provider">Uncached provider for missing labels.</param>
+    public CachedEmbeddings([FromKeyedServices(RAW)] IEmbeddingProvider provider)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        _provider = provider;
+    }
+
+    /// <inheritdoc/>
+    public async Task<EmbeddingBatch> GenerateBatchAsync(VectorSpace space, IReadOnlyList<string> texts,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(space);
+        ArgumentNullException.ThrowIfNull(texts);
+        await _gate.WaitAsync(token);
+        try
+        {
+            var resolved = new Dictionary<string, float[]>(StringComparer.Ordinal);
+            var missing = new List<string>();
+            foreach (var label in texts.Distinct(StringComparer.Ordinal))
+            {
+                if (_cache.TryGetValue((space, label), out var vector))
+                {
+                    resolved.Add(label, vector);
+                }
+                else
+                {
+                    missing.Add(label);
+                }
+            }
+            var tokens = 0;
+            if (missing.Count > 0)
+            {
+                var batch = await _provider.GenerateBatchAsync(space, missing, token);
+                batch.Validate(space, missing.Count);
+                token.ThrowIfCancellationRequested();
+                tokens = batch.InputTokens;
+                for (var i = 0; i < missing.Count; i++)
+                {
+                    resolved.Add(missing[i], batch.Vectors[i]);
+                    Remember((space, missing[i]), batch.Vectors[i]);
+                }
+            }
+            return new EmbeddingBatch(texts.Select(label => resolved[label].ToArray()).ToArray(), tokens);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <inheritdoc/>
+    public void Dispose() => _gate.Dispose();
+
+    private void Remember((VectorSpace Space, string Label) key, float[] vector)
+    {
+        if (key.Label.Length > MAX_LABEL_LENGTH)
+        {
+            return;
+        }
+        if (_order.Count == CAPACITY)
+        {
+            _cache.Remove(_order.Dequeue());
+        }
+        _cache.Add(key, vector);
+        _order.Enqueue(key);
+    }
+
+    internal const string RAW = "live-transport";
+    private const int CAPACITY = 256;
+    private const int MAX_LABEL_LENGTH = 512;
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly Dictionary<(VectorSpace, string), float[]> _cache = [];
+    private readonly Queue<(VectorSpace, string)> _order = [];
+    private readonly IEmbeddingProvider _provider;
+}
