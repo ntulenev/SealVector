@@ -18,6 +18,9 @@ namespace Sports;
 internal sealed record CorpusFile(CorpusRow[] Teams, CorpusRow[] Championships, CorpusRow[] Players,
     CorpusRow[] Queries)
 {
+    /// <summary>
+    /// Converts fixture rows to typed identities and resolves roster references.
+    /// </summary>
     internal Corpus Resolve()
     {
         if (Teams is null || Championships is null || Players is null || Queries is null

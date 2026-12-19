@@ -7,6 +7,18 @@ namespace SealVector;
 /// </summary>
 internal sealed class HnswIndex
 {
+    /// <summary>
+    /// Builds a graph by inserting records in enumeration order.
+    /// </summary>
+    /// <param name="spec">
+    /// Collection settings for the index.
+    /// </param>
+    /// <param name="rows">
+    /// Records in snapshot order.
+    /// </param>
+    /// <param name="seed">
+    /// Seed for deterministic assignment of graph levels.
+    /// </param>
     internal HnswIndex(CollectionSpec spec, IEnumerable<VectorRecord> rows, int seed = SEED)
     {
         ArgumentNullException.ThrowIfNull(spec);
@@ -19,6 +31,21 @@ internal sealed class HnswIndex
         }
     }
 
+    /// <summary>
+    /// Reconstructs graph layers and edges from stored vertex positions.
+    /// </summary>
+    /// <param name="spec">
+    /// Collection settings for the index.
+    /// </param>
+    /// <param name="rows">
+    /// Records in snapshot order.
+    /// </param>
+    /// <param name="vertices">
+    /// Saved graph levels and links in snapshot order.
+    /// </param>
+    /// <param name="seed">
+    /// Seed for deterministic assignment of graph levels.
+    /// </param>
     internal HnswIndex(CollectionSpec spec, IReadOnlyList<VectorRecord> rows,
         IReadOnlyList<VertexLinks> vertices, int seed = SEED)
     {
@@ -71,6 +98,12 @@ internal sealed class HnswIndex
         }
     }
 
+    /// <summary>
+    /// Encodes live graph links as positions in the supplied snapshot order.
+    /// </summary>
+    /// <param name="rows">
+    /// Records in snapshot order.
+    /// </param>
     internal ImmutableArray<VertexLinks> Export(IReadOnlyList<VectorRecord> rows)
     {
         var nodes = rows.Select(r => _active[r.Key]).ToArray();
@@ -94,6 +127,12 @@ internal sealed class HnswIndex
         return vertices.MoveToImmutable();
     }
 
+    /// <summary>
+    /// Marks the active vertex as deleted while keeping its links available for traversal.
+    /// </summary>
+    /// <param name="id">
+    /// Key of the record to retire.
+    /// </param>
     internal void Delete(RecordId id)
     {
         if (_active.Remove(id, out var node))
@@ -102,6 +141,12 @@ internal sealed class HnswIndex
         }
     }
 
+    /// <summary>
+    /// Replaces any active record with the same key and connects a fresh vertex.
+    /// </summary>
+    /// <param name="row">
+    /// Record whose vector determines its neighbors.
+    /// </param>
     internal void Insert(VectorRecord row)
     {
         Delete(row.Key);
@@ -164,6 +209,15 @@ internal sealed class HnswIndex
         }
     }
 
+    /// <summary>
+    /// Descends the graph and searches the base layer for live candidate records.
+    /// </summary>
+    /// <param name="query">
+    /// Query coordinates in the collection vector space.
+    /// </param>
+    /// <param name="width">
+    /// Size of the candidate set retained during graph search.
+    /// </param>
     internal IEnumerable<VectorRecord> Probe(ReadOnlySpan<float> query, int width)
     {
         var current = _entry;
@@ -279,11 +333,23 @@ internal sealed class HnswIndex
         origin.Disconnect(layer, worst);
     }
 
+    /// <summary>
+    /// Returns the neighbor limit for a layer, allowing extra links at the base.
+    /// </summary>
+    /// <param name="layer">
+    /// Zero-based graph layer.
+    /// </param>
+    /// <param name="degree">
+    /// Configured upper-layer degree limit.
+    /// </param>
     internal static int Capacity(int layer, int degree) => layer == 0 ? BASE_FACTOR * degree : degree;
 
     private Neighbor Evaluate(GraphNode node, ReadOnlySpan<float> query) =>
         Neighbor.Evaluate(node.Row, query, _spec.Metric);
 
+    /// <summary>
+    /// Limits the highest level that can be assigned to a graph vertex.
+    /// </summary>
     internal const int LEVEL_LIMIT = 32;
     private const int BASE_FACTOR = 2;
     // Both v1 cache construction and restoration must start with the same sequence.

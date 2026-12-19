@@ -41,5 +41,8 @@ internal sealed class TrigramProvider : IEmbeddingProvider
         return vector;
     }
 
+    /// <summary>
+    /// Names the local character trigram vector space.
+    /// </summary>
     internal const string MODEL = "local-trigrams";
 }

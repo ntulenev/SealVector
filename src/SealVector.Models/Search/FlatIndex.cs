@@ -28,6 +28,24 @@ public static class FlatIndex
         return Rank(rows, query, topK, metric, validate: true);
     }
 
+    /// <summary>
+    /// Keeps the best matches from a candidate scan in metric order.
+    /// </summary>
+    /// <param name="rows">
+    /// Candidate records selected by the search strategy.
+    /// </param>
+    /// <param name="query">
+    /// Query coordinates in the collection vector space.
+    /// </param>
+    /// <param name="topK">
+    /// Maximum number of hits to return.
+    /// </param>
+    /// <param name="metric">
+    /// Metric that determines the score and ranking direction.
+    /// </param>
+    /// <param name="validate">
+    /// Whether to validate each candidate vector before scoring.
+    /// </param>
     internal static Hit[] Rank(IEnumerable<VectorRecord> rows, ReadOnlySpan<float> query, int topK,
         DistanceMetric metric, bool validate = false)
     {

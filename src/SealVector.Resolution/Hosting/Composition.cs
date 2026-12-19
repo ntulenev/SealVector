@@ -13,6 +13,12 @@ namespace SealVector.Resolution.Hosting;
 /// </summary>
 internal static class Composition
 {
+    /// <summary>
+    /// Registers the chat client and reviewer for optional team matching.
+    /// </summary>
+    /// <param name="services">
+    /// Service collection for the current host.
+    /// </param>
     internal static void AddTeamReview(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -24,5 +30,8 @@ internal static class Composition
         });
     }
 
+    /// <summary>
+    /// Identifies the chat model used for ambiguous team labels.
+    /// </summary>
     internal const string REVIEW_MODEL = "gpt-4.1-mini";
 }

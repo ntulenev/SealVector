@@ -3,7 +3,8 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
 # Compile probes in the real projects so MSBuild, folder boundaries and test exemptions all apply.
-function Test-Rule([string]$Project, [string[]]$Sources, [string[]]$Expected, [string]$Folder = '.') {
+function Test-Rule([string]$Project, [string[]]$Sources, [string[]]$Expected, [string]$Folder = '.',
+                   [string[]]$MissingMembers = @()) {
     $files = @()
     try {
         foreach ($source in $Sources) {
@@ -23,6 +24,9 @@ function Test-Rule([string]$Project, [string[]]$Sources, [string[]]$Expected, [s
         if (($found -join ',') -ne (($Expected | Sort-Object) -join ',')) {
             throw "Expected [$Expected] in $Project/$Folder. $log"
         }
+        foreach ($member in $MissingMembers) {
+            if (!$log.Contains("contract for '$member'")) { throw "Missing SV001 for $member. $log" }
+        }
         Write-Output "Verified $Project/$Folder [$Expected]"
     } finally {
         foreach ($file in $files) {
@@ -41,8 +45,23 @@ namespace Sports;
 /// </summary>
 internal static class TeamLookup
 {
+    /// <summary>
+    /// Checks the team assignment.
+    /// </summary>
+    /// <param name="team">
+    /// Team to check.
+    /// </param>
+    /// <param name="player">
+    /// Player whose assignment is inspected.
+    /// </param>
     internal static bool Matches(Team team, Player player) => team.Id == player.Team;
 
+    /// <summary>
+    /// Returns the assigned team key.
+    /// </summary>
+    /// <param name="player">
+    /// Player whose team is needed.
+    /// </param>
     internal static TeamId Select(Player player) => Copy(player.Team);
 
     private static TeamId Copy(TeamId id) => id;
@@ -58,6 +77,15 @@ namespace SealVector;
 /// </summary>
 internal static class IndexLookup
 {
+    /// <summary>
+    /// Looks up a record by its key.
+    /// </summary>
+    /// <param name="index">
+    /// Collection index.
+    /// </param>
+    /// <param name="id">
+    /// Requested record key.
+    /// </param>
     internal static VectorRecord? Read(VectorIndex index, RecordId id) => index.Get(id);
 }
 '@
@@ -90,11 +118,17 @@ namespace SealVector;
 /// </summary>
 internal static class CatalogAccess
 {
+    /// <summary>
+    /// Exercises lookup resolution.
+    /// </summary>
+    /// <param name="services">
+    /// Source of the lookup.
+    /// </param>
     internal static object? Resolve(IServiceProvider services) => services.GetService(typeof(IIndexLookup));
 }
 '@
     Test-Rule SealVector.Logic $lookup @('SV020')
-    Test-Rule SealVector.Logic ($lookup.Replace('IServiceProvider services', 'IIndexLookup catalog').Replace('services.GetService(typeof(IIndexLookup))', 'catalog')) @()
+    Test-Rule SealVector.Logic ($lookup.Replace('IServiceProvider services', 'IIndexLookup catalog').Replace('services.GetService(typeof(IIndexLookup))', 'catalog').Replace('name="services"', 'name="catalog"')) @()
     $manual = @'
 namespace SealVector.Tests;
 
@@ -119,6 +153,53 @@ internal static class ReplayConsumer
     $bare = 'internal sealed class Team { public void Add() { } }'
     Test-Rule SealVector $bare @('SV001')
     Test-Rule SealVector.Tests $bare @()
+    $members = @'
+/// <summary>
+/// Describes one squad in a championship.
+/// </summary>
+internal sealed class SquadEntry
+{
+    internal SquadEntry(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        Name = name;
+    }
+    public string Name { get; }
+    internal int Size => Name.Length;
+    internal string Read() => Name;
+    public char this[int position] => Name[position];
+    internal event Action Changed { add { } remove { } }
+    internal const string HOME = "home", AWAY = "away";
+    public static readonly string League = "Premier League";
+}
+'@
+    $season = @'
+/// <summary>
+/// Defines season stages.
+/// </summary>
+internal enum SeasonStage { Qualifying, Final }
+'@
+    $fixtures = @'
+/// <summary>
+/// Exposes fixture updates.
+/// </summary>
+internal interface IFixtureFeed
+{
+    event Action Updated;
+    string Fixture { get; }
+}
+'@
+    $undocumented = @($members, $season, $fixtures)
+    Test-Rule SealVector $undocumented @('SV001') -MissingMembers @(
+        '.ctor', 'Name', 'Size', 'Read', 'this[]', 'Changed', 'HOME', 'AWAY', 'League',
+        'Qualifying', 'Final', 'Updated', 'Fixture')
+    Test-Rule SealVector.Tests $undocumented @()
+    Test-Rule SealVector ($members -replace '    internal SquadEntry', @'
+    /// <summary>
+    /// Creates a fixture entry.
+    /// </summary>
+    internal SquadEntry
+'@) @('SV001', 'SV002')
     Test-Rule SealVector 'internal class League { private class Team { } }' @('SV001','SV008')
     $inlineSummary = "/// <summary>A match.</summary>`ninternal class Match { }"
     Test-Rule SealVector $inlineSummary @('SV003')
@@ -183,6 +264,12 @@ internal static class Standings
 /// </summary>
 internal static class TeamSource
 {
+    /// <summary>
+    /// Reads the name stored in a file.
+    /// </summary>
+    /// <param name="path">
+    /// File containing the team name.
+    /// </param>
     internal static string Read(string path) => System.IO.File.ReadAllText(path);
 }
 '@
@@ -211,6 +298,12 @@ using Microsoft.Extensions.Logging;
 /// </summary>
 internal static class TeamLog
 {
+    /// <summary>
+    /// Checks the supplied logger.
+    /// </summary>
+    /// <param name="logger">
+    /// Application logger.
+    /// </param>
     internal static void Write(ILogger logger)
     {
         ArgumentNullException.ThrowIfNull(logger);
@@ -247,12 +340,24 @@ using Microsoft.Extensions.DependencyInjection;
 /// </summary>
 internal sealed class Roster
 {
+    /// <summary>
+    /// Loads the available team keys.
+    /// </summary>
+    /// <param name="teams">
+    /// Registered catalog.
+    /// </param>
     internal Roster(ITeams teams)
     {
         ArgumentNullException.ThrowIfNull(teams);
         _ = teams.Keys.Count;
     }
 
+    /// <summary>
+    /// Registers the team catalog and startup validation.
+    /// </summary>
+    /// <param name="services">
+    /// Host registrations.
+    /// </param>
     internal static void Register(IServiceCollection services)
     {
         services.AddSingleton<ITeams, Teams>();
@@ -280,14 +385,35 @@ using System.Text.Json;
 /// </summary>
 internal sealed class TeamError
 {
+    /// <summary>
+    /// Reads the team identifier.
+    /// </summary>
+    /// <param name="value">
+    /// Provider payload.
+    /// </param>
     internal static string Read(JsonElement value)
     {
         SetCode(MISSING);
         return value.TryGetProperty(ID, out _) ? value.GetProperty(ID).ToString() : string.Empty;
     }
 
+    /// <summary>
+    /// Accepts a diagnostic identifier.
+    /// </summary>
+    /// <param name="code">
+    /// Failure code.
+    /// </param>
     internal static void SetCode(string code) { }
 
+    /// <summary>
+    /// Loads the team response.
+    /// </summary>
+    /// <param name="reader">
+    /// Response stream reader.
+    /// </param>
+    /// <param name="token">
+    /// Request cancellation token.
+    /// </param>
     internal static Task<string> LoadAsync(TextReader reader, CancellationToken token) =>
         reader.ReadToEndAsync(token);
 

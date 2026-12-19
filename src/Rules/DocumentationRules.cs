@@ -7,10 +7,16 @@ using Microsoft.CodeAnalysis.Text;
 namespace SealVector.Build;
 
 /// <summary>
-/// Checks handwritten type and method contracts, including nonpublic types.
+/// Checks every handwritten type and public or internal member, regardless of the containing type.
 /// </summary>
 internal static class DocumentationRules
 {
+    /// <summary>
+    /// Registers documentation coverage, parameter and layout checks for handwritten declarations.
+    /// </summary>
+    /// <param name="start">
+    /// Registration context for the current compilation.
+    /// </param>
     internal static void Register(CompilationStartAnalysisContext start)
     {
         start.RegisterSyntaxTreeAction(CheckLayouts);
@@ -18,21 +24,35 @@ internal static class DocumentationRules
             SyntaxKind.RecordDeclaration, SyntaxKind.RecordStructDeclaration, SyntaxKind.InterfaceDeclaration,
             SyntaxKind.EnumDeclaration, SyntaxKind.DelegateDeclaration, SyntaxKind.MethodDeclaration,
             SyntaxKind.ConstructorDeclaration, SyntaxKind.OperatorDeclaration, SyntaxKind.ConversionOperatorDeclaration,
-            SyntaxKind.IndexerDeclaration, SyntaxKind.DestructorDeclaration, SyntaxKind.LocalFunctionStatement);
+            SyntaxKind.IndexerDeclaration, SyntaxKind.DestructorDeclaration, SyntaxKind.LocalFunctionStatement,
+            SyntaxKind.PropertyDeclaration, SyntaxKind.EventDeclaration, SyntaxKind.EnumMemberDeclaration,
+            SyntaxKind.FieldDeclaration, SyntaxKind.EventFieldDeclaration);
     }
 
     private static void Check(SyntaxNodeAnalysisContext context)
     {
         var node = context.Node;
-        var symbol = context.SemanticModel.GetDeclaredSymbol(node, context.CancellationToken);
+        // A field declaration owns the shared comment, but each variable declares a distinct symbol.
+        if (node is BaseFieldDeclarationSyntax field)
+        {
+            foreach (var variable in field.Declaration.Variables)
+            {
+                CheckContract(context, node, variable);
+            }
+            return;
+        }
+
+        CheckContract(context, node, node);
+    }
+
+    private static void CheckContract(SyntaxNodeAnalysisContext context, SyntaxNode node, SyntaxNode declaration)
+    {
+        var symbol = context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken);
         var doc = node.GetLeadingTrivia().Select(t => t.GetStructure())
             .OfType<DocumentationCommentTriviaSyntax>().LastOrDefault();
         bool required = symbol is INamedTypeSymbol ||
-            symbol is IMethodSymbol
-            {
-                DeclaredAccessibility: Accessibility.Public,
-                MethodKind: not MethodKind.LocalFunction
-            };
+            symbol?.DeclaredAccessibility is Accessibility.Public or Accessibility.Internal
+                or Accessibility.ProtectedOrInternal;
         if (symbol is null || (!required && doc is null))
         {
             return;
@@ -47,7 +67,7 @@ internal static class DocumentationRules
 
         bool inherits = doc.Content.OfType<XmlEmptyElementSyntax>().Any(e => e.Name.LocalName.ValueText == "inheritdoc")
             && HasInheritedContract(symbol);
-        if (inherits && symbol is IMethodSymbol)
+        if (inherits && symbol is not INamedTypeSymbol)
         {
             return;
         }

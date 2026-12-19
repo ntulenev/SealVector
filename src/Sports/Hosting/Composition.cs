@@ -13,6 +13,12 @@ namespace Sports.Hosting;
 /// </summary>
 internal static class Composition
 {
+    /// <summary>
+    /// Builds the command-line host with the adapters selected by the experiment plan.
+    /// </summary>
+    /// <param name="plan">
+    /// Experiments and provider modes selected at startup.
+    /// </param>
     internal static IHost Build(ExperimentPlan plan)
     {
         var builder = Host.CreateApplicationBuilder();
@@ -22,6 +28,18 @@ internal static class Composition
         return builder.Build();
     }
 
+    /// <summary>
+    /// Registers corpus storage and the providers required by the selected experiments.
+    /// </summary>
+    /// <param name="services">
+    /// Service collection for the current host.
+    /// </param>
+    /// <param name="plan">
+    /// Experiments and provider modes selected at startup.
+    /// </param>
+    /// <param name="key">
+    /// Provider credential when live requests are enabled.
+    /// </param>
     internal static void Register(IServiceCollection services, ExperimentPlan plan, string? key)
     {
         const string CACHE = ".sealvector";

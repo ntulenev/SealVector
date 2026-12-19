@@ -37,6 +37,9 @@ public sealed record CollectionSpec(
     int EfConstruction = 64,
     int EfSearch = 32)
 {
+    /// <summary>
+    /// Rejects unsupported metrics, index types and invalid IVF or graph tuning values.
+    /// </summary>
     internal void Validate()
     {
         ArgumentNullException.ThrowIfNull(Space);

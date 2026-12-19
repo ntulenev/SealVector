@@ -5,15 +5,34 @@ namespace SealVector;
 /// </summary>
 internal sealed class TopK
 {
+    /// <summary>
+    /// Creates a bounded heap that keeps the strongest candidates.
+    /// </summary>
+    /// <param name="capacity">
+    /// Maximum number of candidates to retain.
+    /// </param>
     internal TopK(int capacity)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
         _capacity = capacity;
     }
 
+    /// <summary>
+    /// Gets the number of candidates currently retained.
+    /// </summary>
     internal int Count => _heap.Count;
+
+    /// <summary>
+    /// Gets the weakest retained candidate at the root of the heap.
+    /// </summary>
     internal Neighbor Worst => _heap[0];
 
+    /// <summary>
+    /// Adds a candidate if space remains or it improves the retained set.
+    /// </summary>
+    /// <param name="item">
+    /// Scored candidate to consider.
+    /// </param>
     internal void Offer(Neighbor item)
     {
         if (Count < _capacity)
@@ -38,6 +57,12 @@ internal sealed class TopK
         }
     }
 
+    /// <summary>
+    /// Removes all candidates and returns their hits from best to worst.
+    /// </summary>
+    /// <param name="metric">
+    /// Metric that determines the score and ranking direction.
+    /// </param>
     internal Hit[] Drain(DistanceMetric metric)
     {
         var result = new Hit[Count];

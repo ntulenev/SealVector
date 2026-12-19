@@ -9,6 +9,12 @@ namespace Playground.Routing;
 /// </summary>
 internal static class CollectionRoutes
 {
+    /// <summary>
+    /// Creates the collection route group and registers its child endpoints and the replay label list.
+    /// </summary>
+    /// <param name="app">
+    /// Playground application receiving the routes.
+    /// </param>
     internal static void MapCollections(this WebApplication app)
     {
         var api = app.MapGroup("/api/collections");

@@ -7,6 +7,18 @@ namespace SealVector;
 /// </summary>
 internal static class IndexCache
 {
+    /// <summary>
+    /// Writes a rebuildable index cache using the snapshot's record order.
+    /// </summary>
+    /// <param name="writer">
+    /// Binary writer positioned at the cache section.
+    /// </param>
+    /// <param name="spec">
+    /// Collection settings for the index.
+    /// </param>
+    /// <param name="rows">
+    /// Records in snapshot order.
+    /// </param>
     internal static void Write(BinaryWriter writer, CollectionSpec spec, IReadOnlyList<VectorRecord> rows)
     {
         if (spec.Index == IndexType.Ivf)
@@ -38,6 +50,15 @@ internal static class IndexCache
         }
     }
 
+    /// <summary>
+    /// Reads the cached search structure and attaches it to the populated index.
+    /// </summary>
+    /// <param name="reader">
+    /// Binary reader positioned at the cache section.
+    /// </param>
+    /// <param name="index">
+    /// Index whose records have already been loaded.
+    /// </param>
     internal static void Restore(BinaryReader reader, VectorIndex index)
     {
         var spec = index.Spec;

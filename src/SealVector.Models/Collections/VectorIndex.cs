@@ -199,9 +199,21 @@ public sealed class VectorIndex
             : rows.Where(r => filter.All(p => r.Metadata.TryGetValue(p.Key, out var value) && value == p.Value));
 
     // Restoration runs on a private, newly loaded index before publication.
+    /// <summary>
+    /// Restores the inverted lists that refer to the current record snapshot.
+    /// </summary>
+    /// <param name="lists">
+    /// Saved centroids and record positions for each partition.
+    /// </param>
     internal void RestorePartitions(IReadOnlyList<InvertedList> lists) =>
         _ivf = new IvfIndex(Spec, Snapshot(), lists);
 
+    /// <summary>
+    /// Restores graph connectivity from vertices ordered like the current record snapshot.
+    /// </summary>
+    /// <param name="vertices">
+    /// Saved graph levels and links in snapshot order.
+    /// </param>
     internal void RestoreGraph(IReadOnlyList<VertexLinks> vertices) =>
         _graph = new HnswIndex(Spec, Snapshot(), vertices);
 

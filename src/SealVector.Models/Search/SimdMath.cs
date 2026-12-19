@@ -26,6 +26,18 @@ public static class SimdMath
         return Measure(a, b, metric);
     }
 
+    /// <summary>
+    /// Evaluates the selected metric with vectorized arithmetic where available.
+    /// </summary>
+    /// <param name="a">
+    /// Left vector in the comparison.
+    /// </param>
+    /// <param name="b">
+    /// Right vector in the comparison.
+    /// </param>
+    /// <param name="metric">
+    /// Metric that determines the score and ranking direction.
+    /// </param>
     internal static double Measure(ReadOnlySpan<float> a, ReadOnlySpan<float> b, DistanceMetric metric)
     {
         var width = Vector<float>.Count;

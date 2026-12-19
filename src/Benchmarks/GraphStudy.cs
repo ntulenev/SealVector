@@ -12,6 +12,12 @@ namespace Benchmarks;
 /// </summary>
 internal static class GraphStudy
 {
+    /// <summary>
+    /// Benchmarks graph recall and latency against exact rankings for a selected data set.
+    /// </summary>
+    /// <param name="dataset">
+    /// Data set to use for graph construction and queries.
+    /// </param>
     internal static void Run(string dataset)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;

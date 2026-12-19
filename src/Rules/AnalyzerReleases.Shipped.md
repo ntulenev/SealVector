@@ -1,3 +1,4 @@
+; 1.13.1 extends SV001 and SV002 to public and internal members on types of every visibility.
 ; 1.12.3 extends SV003 to every paired XML documentation tag, including short summaries and parameters.
 ; 1.10.0 extends SV017 and SV020 to shared team resolution and roster workflows.
 ; 1.4.6 extends SV017 to the sports replay store in consumer assemblies.

@@ -11,6 +11,15 @@ namespace SealVector.Build;
 /// </summary>
 internal static class DependencyRules
 {
+    /// <summary>
+    /// Registers checks for configuration access, logging and dependency injection.
+    /// </summary>
+    /// <param name="start">
+    /// Registration context for the current compilation.
+    /// </param>
+    /// <param name="tests">
+    /// Whether the current compilation belongs to a test project.
+    /// </param>
     internal static void Register(CompilationStartAnalysisContext start, bool tests)
     {
         if (!tests)
@@ -85,6 +94,12 @@ internal static class DependencyRules
         CheckServiceType(context, generic, call.Arguments);
     }
 
+    /// <summary>
+    /// Recognizes methods that resolve or register services through dependency injection.
+    /// </summary>
+    /// <param name="method">
+    /// Method being checked.
+    /// </param>
     internal static bool IsServiceOperation(IMethodSymbol method)
     {
         if (method.Name is not ("AddScoped" or "AddTransient" or "AddSingleton" or "AddKeyedScoped"
@@ -192,6 +207,18 @@ internal static class DependencyRules
         }
     }
 
+    /// <summary>
+    /// Determines whether a declaration belongs to the configured composition root.
+    /// </summary>
+    /// <param name="options">
+    /// Analyzer options containing the configured composition type.
+    /// </param>
+    /// <param name="symbol">
+    /// Symbol enclosing the access.
+    /// </param>
+    /// <param name="tree">
+    /// Source tree containing the access.
+    /// </param>
     internal static bool IsComposition(AnalyzerOptions options, ISymbol? symbol, SyntaxTree tree)
     {
         var globals = options.AnalyzerConfigOptionsProvider.GlobalOptions;
@@ -202,6 +229,12 @@ internal static class DependencyRules
                 Path.Combine(root, "Hosting", "Composition.cs"), _pathComparison);
     }
 
+    /// <summary>
+    /// Recognizes typed and untyped logger contracts.
+    /// </summary>
+    /// <param name="type">
+    /// Type to classify.
+    /// </param>
     internal static bool IsLogger(ITypeSymbol type) =>
         type.Name == "ILogger" && type.ContainingNamespace.ToDisplayString() == "Microsoft.Extensions.Logging";
 
@@ -221,6 +254,18 @@ internal static class DependencyRules
         }
     }
 
+    /// <summary>
+    /// Checks whether a parameter is protected by a null guard before the given use.
+    /// </summary>
+    /// <param name="parameter">
+    /// Parameter being checked for a null guard.
+    /// </param>
+    /// <param name="arg">
+    /// Parameter symbol whose uses are being checked.
+    /// </param>
+    /// <param name="model">
+    /// Semantic model for resolving argument expressions.
+    /// </param>
     internal static bool Guarded(ParameterSyntax parameter, IParameterSymbol arg, SemanticModel model)
     {
         SyntaxNode? owner = parameter.Parent?.Parent;

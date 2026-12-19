@@ -11,6 +11,12 @@ namespace SealVector.Build;
 /// </summary>
 internal static class ReadCancellationRules
 {
+    /// <summary>
+    /// Reports cancellable reads that only cancel the caller's wait.
+    /// </summary>
+    /// <param name="context">
+    /// Roslyn context for the current analysis.
+    /// </param>
     internal static void Check(OperationAnalysisContext context)
     {
         if (context.Operation is not IInvocationOperation { TargetMethod.Name: "WaitAsync", Instance: { } source } wait

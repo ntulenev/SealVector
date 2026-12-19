@@ -9,6 +9,12 @@ namespace Playground.Routing;
 /// </summary>
 internal static class AnalysisRoutes
 {
+    /// <summary>
+    /// Registers projection and benchmark endpoints under the collection group.
+    /// </summary>
+    /// <param name="api">
+    /// Collection route group that supplies the collection name.
+    /// </param>
     internal static void MapAnalysis(this RouteGroupBuilder api)
     {
         api.MapGet("/{name}/projection", (string name, ICollectionAnalysis analysis) =>

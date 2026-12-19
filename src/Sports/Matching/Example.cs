@@ -11,5 +11,8 @@ namespace Sports;
 /// </param>
 internal sealed record Example(TeamLabel Source, TeamId? Expected)
 {
+    /// <summary>
+    /// Gets the incoming team label used as the search text.
+    /// </summary>
     internal string Text => Source.Text;
 }

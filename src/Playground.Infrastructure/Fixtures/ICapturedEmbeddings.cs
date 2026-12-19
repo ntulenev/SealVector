@@ -7,8 +7,14 @@ namespace Playground;
 /// </summary>
 internal interface ICapturedEmbeddings
 {
+    /// <summary>
+    /// Gets the labels available for local replay.
+    /// </summary>
     IReadOnlyList<string> Labels { get; }
 
+    /// <summary>
+    /// Gets the model and vector width shared by the captured labels.
+    /// </summary>
     VectorSpace Space { get; }
 
     /// <summary>
