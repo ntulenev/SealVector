@@ -150,18 +150,12 @@ public sealed class VectorIndex
         filter is not { Count: > 0 } ? rows
             : rows.Where(r => filter.All(p => r.Metadata.TryGetValue(p.Key, out var value) && value == p.Value));
 
-    internal void RestoreIndex(BinaryReader reader)
-    {
-        var rows = Snapshot();
-        if (Spec.Index == IndexType.Ivf)
-        {
-            _ivf = new IvfIndex(Spec, rows, reader);
-        }
-        else if (Spec.Index == IndexType.Hnsw)
-        {
-            _graph = new HnswIndex(Spec, rows, reader);
-        }
-    }
+    // Restoration runs on a private, newly loaded index before publication.
+    internal void RestorePartitions(IReadOnlyList<InvertedList> lists) =>
+        _ivf = new IvfIndex(Spec, Snapshot(), lists);
+
+    internal void RestoreGraph(IReadOnlyList<VertexLinks> vertices) =>
+        _graph = new HnswIndex(Spec, Snapshot(), vertices);
 
     private IvfIndex Ivf => _ivf ??= new IvfIndex(_rows.Values, Spec.Clusters);
 

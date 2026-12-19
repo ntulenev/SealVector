@@ -44,27 +44,31 @@ internal sealed class IvfIndex
         }
     }
 
-    internal IvfIndex(CollectionSpec spec, IReadOnlyList<VectorRecord> rows, BinaryReader reader)
+    internal IvfIndex(CollectionSpec spec, IReadOnlyList<VectorRecord> rows,
+        IReadOnlyList<InvertedList> partitions)
     {
         ArgumentNullException.ThrowIfNull(spec);
         ArgumentNullException.ThrowIfNull(rows);
-        ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(partitions);
+        if (partitions.Count != Math.Min(spec.Clusters, rows.Count))
+        {
+            throw new InvalidDataException("Unexpected partition count.");
+        }
         var count = Math.Min(spec.Clusters, rows.Count);
         _centers = new float[count][];
         _lists = new List<VectorRecord>[count];
         var seen = new HashSet<int>();
         for (var i = 0; i < count; i++)
         {
-            _centers[i] = Enumerable.Range(0, spec.Space.Dimensions).Select(_ => reader.ReadSingle()).ToArray();
+            var partition = partitions[i];
+            _centers[i] = partition.Center.ToArray();
             _lists[i] = [];
-            var size = reader.ReadInt32();
-            if (size < 0 || size > rows.Count || !_centers[i].All(float.IsFinite))
+            if (_centers[i].Length != spec.Space.Dimensions || !_centers[i].All(float.IsFinite))
             {
                 throw new InvalidDataException("Invalid partition.");
             }
-            for (var j = 0; j < size; j++)
+            foreach (var position in partition.Positions)
             {
-                var position = reader.ReadInt32();
                 if ((uint)position >= rows.Count || !seen.Add(position))
                 {
                     throw new InvalidDataException("Invalid inverted list.");
@@ -78,20 +82,12 @@ internal sealed class IvfIndex
         }
     }
 
-    internal void Write(BinaryWriter writer, IReadOnlyList<VectorRecord> rows)
+    internal IEnumerable<InvertedList> Export(IReadOnlyList<VectorRecord> rows)
     {
-        var positions = rows.Select((r, i) => (r.Id, i)).ToDictionary();
-        for (var c = 0; c < _centers.Length; c++)
+        var positions = rows.Select((row, i) => (row.Key, i)).ToDictionary();
+        for (var i = 0; i < _centers.Length; i++)
         {
-            foreach (var coordinate in _centers[c])
-            {
-                writer.Write(coordinate);
-            }
-            writer.Write(_lists[c].Count);
-            foreach (var row in _lists[c])
-            {
-                writer.Write(positions[row.Id]);
-            }
+            yield return new InvertedList([.. _centers[i]], [.. _lists[i].Select(row => positions[row.Key])]);
         }
     }
 

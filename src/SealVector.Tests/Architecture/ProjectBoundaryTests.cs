@@ -73,6 +73,7 @@ public sealed class ProjectBoundaryTests
     private const string MODELS = "SealVector.Models";
     private const string PORTS = "SealVector.Abstractions";
     private const string LOGIC = "SealVector.Logic";
+    private const string STORE = "SealVector.Persistence";
     private const string CORE = "SealVector";
     private const string TRANSPORT = "SealVector.Transport";
     private const string EMBEDDINGS = "SealVector.Embeddings";
@@ -82,7 +83,8 @@ public sealed class ProjectBoundaryTests
         [MODELS] = ([], []),
         [PORTS] = ([MODELS], []),
         [LOGIC] = ([MODELS, PORTS], []),
-        [CORE] = ([MODELS, PORTS, LOGIC], []),
+        [STORE] = ([MODELS, PORTS], []),
+        [CORE] = ([MODELS, PORTS, LOGIC, STORE], []),
         [TRANSPORT] = ([MODELS], []),
         [CLIENT] = ([CORE, MODELS, TRANSPORT], []),
         [EMBEDDINGS] = ([CORE, MODELS, PORTS], ["Microsoft.Extensions.Http", "Microsoft.Extensions.Options"]),
@@ -91,7 +93,8 @@ public sealed class ProjectBoundaryTests
             ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting"]),
         ["Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
         ["Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),
-        ["SealVector.Tests"] = ([CORE, MODELS, PORTS, LOGIC, TRANSPORT, EMBEDDINGS, CLIENT, "Playground", "Sports"],
+        ["SealVector.Tests"] = ([CORE, MODELS, PORTS, LOGIC, STORE, TRANSPORT, EMBEDDINGS, CLIENT,
+            "Playground", "Sports"],
             ["Microsoft.AspNetCore.Mvc.Testing", "Microsoft.NET.Test.Sdk", "xunit", "xunit.runner.visualstudio"])
     };
 }

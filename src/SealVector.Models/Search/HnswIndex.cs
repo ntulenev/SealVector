@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace SealVector;
 
 /// <summary>Hierarchical proximity graph. Deleted vertices remain traversable until rebuild.</summary>
@@ -14,16 +16,21 @@ internal sealed class HnswIndex
         }
     }
 
-    internal HnswIndex(CollectionSpec spec, IReadOnlyList<VectorRecord> rows, BinaryReader reader)
+    internal HnswIndex(CollectionSpec spec, IReadOnlyList<VectorRecord> rows,
+        IReadOnlyList<VertexLinks> vertices)
     {
         ArgumentNullException.ThrowIfNull(spec);
         ArgumentNullException.ThrowIfNull(rows);
         _spec = spec;
-        ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(vertices);
+        if (vertices.Count != rows.Count)
+        {
+            throw new InvalidDataException("Mismatched graph vertex count.");
+        }
         var nodes = new GraphNode[rows.Count];
         for (var i = 0; i < rows.Count; i++)
         {
-            var level = reader.ReadInt32();
+            var level = vertices[i].Layers.Length - 1;
             if (level != NextLevel())
             {
                 throw new InvalidDataException("Unexpected graph level.");
@@ -35,18 +42,18 @@ internal sealed class HnswIndex
                 _entry = nodes[i];
             }
         }
-        foreach (var node in nodes)
+        for (var i = 0; i < nodes.Length; i++)
         {
+            var node = nodes[i];
             for (var layer = 0; layer <= node.Level; layer++)
             {
-                var degree = reader.ReadInt32();
-                if (degree < 0 || degree > Capacity(layer))
+                var links = vertices[i].Layers[layer];
+                if (links.Length > Capacity(layer, spec.M))
                 {
                     throw new InvalidDataException("Invalid graph degree.");
                 }
-                for (var edge = 0; edge < degree; edge++)
+                foreach (var position in links)
                 {
-                    var position = reader.ReadInt32();
                     if ((uint)position >= nodes.Length || nodes[position].Level < layer || nodes[position] == node)
                     {
                         throw new InvalidDataException("Invalid graph edge.");
@@ -57,26 +64,27 @@ internal sealed class HnswIndex
         }
     }
 
-    internal void Write(BinaryWriter writer, IReadOnlyList<VectorRecord> rows)
+    internal ImmutableArray<VertexLinks> Export(IReadOnlyList<VectorRecord> rows)
     {
         var nodes = rows.Select(r => _active[r.Key]).ToArray();
         var positions = nodes.Select((n, i) => (n, i)).ToDictionary();
+        var vertices = ImmutableArray.CreateBuilder<VertexLinks>(rows.Count);
         foreach (var node in nodes)
         {
-            writer.Write(node.Level);
-        }
-        foreach (var node in nodes)
-        {
+            var layers = ImmutableArray.CreateBuilder<ImmutableArray<int>>(node.Level + 1);
             for (var layer = 0; layer <= node.Level; layer++)
             {
                 var links = node.Neighbors(layer);
-                writer.Write(links.Length);
+                var targets = ImmutableArray.CreateBuilder<int>(links.Length);
                 foreach (var adjacent in links)
                 {
-                    writer.Write(positions[adjacent]);
+                    targets.Add(positions[adjacent]);
                 }
+                layers.Add(targets.MoveToImmutable());
             }
+            vertices.Add(new VertexLinks(layers.MoveToImmutable()));
         }
+        return vertices.MoveToImmutable();
     }
 
     internal void Delete(RecordId id)
@@ -132,7 +140,7 @@ internal sealed class HnswIndex
                 }
                 node.Connect(layer, neighbor);
                 neighbor.Connect(layer, node);
-                if (neighbor.Neighbors(layer).Length > Capacity(layer))
+                if (neighbor.Neighbors(layer).Length > Capacity(layer, _spec.M))
                 {
                     Prune(neighbor, layer);
                 }
@@ -260,12 +268,12 @@ internal sealed class HnswIndex
         origin.Disconnect(layer, worst);
     }
 
-    private int Capacity(int layer) => layer == 0 ? BASE_FACTOR * _spec.M : _spec.M;
+    internal static int Capacity(int layer, int degree) => layer == 0 ? BASE_FACTOR * degree : degree;
 
     private Neighbor Evaluate(GraphNode node, ReadOnlySpan<float> query) =>
         Neighbor.Evaluate(node.Row, query, _spec.Metric);
 
-    private const int LEVEL_LIMIT = 32;
+    internal const int LEVEL_LIMIT = 32;
     private const int BASE_FACTOR = 2;
     private const int SEED = 371;
     private static readonly IComparer<Neighbor> _bestFirst = Comparer<Neighbor>.Create((a, b) => b.CompareTo(a));
