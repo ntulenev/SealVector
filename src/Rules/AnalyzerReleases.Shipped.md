@@ -1,3 +1,5 @@
+; 1.2.0 extends SV018 to binary codecs and domain assemblies and SV020 to application and sports workflows.
+
 ## Release 1.1.0
 
 ### New Rules

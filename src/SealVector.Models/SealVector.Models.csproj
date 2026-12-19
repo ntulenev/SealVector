@@ -4,6 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Benchmarks" />
-    <InternalsVisibleTo Include="SealVector" />
+    <InternalsVisibleTo Include="SealVector.Persistence" />
   </ItemGroup>
 </Project>

@@ -17,6 +17,7 @@
                             '$(MSBuildProjectName)' == 'SealVector.Models' or
                             '$(MSBuildProjectName)' == 'SealVector.Abstractions' or
                             '$(MSBuildProjectName)' == 'SealVector.Logic' or
+                            '$(MSBuildProjectName)' == 'SealVector.Persistence' or
                             '$(MSBuildProjectName)' == 'SealVector.Transport' or
                             '$(MSBuildProjectName)' == 'SealVector.Client' or
                             '$(MSBuildProjectName)' == 'SealVector.Embeddings'">

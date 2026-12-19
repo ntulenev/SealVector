@@ -25,9 +25,11 @@ internal static class InfrastructureRules
             var path = context.Operation.Syntax.SyntaxTree.FilePath;
             bool Inside(string folder) => path.StartsWith(Path.Combine(root, folder) + Path.DirectorySeparatorChar,
                 _pathComparison);
-            bool model = project == "SealVector" && !Inside("Storage") || project is
+            bool model = project is "SealVector" or
                 "SealVector.Models" or "SealVector.Abstractions" or "SealVector.Transport";
-            if (!model && !(project == "Sports" && Inside("Matching") || project == "SealVector.Logic"))
+            bool workflow = project == "SealVector.Logic" || project == "Playground" && Inside("Search")
+                || project == "Sports" && (Inside("Matching") || Inside("Roster") || Inside("Competitions"));
+            if (!model && !workflow)
             {
                 return;
             }
@@ -80,8 +82,8 @@ internal static class InfrastructureRules
     private static bool IsInfrastructure(INamedTypeSymbol type) => type.ContainingNamespace?.ToDisplayString() switch
     {
         "System.Text.Json" or "Microsoft.Extensions.AI" or "OpenAI.Chat" or "OpenAI.Embeddings" => true,
-        "System.IO" => type.Name is "File" or "Directory" or "FileStream" or "FileSystemInfo"
-            or "DriveInfo" or "FileSystemWatcher" or "RandomAccess",
+        "System.IO" => type.Name is "BinaryReader" or "BinaryWriter" or "File" or "Directory" or "FileStream"
+            or "FileSystemInfo" or "DriveInfo" or "FileSystemWatcher" or "RandomAccess",
         "System.Net.Sockets" => type.Name is "Socket" or "TcpClient" or "TcpListener" or "UdpClient"
             or "NetworkStream" or "SocketTaskExtensions",
         "System.Net.Http" => type.Name is "HttpClient" or "HttpMessageInvoker" or "IHttpClientFactory",
