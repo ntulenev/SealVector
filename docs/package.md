@@ -14,4 +14,4 @@ teams.UpsertVector(new VectorRecord("mun", "Manchester United", [1, 0]));
 var nearest = teams.SearchVector([1, 0], 5);
 ```
 
-[Examples, API and measured results](https://github.com/ntulenev/SealVector/tree/v1.4.9)
+[Examples, API and measured results](https://github.com/ntulenev/SealVector/tree/v1.4.10)

@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using SealVector.Client;
 
 namespace Playground;
@@ -9,4 +11,23 @@ namespace Playground;
 internal sealed record SportsData(
     Document[] Teams,
     Document[] Championships,
-    Document[] Players);
+    Document[] Players)
+{
+    internal static SportsData Read(Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        var data = JsonSerializer.Deserialize<SportsData>(stream, JsonSerializerOptions.Web);
+        if (data?.Teams is null || data.Championships is null || data.Players is null)
+        {
+            throw new InvalidDataException("Missing sports dataset sections.");
+        }
+        foreach (var row in data.Teams.Concat(data.Championships).Concat(data.Players))
+        {
+            if (row is null || string.IsNullOrWhiteSpace(row.Id) || string.IsNullOrWhiteSpace(row.Text))
+            {
+                throw new InvalidDataException("Missing sports document identity or label.");
+            }
+        }
+        return data;
+    }
+}
