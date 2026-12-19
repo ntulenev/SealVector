@@ -42,19 +42,22 @@ internal sealed class HnswIndex
                 _entry = nodes[i];
             }
         }
+        var targets = new HashSet<int>();
         for (var i = 0; i < nodes.Length; i++)
         {
             var node = nodes[i];
             for (var layer = 0; layer <= node.Level; layer++)
             {
                 var links = vertices[i].Layers[layer];
-                if (links.Length > Capacity(layer, spec.M))
+                if (links.Length > Capacity(layer, spec.M) || (layer == 0 && nodes.Length > 1 && links.IsEmpty))
                 {
                     throw new InvalidDataException("Invalid graph degree.");
                 }
+                targets.Clear();
                 foreach (var position in links)
                 {
-                    if ((uint)position >= nodes.Length || nodes[position].Level < layer || nodes[position] == node)
+                    if ((uint)position >= nodes.Length || nodes[position].Level < layer || nodes[position] == node
+                        || !targets.Add(position))
                     {
                         throw new InvalidDataException("Invalid graph edge.");
                     }

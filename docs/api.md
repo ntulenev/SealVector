@@ -129,7 +129,10 @@ for each row and layer. Counts, levels and indices are Int32. A missing or trunc
 be rebuilt. Snapshots compact deleted vertices by constructing a fresh graph. An approximate
 ranking may therefore change after loading a graph that previously contained tombstones.
 The vector file and labels are authoritative. Structural checks detect inconsistent headers,
-lengths and row positions. There is no checksum for arbitrary byte corruption.
+lengths and row positions. Required fields include the first row's explicit position of zero.
+Malformed authoritative data raises `InvalidDataException`. A missing data file still raises
+an I/O error. Duplicate neighbors or an isolated base vertex in a multi-row graph trigger a
+rebuild from the saved vectors. There is no checksum for arbitrary byte corruption.
 
 ## Packages
 

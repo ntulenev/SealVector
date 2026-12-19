@@ -57,8 +57,23 @@ public sealed class FileSnapshotStore : ISnapshotStore
     {
         ArgumentNullException.ThrowIfNull(name);
         var directory = DirectoryFor(name);
-        var header = JsonSerializer.Deserialize<SnapshotHeader>(File.ReadAllText(Path.Combine(directory, MANIFEST)));
-        if (header?.Version != VERSION || header.Count < 0 || header.Spec?.Space is null)
+        try
+        {
+            return ReadGeneration(directory);
+        }
+        catch (Exception ex) when (ex is JsonException or ArgumentException
+            or EndOfStreamException or OverflowException)
+        {
+            throw new InvalidDataException("Malformed snapshot data.", ex);
+        }
+    }
+
+    private static VectorIndex ReadGeneration(string directory)
+    {
+        var json = File.ReadAllText(Path.Combine(directory, MANIFEST));
+        var header = JsonSerializer.Deserialize<SnapshotHeader>(json, _format);
+        if (header?.Version != VERSION || header.Count < 0 || header.Spec?.Space is null
+            || header.Generation == Guid.Empty)
         {
             throw new InvalidDataException("Unknown or incomplete snapshot.");
         }
@@ -76,8 +91,8 @@ public sealed class FileSnapshotStore : ISnapshotStore
         var buffer = header.Count > 0 ? new float[width] : [];
         for (var i = 0; i < header.Count; i++)
         {
-            var label = JsonSerializer.Deserialize<StoredLabel>(
-                metadata.ReadLine() ?? throw new EndOfStreamException());
+            var line = metadata.ReadLine() ?? throw new EndOfStreamException();
+            var label = JsonSerializer.Deserialize<StoredLabel>(line, _format);
             if (label?.Position != i || label.Metadata is null || string.IsNullOrWhiteSpace(label.Id)
                 || collection.Get(new RecordId(label.Id)) is not null)
             {
@@ -93,24 +108,29 @@ public sealed class FileSnapshotStore : ISnapshotStore
         {
             throw new InvalidDataException("Unexpected trailing metadata.");
         }
-        var indexPath = Path.Combine(path, INDEX);
-        if (header.Spec.Index != IndexType.Flat && File.Exists(indexPath))
+        RestoreCache(Path.Combine(path, INDEX), header, collection);
+        return collection;
+    }
+
+    private static void RestoreCache(string indexPath, SnapshotHeader header, VectorIndex collection)
+    {
+        if (header.Spec.Index == IndexType.Flat || !File.Exists(indexPath))
         {
-            try
+            return;
+        }
+        try
+        {
+            using var index = new BinaryReader(File.OpenRead(indexPath));
+            var generation = header.Generation.ToByteArray();
+            if (index.ReadBytes(generation.Length).SequenceEqual(generation))
             {
-                using var index = new BinaryReader(File.OpenRead(indexPath));
-                var generation = header.Generation.ToByteArray();
-                if (index.ReadBytes(generation.Length).SequenceEqual(generation))
-                {
-                    IndexCache.Restore(index, collection);
-                }
-            }
-            catch (Exception ex) when (ex is EndOfStreamException or InvalidDataException)
-            {
-                collection.Rebuild();
+                IndexCache.Restore(index, collection);
             }
         }
-        return collection;
+        catch (Exception ex) when (ex is EndOfStreamException or InvalidDataException)
+        {
+            collection.Rebuild();
+        }
     }
 
     private string DirectoryFor(CollectionName name) => Path.Combine(_root, name.Value);
@@ -121,5 +141,6 @@ public sealed class FileSnapshotStore : ISnapshotStore
     private const string MANIFEST = "collection.json";
     private const string VECTORS = "vectors.bin";
     private const string LABELS = "metadata.jsonl";
+    private static readonly JsonSerializerOptions _format = new() { RespectRequiredConstructorParameters = true };
     private readonly string _root;
 }
