@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+
 namespace SealVector.Tests;
 
 public sealed class CollectionTests
@@ -5,7 +7,8 @@ public sealed class CollectionTests
     [Fact]
     public void UpdatesAreIsolatedAndFilterBeforeRanking()
     {
-        var db = new VectorDatabase();
+        using var host = TestHost.Build();
+        var db = host.Services.GetRequiredService<IVectorDatabase>();
         var teams = db.Create("teams", new(new("local", 2)));
         var women = new Dictionary<string, string> { ["gender"] = "Women" };
         float[] vector = [0, 1];

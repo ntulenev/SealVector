@@ -29,10 +29,7 @@ internal static class RegistrationRules
         var validators = new ConcurrentDictionary<ITypeSymbol, bool>(SymbolEqualityComparer.Default);
         var pending = new ConcurrentBag<(ITypeSymbol Options, Location Location)>();
         var mappings = new ConcurrentDictionary<ITypeSymbol, INamedTypeSymbol>(SymbolEqualityComparer.Default);
-        if (!tests)
-        {
-            IncludeHostAdapters(start.Compilation, mappings);
-        }
+        IncludeHostAdapters(start.Compilation, mappings);
         start.RegisterOperationAction(ctx =>
         {
             var descriptor = (IObjectCreationOperation)ctx.Operation;
@@ -125,7 +122,16 @@ internal static class RegistrationRules
     private static void IncludeHostAdapters(Compilation compilation,
         ConcurrentDictionary<ITypeSymbol, INamedTypeSymbol> mappings)
     {
-        // Both applications register the embedding adapter from a separate compilation.
+        // The composition roots live in different assemblies from their service implementations.
+        Include("SealVector.VectorDatabase", "SealVector.IVectorCatalog");
+        Include("SealVector.SearchService", "SealVector.ISearchService");
+        Include("SealVector.ImportService", "SealVector.IImportService");
+        Include("SealVector.CollectionAnalysis", "SealVector.ICollectionAnalysis");
+        Include("Playground.CapturedEmbeddings", "Playground.ICapturedEmbeddings");
+        Include("Playground.SportsSeed", "Playground.ICatalogSeed");
+        Include("Playground.SportsProvider", "SealVector.IEmbeddingProvider");
+        Include("Sports.ExperimentRunner", "Sports.IExperimentRunner");
+        Include("Sports.ChatTeamReviewer", "Sports.ITeamReviewer");
         Include("SealVector.Embeddings.OpenAiProvider", "SealVector.IEmbeddingProvider");
         Include("SealVector.Embeddings.EmbeddingDecoder", "SealVector.Embeddings.IEmbeddingDecoder");
 

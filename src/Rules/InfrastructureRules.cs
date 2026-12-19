@@ -28,7 +28,8 @@ internal static class InfrastructureRules
             bool model = project is "SealVector" or
                 "SealVector.Models" or "SealVector.Abstractions" or "SealVector.Transport";
             bool workflow = project == "SealVector.Logic" || project == "Playground" && Inside("Search")
-                || project == "Sports" && (Inside("Matching") || Inside("Roster") || Inside("Competitions"));
+                || project == "Sports" && (Inside("Matching") || Inside("Roster") || Inside("Competitions")
+                    || Inside("Experiments"));
             if (!model && !workflow)
             {
                 return;
@@ -43,7 +44,10 @@ internal static class InfrastructureRules
             };
             for (var type = owner; type is not null; type = type.BaseType)
             {
-                if (IsInfrastructure(type) || context.Operation is IInvocationOperation callOp
+                if (IsInfrastructure(type)
+                    || context.Operation is IInvocationOperation service && DependencyRules.IsServiceOperation(
+                        service.TargetMethod)
+                    || context.Operation is IInvocationOperation callOp
                     && OpensFile(callOp.TargetMethod) || context.Operation is IMethodReferenceOperation method
                     && OpensFile(method.Method) || context.Operation is IObjectCreationOperation creationOp
                     && OpensPath(creationOp))

@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+
 namespace SealVector.Tests;
 
 public sealed class OperationTests
@@ -5,13 +7,13 @@ public sealed class OperationTests
     [Fact]
     public async Task TypedCatalogAndLegacyApiShareOneAggregateAsync()
     {
-        IVectorDatabase embedded = new VectorDatabase();
-        IVectorCatalog catalog = (IVectorCatalog)embedded;
+        using var host = TestHost.Build(ProviderFactory.Create(out var recorder));
+        var embedded = host.Services.GetRequiredService<IVectorDatabase>();
+        var catalog = host.Services.GetRequiredService<IVectorCatalog>();
         var name = new CollectionName("clubs");
         var index = catalog.Create(name, new(new("sports", 2)));
         var key = new RecordId("mun");
-        var provider = ProviderFactory.Create(out var recorder);
-        IImportService imports = new ImportService(catalog, provider);
+        var imports = host.Services.GetRequiredService<IImportService>();
         await imports.ImportAsync(name, [new(key, "Manchester United", vector: [1, 0])], default);
         var saved = catalog.List();
         Assert.Same(index.Get(key), embedded.Open(name.Value).Get(key.Value));
@@ -26,7 +28,8 @@ public sealed class OperationTests
     [Fact]
     public async Task VectorQueriesFreezeInputsAndSkipTheProviderAsync()
     {
-        IVectorCatalog catalog = new VectorDatabase();
+        using var host = TestHost.Build(ProviderFactory.Create(out var recorder));
+        var catalog = host.Services.GetRequiredService<IVectorCatalog>();
         var name = new CollectionName("clubs");
         var index = catalog.Create(name, new(new("sports", 2)));
         var filter = new Dictionary<string, string> { ["age"] = "Senior" };
@@ -36,8 +39,7 @@ public sealed class OperationTests
         var request = new VectorQuery(null, vector, 1, filter);
         filter.Clear();
         vector[0] = 0;
-        var provider = ProviderFactory.Create(out var recorder);
-        ISearchService search = new SearchService(catalog, provider);
+        var search = host.Services.GetRequiredService<ISearchService>();
         var response = await search.SearchAsync(name, request, default);
         Assert.Equal("mun", Assert.Single(response.Hits).Id);
         Assert.Null(recorder.Last);
@@ -47,10 +49,11 @@ public sealed class OperationTests
     [Fact]
     public void AnalysisEnforcesInteractiveBoundsBeforeRanking()
     {
-        IVectorCatalog catalog = new VectorDatabase();
+        using var host = TestHost.Build();
+        var catalog = host.Services.GetRequiredService<IVectorCatalog>();
         var name = new CollectionName("players");
         var index = catalog.Create(name, new(new("sports", 2)));
-        ICollectionAnalysis analysis = new CollectionAnalysis(catalog);
+        var analysis = host.Services.GetRequiredService<ICollectionAnalysis>();
         Assert.Throws<ArgumentException>(() => analysis.Project(name));
         index.UpsertBatch(Enumerable.Range(0, 2001).Select(i => new VectorRecord($"p{i}", "Player", [1, i])));
         Assert.Throws<ArgumentException>(() => analysis.Compare(name));

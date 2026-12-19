@@ -160,6 +160,11 @@ from the same model and width with `teams.SearchVector(queryVector, TOP_K)`.
 
 ### Where chat review fits
 
+In the two applications, [shared registration methods](src/SealVector.Embeddings/Hosting/EmbeddingServices.cs)
+encapsulate the options validation, HTTP factory and decoder setup shown above.
+[Sports composition](src/Sports/Hosting/Composition.cs) registers only the clients requested
+by the CLI flags. A replay-only run creates neither a live embedding provider nor a chat client.
+
 The Playground's [provider router](src/Playground/Embedding/SportsProvider.cs) reuses captured
 labels and sends only missing labels to OpenAI when enabled. The console example above calls
 the hosted provider directly. Neither path needs a chat completion to compute similarity.
