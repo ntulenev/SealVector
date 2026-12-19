@@ -14,7 +14,7 @@ internal readonly record struct Neighbor(VectorRecord Row, double Quality) : ICo
 
     internal static Neighbor Evaluate(VectorRecord row, ReadOnlySpan<float> query, DistanceMetric metric)
     {
-        var score = VectorMath.Measure(query, row.Vector.AsSpan(), metric);
+        var score = SimdMath.Measure(query, row.Vector.AsSpan(), metric);
         return new Neighbor(row, metric == DistanceMetric.Euclidean ? -score : score);
     }
 }
