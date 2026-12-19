@@ -383,6 +383,16 @@ for the metric names and units.
 
 ## Playground screenshots
 
+### Explain a result
+
+Choose **Explain result** on Manchester United and drag the dimension slider.
+At dimension 87, the two values multiply to about 0.00316. Summing all 256
+products and dividing by the product of the vector lengths gives cosine 0.86713.
+The query and records share a temporary two-dimensional projection. Opening
+this inspector makes no additional embedding request.
+
+![Query and team vectors, cosine arithmetic and the query neighborhood](docs/explanation.png)
+
 ### Hybrid ranking
 
 Choose **Hybrid** beside **Top K** to rerank a text query. Select a result to compare

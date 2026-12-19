@@ -36,6 +36,9 @@ public sealed class VectorQuery
         EfSearch = efSearch;
     }
 
+    /// <summary>Requests a copy of the scored vector and separate phase timings.</summary>
+    public bool Explain { get; init; }
+
     /// <summary>Enables lexical reranking for text queries with at most 100 results.</summary>
     public bool Hybrid { get; init; }
 

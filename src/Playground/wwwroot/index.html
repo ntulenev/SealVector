@@ -9,6 +9,7 @@
   <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/search.css">
+  <link rel="stylesheet" href="/explain.css">
 </head>
 <body>
 <header>
@@ -38,6 +39,13 @@
     <div><dt>Close suggestions or shortcuts</dt><dd><kbd>Esc</kbd></dd></div>
     <div><dt>Show keyboard shortcuts</dt><dd><kbd>?</kbd></dd></div>
   </dl>
+</dialog>
+<dialog id="explanation" aria-labelledby="explain-title">
+  <div class="summary">
+    <h2 id="explain-title">Explain result</h2>
+    <form method="dialog"><button class="plain" aria-label="Close explanation" data-icon="close"></button></form>
+  </div>
+  <div id="breakdown"></div>
 </dialog>
 <main class="wrap">
   <div class="heading">

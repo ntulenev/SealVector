@@ -45,6 +45,14 @@ query labels, the new graph found all 75 reference neighbors at M 4, constructio
 16 and search 32. This small corpus fits within that search width. Use Flat for
 the demo and measure with representative held-out queries before tuning a graph.
 
+## One million players
+
+The [stress run](benchmarks/after-stress.csv) used 256 features and the same narrow
+M 4, construction 16 graph as the original scale study. An exhaustive walk reached
+1,000,000 vertices. At width 32, recall fell from 2/500 to 1/500. At width 512 it
+was still only 10/500. Reachability cannot compensate for a small search budget on
+this workload. Use `--graph stress` to reproduce this memory-intensive run.
+
 ## Reproduce the comparison
 
 Run from the root with .NET 10. The optional Python reference used CPython 3.12,

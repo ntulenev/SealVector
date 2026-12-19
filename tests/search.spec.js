@@ -189,6 +189,33 @@ test('identify a live cache hit separately from a zero-token response', async ({
   await expect(page.locator('#vectorizing')).toBeHidden()
 })
 
+test('explain a search with no second embedding or stored query record', async ({page}) => {
+  const calls = []
+  page.on('request', request => {
+    if (request.url().endsWith('/search')) calls.push(request.postDataJSON())
+  })
+  await page.goto('/')
+  await page.getByRole('button',{name:'Explain result'}).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('.formula strong')).toHaveText('0.86713')
+  await expect(dialog.locator('.chart .dot')).toHaveCount(25)
+  await expect(dialog.locator('.chart .near')).toHaveCount(5)
+  await expect(dialog.locator('.origin')).toHaveCount(1)
+  await expect(dialog.locator('.series')).toHaveCount(2)
+  await page.getByRole('slider').fill('87')
+  await expect(dialog.locator('output')).toContainText('87 / 256')
+  expect(calls).toHaveLength(1)
+  await page.screenshot({path:'../docs/explanation.png',animations:'disabled'})
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await page.getByRole('button',{name:'Hybrid',exact:true}).click()
+  await page.getByRole('button',{name:'Explain result'}).click()
+  await expect(dialog).toContainText('label) ÷ 2')
+  await page.setViewportSize({width:375,height:760})
+  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.getByLabel('Close explanation').click()
+})
+
 test('create and import a club list', async ({page}) => {
   await page.goto('/#collections')
   await expect(page.locator('#current')).toContainText('teams')

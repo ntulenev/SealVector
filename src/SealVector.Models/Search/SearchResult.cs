@@ -10,6 +10,9 @@ namespace SealVector;
 public sealed record SearchResult(ImmutableArray<Hit> Hits, TimeSpan Embedding, TimeSpan Search,
     int Tokens)
 {
+    /// <summary>Gets the opt-in query coordinates and timing breakdown.</summary>
+    public SearchExplanation? Explanation { get; init; }
+
     /// <summary>Gets whether the live query vector was served from memory.</summary>
     public bool CacheHit { get; init; }
 }

@@ -51,12 +51,17 @@ public sealed class SearchService : ISearchService
         var vector = batch is null ? query.Vector!.Value.AsSpan() : batch.Vectors[0].AsSpan();
         var count = query.Hybrid ? Math.Max(query.TopK, SHORTLIST_SIZE) : query.TopK;
         var hits = collection.SearchVector(vector, count, query.Filter, query.Probes, query.EfSearch);
+        var traversal = Stopwatch.GetElapsedTime(start);
         if (query.Hybrid)
         {
             hits = HybridRanking.Rank(query.Text!, hits, collection.Spec.Metric, query.TopK, token);
         }
-        return new SearchResult([.. hits], embedding, Stopwatch.GetElapsedTime(start), batch?.InputTokens ?? 0)
+        var total = query.Hybrid ? Stopwatch.GetElapsedTime(start) : traversal;
+        return new SearchResult([.. hits], embedding, total, batch?.InputTokens ?? 0)
         {
+            Explanation = query.Explain
+                ? new SearchExplanation([.. vector], traversal.TotalMilliseconds, (total - traversal).TotalMilliseconds)
+                : null,
             CacheHit = batch is { CacheHit: true }
         };
     }
