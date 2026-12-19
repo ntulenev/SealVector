@@ -27,12 +27,79 @@ internal static class ContractRules
         start.RegisterSyntaxNodeAction(ctx => CheckParameter(ctx, tests), SyntaxKind.Parameter);
         if (!tests)
         {
+            if (start.Compilation.AssemblyName == "SealVector.Client")
+            {
+                start.RegisterOperationAction(CheckWirePayload, OperationKind.Invocation);
+            }
+            if (start.Compilation.AssemblyName is "Playground.Infrastructure" or "Playground.Sports"
+                or "Playground" or "SealVector.Logic" or "SealVector.Embeddings" or "SealVector.Resolution")
+            {
+                start.RegisterSymbolAction(CheckServiceBuffer, SymbolKind.Field, SymbolKind.Property);
+            }
             start.RegisterOperationAction(CheckSnapshotAssignment, OperationKind.SimpleAssignment,
                 OperationKind.PropertyInitializer);
             start.RegisterSyntaxNodeAction(CheckKeys, SyntaxKind.CompilationUnit);
             start.RegisterSyntaxNodeAction(CheckMethod, SyntaxKind.MethodDeclaration);
             start.RegisterSyntaxNodeAction(CheckProperty, SyntaxKind.PropertyDeclaration);
         }
+    }
+
+    private static void CheckServiceBuffer(SymbolAnalysisContext context)
+    {
+        var member = context.Symbol;
+        if (member.IsImplicitlyDeclared || member.ContainingType is not { IsRecord: false } owner
+            || owner.AllInterfaces.IsEmpty)
+        {
+            return;
+        }
+
+        var type = member is IFieldSymbol field ? field.Type : ((IPropertySymbol)member).Type;
+        if (ContainsArray(type))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(RulesAnalyzer.Collection, member.Locations[0]));
+        }
+
+        static bool ContainsArray(ITypeSymbol value) => value is IArrayTypeSymbol
+            || value is INamedTypeSymbol named && named.TypeArguments.Any(ContainsArray);
+    }
+
+    private static void CheckWirePayload(OperationAnalysisContext context)
+    {
+        var call = (IInvocationOperation)context.Operation;
+        var method = call.TargetMethod;
+        if (method.ContainingNamespace.ToDisplayString() is not ("System.Net.Http.Json" or "System.Text.Json"))
+        {
+            return;
+        }
+        foreach (var type in method.TypeArguments)
+        {
+            if (!IsPayload(type))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(RulesAnalyzer.WirePayload,
+                    call.Syntax.GetLocation(), type.Name));
+            }
+        }
+    }
+
+    private static bool IsPayload(ITypeSymbol type)
+    {
+        if (type is IArrayTypeSymbol array)
+        {
+            return IsPayload(array.ElementType);
+        }
+        if (type is not INamedTypeSymbol named)
+        {
+            return false;
+        }
+        if (named.ContainingAssembly?.Name == "SealVector.Transport")
+        {
+            return named.ContainingNamespace.ToDisplayString() == "SealVector.Transport.Wire"
+                || named.ToDisplayString() is "SealVector.Client.Document" or "SealVector.Client.SearchRequest"
+                    or "SealVector.Client.EmbeddingInfo";
+        }
+        return named.SpecialType is SpecialType.System_String or SpecialType.System_Int32
+            or SpecialType.System_Boolean || named.ContainingNamespace.ToDisplayString() == COLLECTIONS
+                && named.TypeArguments.Length > 0 && named.TypeArguments.All(IsPayload);
     }
 
     private static void CheckName(SyntaxNodeAnalysisContext context)

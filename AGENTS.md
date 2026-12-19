@@ -37,6 +37,13 @@ documentation, screenshots and commit messages. Use teams, championships and pla
 - Put HTTP handlers and server payloads in `Playground.Routing`. Inject application interfaces
   and pass domain values. Only services may call catalog and index ports for requests.
   Keep seed data formats and replay adapters in `Playground.Infrastructure`.
+  Approve new application ports explicitly in SV022 and `RoutingBoundaryTests`. Keep the SDK and
+  server on shared wire payloads. Map SDK results after deserialization. Keep JSON attributes
+  outside the domain and inspect nested transport types, including arrays and generic arguments.
+- Keep provider settings, console output and storage records outside sports workflows. Pass
+  typed experiment spaces and use `IExperimentReport` and `ISportsStore`. Translate fixture
+  aliases only at replay lookup. Snapshot provider arrays before retaining them in any service.
+  Test a provider that reuses its buffer across different teams.
 - Keep shared wire records in `SealVector.Transport`, HTTP client logic in `SealVector.Client` and provider
   protocol details in adapters. Routes map and validate inputs, delegate work and translate results.
   Put ranking and matching decisions in the engine or the appropriate application service.

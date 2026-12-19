@@ -30,7 +30,16 @@ function Test-Rule([string]$Project, [string[]]$Sources, [string[]]$Expected, [s
         Write-Output "Verified $Project/$Folder [$Expected]"
     } finally {
         foreach ($file in $files) {
-            if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
+            # Visual Studio can release a probe handle just after MSBuild returns.
+            for ($retry = 0; Test-Path -LiteralPath $file; $retry++) {
+                try {
+                    Remove-Item -LiteralPath $file -ErrorAction Stop
+                    break
+                } catch [System.IO.IOException] {
+                    if ($retry -ge 5) { throw }
+                    Start-Sleep -Milliseconds 200
+                }
+            }
         }
     }
 }
@@ -110,6 +119,89 @@ internal static class ClubRoute
 '@
     Test-Rule Playground.Routing $route @()
     Test-Rule Playground.Routing ($route.Replace('ICollectionService', 'IVectorCatalog')) @('SV022')
+    # A storage contract hidden behind a type alias must still fail at the HTTP boundary.
+    $alias = "using Catalog = SealVector.IVectorCatalog;`n" + $route.Replace('ICollectionService', 'Catalog')
+    Test-Rule Playground.Routing $alias @('SV022')
+    $engine = $route.Replace('ICollectionService service', 'string service').Replace('service.List()',
+        'HybridRanking.Lexical(service, service)')
+    Test-Rule Playground.Routing $engine @('SV022')
+
+    $serialization = @'
+/// <summary>
+/// A championship label.
+/// </summary>
+internal sealed class ChampionshipLabel
+{
+    /// <summary>
+    /// Gets the display name.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal string Name => "Premier League";
+}
+'@
+    Test-Rule SealVector.Models $serialization @('SV018')
+    Test-Rule SealVector.Transport $serialization @()
+
+    $wire = @'
+using System.Net.Http.Json;
+using SealVector.Client;
+
+/// <summary>
+/// Reads a catalog result from a transport stream.
+/// </summary>
+internal static class CatalogReader
+{
+    /// <summary>
+    /// Reads the server payload.
+    /// </summary>
+    /// <param name="content">
+    /// Body of the catalog response.
+    /// </param>
+    internal static Task<Document?> ReadAsync(HttpContent content) => content.ReadFromJsonAsync<Document>();
+}
+'@
+    Test-Rule SealVector.Client $wire @()
+    Test-Rule SealVector.Client ($wire.Replace('Document', 'CollectionInfo')) @('SV023')
+    Test-Rule SealVector.Client ($wire.Replace('Document', 'SealVector.Hit')) @('SV023')
+
+    $buffer = @'
+using System.Collections.Immutable;
+
+/// <summary>
+/// Retains player feature vectors across calls.
+/// </summary>
+internal sealed class PlayerCache : IDisposable
+{
+    /// <inheritdoc/>
+    public void Dispose() => _vectors.Clear();
+
+    private readonly Dictionary<string, ImmutableArray<float>> _vectors = new();
+}
+'@
+    Test-Rule Playground.Infrastructure $buffer @()
+    Test-Rule Playground.Infrastructure ($buffer.Replace('ImmutableArray<float>', 'float[]')) @('SV014')
+
+    $workflow = @'
+namespace Sports;
+
+/// <summary>
+/// Supplies a team label for the CLI report.
+/// </summary>
+internal static class TeamReport
+{
+    /// <summary>
+    /// Gets a display name.
+    /// </summary>
+    internal static string Name => "Leeds";
+}
+'@
+    Test-Rule Playground.Sports $workflow @() 'Experiments'
+    Test-Rule Playground.Sports ($workflow.Replace('"Leeds"', 'Console.Out.ToString()!')) @('SV020') 'Experiments'
+    $model = $workflow.Replace('"Leeds"', 'SealVector.Embeddings.OpenAiOptions.SMALL')
+    Test-Rule Playground.Sports $model @('SV020') 'Experiments'
+    $fileModel = $workflow.Replace('"Leeds"', 'typeof(Replay).Name')
+    Test-Rule Playground.Sports $fileModel @('SV020') 'Experiments'
+    Test-Rule Playground.Sports $fileModel @() 'Storage'
     $lookup = @'
 namespace SealVector;
 

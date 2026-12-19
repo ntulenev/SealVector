@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -33,24 +34,51 @@ internal static class InfrastructureRules
         {
             return;
         }
+        bool Inside(string path, string folder) =>
+            path.StartsWith(Path.Combine(root, folder) + Path.DirectorySeparatorChar, _pathComparison);
+        bool Workflow(string path) => project is "SealVector.Logic" or "Playground.Routing"
+            || project == "Playground" && Inside(path, "Search")
+            || project is "Playground.Sports" or "SealVector.Resolution"
+                && (Inside(path, "Matching") || Inside(path, "Roster") || Inside(path, "Competitions")
+                    || Inside(path, "Experiments"));
+        bool model = project is "SealVector" or "SealVector.Models" or "SealVector.Abstractions"
+            or "SealVector.Transport" or "SealVector.Resolution.Contracts";
+
         if (project == "Playground.Routing")
         {
-            start.RegisterSyntaxNodeAction(CheckRoute, Microsoft.CodeAnalysis.CSharp.SyntaxKind.IdentifierName);
+            start.RegisterSyntaxNodeAction(CheckRoute, SyntaxKind.IdentifierName, SyntaxKind.GenericName);
+        }
+        if (model && project != "SealVector.Transport")
+        {
+            start.RegisterSyntaxNodeAction(CheckSerializationAttribute, SyntaxKind.Attribute);
+        }
+        if (project is "Playground.Sports" or "SealVector.Resolution")
+        {
+            start.RegisterSyntaxNodeAction(context =>
+            {
+                if (!Workflow(context.Node.SyntaxTree.FilePath))
+                {
+                    return;
+                }
+                var symbol = context.SemanticModel.GetSymbolInfo(context.Node, context.CancellationToken).Symbol;
+                if (symbol is not INamedTypeSymbol type)
+                {
+                    return;
+                }
+                if (type.ContainingAssembly?.Name == "SealVector.Embeddings"
+                    || type.DeclaringSyntaxReferences.Any(site => Inside(site.SyntaxTree.FilePath, "Storage")
+                        || Inside(site.SyntaxTree.FilePath, "Reporting")
+                        || Inside(site.SyntaxTree.FilePath, "Adapters")))
+                {
+                    context.ReportDiagnostic(Diagnostic.Create(RulesAnalyzer.WorkflowInfrastructure,
+                        context.Node.GetLocation(), type.Name));
+                }
+            }, SyntaxKind.IdentifierName, SyntaxKind.GenericName);
         }
 
         start.RegisterOperationAction(context =>
         {
-            var path = context.Operation.Syntax.SyntaxTree.FilePath;
-            bool Inside(string folder) => path.StartsWith(Path.Combine(root, folder) + Path.DirectorySeparatorChar,
-                _pathComparison);
-            bool model = project is "SealVector" or
-                "SealVector.Models" or "SealVector.Abstractions" or "SealVector.Transport"
-                or "SealVector.Resolution.Contracts";
-            bool workflow = project is "SealVector.Logic" or "Playground.Routing"
-                || project == "Playground" && Inside("Search")
-                || project is "Playground.Sports" or "SealVector.Resolution"
-                    && (Inside("Matching") || Inside("Roster") || Inside("Competitions") || Inside("Experiments"));
-            if (!model && !workflow)
+            if (!model && !Workflow(context.Operation.Syntax.SyntaxTree.FilePath))
             {
                 return;
             }
@@ -85,12 +113,37 @@ internal static class InfrastructureRules
     private static void CheckRoute(SyntaxNodeAnalysisContext context)
     {
         var symbol = context.SemanticModel.GetSymbolInfo(context.Node, context.CancellationToken).Symbol;
-        if (symbol is INamedTypeSymbol type && type.ContainingNamespace.ToDisplayString() == "SealVector"
-            && type.Name is "IVectorCatalog" or "IIndexLookup" or "ISnapshotStore" or "IEmbeddingProvider"
-                or "IEmbeddingDirectory" or "VectorIndex" or "FlatIndex" or "Projection" or "Comparison")
+        var type = symbol as INamedTypeSymbol ?? symbol?.ContainingType;
+        if (type is null)
+        {
+            return;
+        }
+
+        bool forbidden = type.ContainingAssembly?.Name switch
+        {
+            "SealVector.Abstractions" => type.ToDisplayString() is not ("SealVector.ICollectionService"
+                or "SealVector.IRecordService" or "SealVector.IEmbeddingInfoService" or "SealVector.IImportService"
+                or "SealVector.ISearchService" or "SealVector.ICollectionAnalysis"
+                or "SealVector.IInteractiveAnalysis"),
+            "SealVector.Resolution.Contracts" => type.TypeKind == TypeKind.Interface
+                && type.ToDisplayString() != "Sports.ITeamResolution",
+            "SealVector.Models" => type.IsStatic || type.Name == "VectorIndex",
+            _ => false
+        };
+        if (forbidden)
         {
             context.ReportDiagnostic(Diagnostic.Create(RulesAnalyzer.RouteBoundary, context.Node.GetLocation(),
                 type.Name));
+        }
+    }
+
+    private static void CheckSerializationAttribute(SyntaxNodeAnalysisContext context)
+    {
+        var symbol = context.SemanticModel.GetSymbolInfo(context.Node, context.CancellationToken).Symbol;
+        if (symbol?.ContainingNamespace.ToDisplayString() == "System.Text.Json.Serialization")
+        {
+            context.ReportDiagnostic(Diagnostic.Create(RulesAnalyzer.ModelInfrastructure,
+                context.Node.GetLocation(), symbol.ContainingType.Name));
         }
     }
 
@@ -123,6 +176,7 @@ internal static class InfrastructureRules
 
     private static bool IsInfrastructure(INamedTypeSymbol type) => type.ContainingNamespace?.ToDisplayString() switch
     {
+        "System" => type.Name == "Console",
         "System.Text.Json" or "Microsoft.Extensions.AI" or "OpenAI.Chat" or "OpenAI.Embeddings" => true,
         "System.IO" => type.Name is "BinaryReader" or "BinaryWriter" or "File" or "Directory" or "FileStream"
             or "FileSystemInfo" or "DriveInfo" or "FileSystemWatcher" or "RandomAccess",
