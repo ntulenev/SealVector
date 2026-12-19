@@ -13,6 +13,7 @@ public sealed class PackedIndex
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentOutOfRangeException.ThrowIfZero(rows.Count);
+        ArgumentNullException.ThrowIfNull(rows[0]);
         _precision = precision;
         _width = rows[0].Vector.Length;
         _metric = metric;
@@ -29,6 +30,7 @@ public sealed class PackedIndex
         for (var i = 0; i < rows.Count; i++)
         {
             var row = rows[i];
+            ArgumentNullException.ThrowIfNull(row);
             VectorMath.Validate(row.Vector.AsSpan(), _width, metric);
             _ids[i] = new VectorRecord(row.Id, row.Text, [], row.Metadata);
             Encode(row.Vector.AsSpan(), _bytes.AsSpan(i * _stride, _stride));

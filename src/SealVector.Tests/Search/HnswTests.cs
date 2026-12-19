@@ -3,6 +3,20 @@ namespace SealVector.Tests;
 public sealed class HnswTests
 {
     [Fact]
+    public void ReplacingTheOnlyClubLeavesANavigableGraph()
+    {
+        var index = new VectorIndex(new(new("football", 2), Index: IndexType.Hnsw));
+        index.UpsertVector(new("mun", "Man Utd", [1, 0]));
+        index.Rebuild();
+        index.UpsertVector(new("mun", "Manchester United", [0, 1]));
+        index.UpsertVector(new("lee", "Leeds United", [1, 0]));
+        var nearest = Assert.Single(index.SearchVector([0, 1], 1, efSearch: 1));
+        Assert.Equal("Manchester United", nearest.Text);
+        Assert.Equal(["lee", "mun"], index.SearchVector([1, 0], 2, efSearch: 1).Select(hit => hit.Id));
+        Assert.Throws<ArgumentOutOfRangeException>(() => index.SearchVector([1, 0], 1, efSearch: 0));
+    }
+
+    [Fact]
     public void SearchesAfterInsertsReplacementsTombstonesAndRebuild()
     {
         var index = new VectorCollection(new(new("sports", 2), DistanceMetric.Euclidean,

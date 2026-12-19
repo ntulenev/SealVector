@@ -86,7 +86,9 @@ curl -s http://127.0.0.1:5274/api/collections/teams/search \
 ```
 
 Supply exactly one of `text` or `vector`. Optional `probes` and `efSearch` override
-the collection defaults. Filters require all specified key-value pairs to match.
+the collection defaults. IVF counts only populated partitions toward the probe budget.
+Identical vectors can leave some trained partitions empty. Filters require all specified
+key-value pairs to match.
 The response includes `hits`, `embeddingMs`, `searchMs` and `tokens`.
 Missing attributes fail a filter. A hit includes ID, source text, metadata and raw score.
 Bad requests return 400, missing records 404, conflicts 409 and provider failures 502.
