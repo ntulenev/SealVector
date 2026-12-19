@@ -64,7 +64,7 @@ internal sealed class SportsProvider : IEmbeddingProvider
         }
         if (missing.Count == 0)
         {
-            return new EmbeddingBatch(result, 0);
+            return new EmbeddingBatch(result, 0) { Source = EmbeddingSource.Replay };
         }
         var batch = await _hosted.GenerateBatchAsync(space, missing, token);
         batch.Validate(space, missing.Count);
@@ -72,7 +72,7 @@ internal sealed class SportsProvider : IEmbeddingProvider
         {
             result[positions[i]] = batch.Vectors[i];
         }
-        return new EmbeddingBatch(result, batch.InputTokens) { CacheHit = batch.CacheHit };
+        return batch with { Vectors = result };
     }
 
     /// <summary>

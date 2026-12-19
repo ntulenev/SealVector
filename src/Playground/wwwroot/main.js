@@ -190,6 +190,11 @@ function busy(pending, live = false) {
   $('#model').classList.toggle('working', live)
 }
 
+const sourceLabels = new Map([
+  ['Replay', 'Saved vector'], ['Cache', 'Cached vector'], ['OpenAI', 'OpenAI'],
+  ['Local', 'Local'], ['Supplied', 'Supplied vector'], ['Unspecified', 'Provider']
+])
+
 function embeddingSource(text) {
   if (capabilities.hasReplay && labels.some(label => label.toLowerCase() === text.toLowerCase())) {
     return 'Saved vector'
@@ -243,7 +248,7 @@ async function runQuery() {
     renderResults(response, {
       response, path, space:info().spec.space, records,
       collection:department(), metric:info().spec.metric, total:records.length, query:text,
-      source:response.cacheHit ? 'Cached vector' : source,
+      source:sourceLabels.get(response.source) ?? (response.cacheHit ? 'Cached vector' : source),
       openExplorer(id) {
         focusId = id
         location.hash = 'explorer'

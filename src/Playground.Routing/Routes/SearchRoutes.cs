@@ -36,6 +36,7 @@ internal static class SearchRoutes
         var result = await service.SearchAsync(new CollectionName(name), query, token);
         return new RankingResponse(result.Hits.Select(ToResponse).ToArray(), result.Embedding.TotalMilliseconds,
             result.Search.TotalMilliseconds, result.Tokens, result.Explanation is { } trace
-                ? new ExplanationResponse(trace.Query, trace.VectorMs, trace.HybridMs) : null, result.CacheHit);
+                ? new ExplanationResponse(trace.Query, trace.VectorMs, trace.HybridMs) : null, result.CacheHit,
+            result.Source.ToString());
     }
 }

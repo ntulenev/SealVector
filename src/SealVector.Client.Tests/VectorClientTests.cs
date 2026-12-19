@@ -34,6 +34,7 @@ public sealed class VectorClientTests
         Assert.Equal("a&b", (await client.GetAsync("clubs", "a&b")).Id);
         var result = await client.SearchAsync("clubs", new("Man Utd") { Explain = true, Hybrid = true });
         Assert.True(result.CacheHit);
+        Assert.Equal(EmbeddingSource.Unspecified, result.Source);
         Assert.Equal(0, result.EmbeddingMs);
         Assert.Equal(0, result.SearchMs);
         Assert.Equal(0.8, result.Hits[0].Hybrid!.Combined);

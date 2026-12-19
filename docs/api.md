@@ -103,6 +103,9 @@ All other strategies still run. Direct construction of an unsupported packed ind
 Keep explanations off when clients should not receive embedding coordinates.
 
 The response includes `hits`, `embeddingMs`, `searchMs` and `tokens`.
+From v1.17 the host also reports `source` as `Supplied`, `Local`, `Replay`, `Cache`, `OpenAI`
+or `Unspecified`. The SDK exposes `SearchResponse.Source` and reads older responses as
+`Unspecified`. Token counts alone cannot identify a replay.
 A live embedding reused from this host's memory adds `"cacheHit": true`. A captured
 replay or zero-token provider response alone does not set this flag.
 Add `"hybrid": true` to a text query with at most 100 results to rerank a filtered

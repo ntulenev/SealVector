@@ -29,6 +29,6 @@ public sealed class EmbeddingDecoder : IEmbeddingDecoder
             }
             result[index] = item.Embedding;
         }
-        return new EmbeddingBatch(result, tokens);
+        return new EmbeddingBatch(result, tokens) { Source = EmbeddingSource.OpenAI };
     }
 }

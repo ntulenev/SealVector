@@ -17,6 +17,11 @@ public sealed record EmbeddingBatch(float[][] Vectors, int InputTokens)
     public bool CacheHit { get; init; }
 
     /// <summary>
+    /// Identifies the provider or stored representation that supplied the vector.
+    /// </summary>
+    public EmbeddingSource Source { get; init; }
+
+    /// <summary>
     /// Rejects missing, nonfinite or incorrectly sized provider results.
     /// </summary>
     /// <param name="space">
