@@ -96,12 +96,16 @@ internal sealed class IvfIndex
     internal IEnumerable<VectorRecord> Probe(ReadOnlySpan<float> query, int nprobe)
     {
         var scores = new (double Distance, int Index)[_centers.Length];
+        var populated = 0;
         for (var c = 0; c < scores.Length; c++)
         {
-            scores[c] = (Distance(query, _centers[c]), c);
+            if (_lists[c].Count > 0)
+            {
+                scores[populated++] = (Distance(query, _centers[c]), c);
+            }
         }
-        Array.Sort(scores);
-        return scores.Take(nprobe).SelectMany(pair => _lists[pair.Index]);
+        Array.Sort(scores, 0, populated);
+        return scores.Take(Math.Min(nprobe, populated)).SelectMany(pair => _lists[pair.Index]);
     }
 
     private int Nearest(ReadOnlySpan<float> row)

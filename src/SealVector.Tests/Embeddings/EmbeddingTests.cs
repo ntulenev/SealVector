@@ -6,6 +6,17 @@ namespace SealVector.Tests;
 
 public sealed class EmbeddingTests
 {
+    [Fact]
+    public void RejectsMissingBatchesRowsAndInvalidUsageBeforeImport()
+    {
+        var space = new VectorSpace("football", 2);
+        var batch = new EmbeddingBatch([[1, 0]], 1);
+        Assert.Throws<InvalidDataException>(() => (batch with { InputTokens = -1 }).Validate(space, 1));
+        Assert.Throws<InvalidDataException>(() => (batch with { Vectors = null! }).Validate(space, 1));
+        Assert.Throws<InvalidDataException>(() => (batch with { Vectors = [null!] }).Validate(space, 1));
+        Assert.Throws<InvalidDataException>(() => (batch with { Vectors = [[1]] }).Validate(space, 1));
+    }
+
     [Theory]
     [InlineData("null")]
     [InlineData("{}")]

@@ -24,6 +24,7 @@ public static class FlatIndex
         {
             if (validate)
             {
+                ArgumentNullException.ThrowIfNull(row);
                 VectorMath.Validate(row.Vector.AsSpan(), query.Length, metric);
             }
             heap.Offer(Neighbor.Evaluate(row, query, metric));
