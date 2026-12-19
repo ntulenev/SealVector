@@ -24,21 +24,23 @@ internal sealed class ExperimentRunner : IExperimentRunner
     public async Task RunAsync(ExperimentPlan plan, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        if (plan.RequiresEmbeddings != (_provider is not null) || plan.Review != (_reviewer is not null))
+        if ((!plan.RequiresEmbeddings && _provider is not null) || plan.Review != (_reviewer is not null))
         {
             throw new InvalidOperationException("The selected experiment must match the configured host.");
         }
+        var live = plan.Live ? RequireProvider() : null;
+        var refresh = plan.Refresh ? RequireProvider() : null;
         token.ThrowIfCancellationRequested();
         var corpus = await _store.LoadCorpusAsync(token);
-        var translations = plan.Study && plan.Refresh
-            ? await LoadTranslationsAsync(corpus.Teams.Length, token)
+        var extra = plan.Study && refresh is not null
+            ? new TranslationRefresh(refresh, await LoadTranslationsAsync(corpus.Teams.Length, token))
             : null;
         var labels = corpus.Labels();
         foreach (var space in plan.Spaces())
         {
             token.ThrowIfCancellationRequested();
-            var batch = plan.Live
-                ? await RefreshAsync(space, labels, [], token)
+            var batch = live is not null
+                ? await RefreshAsync(live, space, labels, [], token)
                 : await _store.ReadAsync(space, labels, 0, token);
             token.ThrowIfCancellationRequested();
             Console.WriteLine($"{space.Model} / {space.Dimensions}D / {batch.InputTokens} source tokens " +
@@ -52,7 +54,7 @@ internal sealed class ExperimentRunner : IExperimentRunner
                 Evaluation.Report(corpus.Queries, teams, queries, space);
                 if (space == ExperimentPlan.Primary)
                 {
-                    await StudyPrimaryAsync(corpus, teams, queries, translations, token);
+                    await StudyPrimaryAsync(corpus, teams, queries, extra, token);
                 }
             }
             if (space == ExperimentPlan.Primary && _reviewer is not null)
@@ -65,7 +67,7 @@ internal sealed class ExperimentRunner : IExperimentRunner
     }
 
     private async Task StudyPrimaryAsync(Corpus corpus, VectorRecord[] teams, float[][] queries,
-        string[]? translations, CancellationToken token)
+        TranslationRefresh? refresh, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var space = ExperimentPlan.Primary;
@@ -74,9 +76,9 @@ internal sealed class ExperimentRunner : IExperimentRunner
         Study.Synthetic();
         token.ThrowIfCancellationRequested();
         var inputs = Study.ContextLabels(corpus);
-        var extra = translations is null
+        var extra = refresh is null
             ? await _store.ReadAsync(space, inputs, teams.Length, token)
-            : await RefreshAsync(space, inputs, translations, token);
+            : await RefreshAsync(refresh.Provider, space, inputs, refresh.Translations, token);
         token.ThrowIfCancellationRequested();
         Study.Extras(corpus, teams, inputs.Length, extra);
     }
@@ -91,10 +93,12 @@ internal sealed class ExperimentRunner : IExperimentRunner
         return translations;
     }
 
-    private async Task<EmbeddingBatch> RefreshAsync(VectorSpace space, string[] labels, string[] translations,
-        CancellationToken token)
+    private IEmbeddingProvider RequireProvider() =>
+        _provider ?? throw new InvalidOperationException("Live embeddings are disabled.");
+
+    private async Task<EmbeddingBatch> RefreshAsync(IEmbeddingProvider provider, VectorSpace space,
+        string[] labels, string[] translations, CancellationToken token)
     {
-        var provider = _provider ?? throw new InvalidOperationException("Live embeddings are disabled.");
         var batch = await provider.GenerateBatchAsync(space, [.. labels, .. translations], token);
         token.ThrowIfCancellationRequested();
         await _store.SaveAsync(new Replay(space, labels, batch), translations.Length, token);
