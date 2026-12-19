@@ -20,12 +20,15 @@ internal static class Composition
         builder.Services.AddOptions<OpenAiOptions>().Configure(o => o.ApiKey = key)
             .Validate(o => !live || !string.IsNullOrWhiteSpace(o.ApiKey), "Set OPENAI_API_KEY before a live run.")
             .ValidateOnStart();
+        const string CACHE = ".sealvector";
+        builder.Services.AddSingleton<ISportsStore>(_ => new SportsStore(AppContext.BaseDirectory, CACHE));
         builder.Services.AddHttpClient();
         builder.Services.AddSingleton<IEmbeddingDecoder, EmbeddingDecoder>();
         builder.Services.AddSingleton<IEmbeddingProvider, OpenAiProvider>();
         if (live)
         {
             const string REVIEW_MODEL = "gpt-4.1-mini";
+            builder.Services.AddSingleton<ITeamReviewer, ChatTeamReviewer>();
             builder.Services.AddSingleton<IChatClient>(_ =>
                 new OpenAI.Chat.ChatClient(REVIEW_MODEL, key!).AsIChatClient());
         }
