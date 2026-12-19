@@ -10,7 +10,7 @@ internal sealed class SportsProvider : IEmbeddingProvider
     /// <param name="fixtures">Recorded model outputs.</param>
     /// <param name="hosted">Live provider or explicit offline refusal.</param>
     public SportsProvider([FromKeyedServices(TrigramProvider.MODEL)] IEmbeddingProvider local,
-        ISportsFixtures fixtures, [FromKeyedServices(HOSTED)] IEmbeddingProvider hosted)
+        ICapturedEmbeddings fixtures, [FromKeyedServices(HOSTED)] IEmbeddingProvider hosted)
     {
         ArgumentNullException.ThrowIfNull(local);
         ArgumentNullException.ThrowIfNull(fixtures);
@@ -65,6 +65,6 @@ internal sealed class SportsProvider : IEmbeddingProvider
 
     internal const string HOSTED = "hosted";
     private readonly IEmbeddingProvider _local;
-    private readonly ISportsFixtures _fixtures;
+    private readonly ICapturedEmbeddings _fixtures;
     private readonly IEmbeddingProvider _hosted;
 }

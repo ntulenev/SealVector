@@ -5,32 +5,18 @@ namespace Sports;
 /// <summary>Replays context, translation, projection and index experiments independently of model training.</summary>
 internal static class Study
 {
-    internal static async Task ExtrasAsync(ISportsStore store, IEmbeddingProvider provider, Corpus corpus,
-        VectorSpace space, IReadOnlyList<VectorRecord> teams, bool refresh, CancellationToken token)
-    {
-        var inputs = corpus.Teams.Select(t => Describe(t.Text, t.Squad.Attributes()))
+    internal static string[] ContextLabels(Corpus corpus) =>
+        corpus.Teams.Select(t => Describe(t.Text, t.Squad.Attributes()))
             .Concat(corpus.Queries.Select(q => Describe(q.Text, q.Source.Squad.Attributes()))).ToArray();
-        EmbeddingBatch batch;
-        if (refresh)
-        {
-            var translated = await store.LoadTranslationsAsync(token);
-            if (translated.Length != teams.Count)
-            {
-                throw new InvalidDataException("One translated name per team is required.");
-            }
-            batch = await provider.GenerateBatchAsync(space, [.. inputs, .. translated], token);
-            await store.SaveAsync(new Replay(space, inputs, batch), teams.Count, token);
-        }
-        else
-        {
-            batch = await store.ReadAsync(space, inputs, teams.Count, token);
-        }
+
+    internal static void Extras(Corpus corpus, IReadOnlyList<VectorRecord> teams, int inputCount, EmbeddingBatch batch)
+    {
         Console.WriteLine($"Context and translation tokens {batch.InputTokens}");
         var vectors = batch.Vectors;
         var contextual = teams.Select((t, i) => new VectorRecord(t.Id, t.Text, vectors[i])).ToArray();
-        Evaluation.Ranks("With context", corpus.Queries, vectors[teams.Count..inputs.Length]
+        Evaluation.Ranks("With context", corpus.Queries, vectors[teams.Count..inputCount]
             .Select(q => FlatIndex.Search(contextual, q, Evaluation.K)).ToArray());
-        var other = teams.Select((t, i) => new VectorRecord(t.Id, t.Text, vectors[i + inputs.Length])).ToArray();
+        var other = teams.Select((t, i) => new VectorRecord(t.Id, t.Text, vectors[i + inputCount])).ToArray();
         var expected = corpus.Teams.Select(t => new Example(new TeamLabel(t.Text, t.Squad), t.Id)).ToArray();
         Evaluation.Ranks("English to translated", expected,
             teams.Select(t => FlatIndex.Search(other, t.Vector.AsSpan(), Evaluation.K)).ToArray());

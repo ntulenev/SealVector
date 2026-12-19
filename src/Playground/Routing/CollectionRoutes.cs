@@ -32,7 +32,7 @@ internal static class CollectionRoutes
         api.MapPost("/{name}/records", ImportAsync);
         api.MapPost("/{name}/search", SearchAsync);
         api.MapAnalysis();
-        app.MapGet("/api/labels", (ISportsFixtures fixtures) => fixtures.Labels);
+        app.MapGet("/api/labels", (ICapturedEmbeddings fixtures) => fixtures.Labels);
     }
 
     private static Task<int> ImportAsync(string name, Document[] rows, IImportService service,

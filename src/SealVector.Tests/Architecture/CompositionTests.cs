@@ -1,0 +1,93 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+
+using Playground;
+
+using SealVector.Embeddings;
+
+using Sports;
+
+namespace SealVector.Tests;
+
+[Trait("Category", "Architecture")]
+public sealed class CompositionTests
+{
+    [Theory]
+    [InlineData("--study", false, false)]
+    [InlineData("--live", true, false)]
+    [InlineData("--refresh-extra", true, false)]
+    [InlineData("--review", false, true)]
+    [InlineData("--live --review", true, true)]
+    public async Task SportsResolvesOnlyRequestedCapabilitiesAsync(string flags, bool embeddings, bool chat)
+    {
+        var builder = Host.CreateApplicationBuilder();
+        var plan = ExperimentPlan.Parse(flags.Split(' '));
+        Sports.Hosting.Composition.Register(builder.Services, plan, "offline-test-key");
+        using var host = builder.Build();
+        await host.StartAsync();
+        try
+        {
+            var services = host.Services;
+            Assert.Equal(embeddings, services.GetServices<IEmbeddingProvider>().Any());
+            Assert.Equal(embeddings, services.GetServices<IEmbeddingDecoder>().Any());
+            Assert.Equal(chat, services.GetServices<IChatClient>().Any());
+            Assert.Equal(chat, services.GetServices<ITeamReviewer>().Any());
+            Assert.Same(services.GetRequiredService<ISportsStore>(), services.GetRequiredService<ISportsStore>());
+            Assert.NotSame(services.GetRequiredService<IExperimentRunner>(),
+                services.GetRequiredService<IExperimentRunner>());
+        }
+        finally
+        {
+            await host.StopAsync();
+        }
+    }
+
+    [Theory]
+    [InlineData("--live")]
+    [InlineData("--review")]
+    public async Task SportsRejectsMissingCredentialsOnStartupAsync(string flag)
+    {
+        var builder = Host.CreateApplicationBuilder();
+        Sports.Hosting.Composition.Register(builder.Services, ExperimentPlan.Parse([flag]), null);
+        using var host = builder.Build();
+        await Assert.ThrowsAsync<OptionsValidationException>(() => host.StartAsync());
+    }
+
+    [Fact]
+    public async Task WebCatalogAndCapturedVectorsAreSharedOnlyWithinTheirHostAsync()
+    {
+        await using var first = OfflineWebHost();
+        await using var second = OfflineWebHost();
+        using var scope = first.Services.CreateScope();
+        var catalog = first.Services.GetRequiredService<IVectorCatalog>();
+        Assert.Same(catalog, scope.ServiceProvider.GetRequiredService<IIndexLookup>());
+        Assert.NotSame(catalog, second.Services.GetRequiredService<IVectorCatalog>());
+        var replay = first.Services.GetRequiredService<ICapturedEmbeddings>();
+        Assert.Same(replay, scope.ServiceProvider.GetRequiredService<ICapturedEmbeddings>());
+        Assert.NotSame(replay, second.Services.GetRequiredService<ICapturedEmbeddings>());
+        Assert.Empty(first.Services.GetServices<IEmbeddingDecoder>());
+        var provider = first.Services.GetRequiredService<IEmbeddingProvider>();
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            provider.GenerateAsync(replay.Space, "Unknown Athletic", default));
+        Assert.Single((await provider.GenerateAsync(replay.Space, "Man Utd", default)).Vectors);
+    }
+
+    [Fact]
+    public async Task OfflineRunnerRejectsALivePlanBeforeReadingDataAsync()
+    {
+        using var host = Sports.Hosting.Composition.Build(ExperimentPlan.Parse([]));
+        var runner = host.Services.GetRequiredService<IExperimentRunner>();
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            runner.RunAsync(ExperimentPlan.Parse(["--live"]), default));
+    }
+
+    private static WebApplication OfflineWebHost()
+    {
+        var builder = WebApplication.CreateBuilder(["--EnableOpenAI=false"]);
+        Playground.Hosting.Composition.Register(builder);
+        return builder.Build();
+    }
+}
