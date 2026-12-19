@@ -7,6 +7,36 @@ namespace Sports;
 /// <summary>Scores ranking independently of automatic identity decisions.</summary>
 internal static class Evaluation
 {
+    internal static void ShowRankings(IReadOnlyList<Example> cases, IReadOnlyList<VectorRecord> teams,
+        float[][] queries)
+    {
+        for (var i = 0; i < cases.Count; i++)
+        {
+            var query = cases[i];
+            var hits = FlatIndex.Search(teams, queries[i], K);
+            var rank = Array.FindIndex(hits, h => h.Id == query.Expected?.Value) + 1;
+            Console.WriteLine($"{query.Text,-25} expected={query.Expected?.Value,-7} rank={rank} " +
+                $"nearest={hits[0].Text}");
+            if (i == 0)
+            {
+                ShowCandidates(query.Source, hits);
+            }
+        }
+    }
+
+    private static void ShowCandidates(TeamLabel source, Hit[] hits)
+    {
+        var confirmed = IdentityRules.Confirm(source, hits);
+        var attributes = source.Squad.Attributes();
+        foreach (var hit in hits)
+        {
+            var conflicts = attributes.Except(hit.Metadata).Select(pair => pair.Key);
+            var reason = hit.Id == confirmed?.Value ? "confirmed alias"
+                : string.Join(", ", conflicts.DefaultIfEmpty("review"));
+            Console.WriteLine($"  {hit.Score:F5}  {hit.Text,-30}  {reason}");
+        }
+    }
+
     internal static void Report(IReadOnlyList<Example> cases, VectorRecord[] teams, float[][] queries,
         VectorSpace space)
     {
@@ -25,7 +55,7 @@ internal static class Evaluation
         Decisions("Rules", cases, decisions);
         foreach (var metric in new[] { DistanceMetric.Cosine, DistanceMetric.DotProduct })
         {
-            var index = new VectorCollection(new CollectionSpec(space, metric));
+            var index = new VectorIndex(new CollectionSpec(space, metric));
             index.UpsertBatch(teams);
             const int PASSES = 100;
             const double TAIL = 0.95;

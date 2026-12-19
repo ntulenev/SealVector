@@ -95,7 +95,7 @@ public sealed class ProjectBoundaryTests
         [CLIENT] = ([CORE, MODELS, TRANSPORT], []),
         [EMBEDDINGS] = ([CORE, MODELS, PORTS], ["Microsoft.Extensions.Http", "Microsoft.Extensions.Options"]),
         ["Playground"] = ([CORE, MODELS, PORTS, LOGIC, TRANSPORT, EMBEDDINGS], []),
-        ["Sports"] = ([CORE, MODELS, PORTS, EMBEDDINGS],
+        ["Sports"] = ([MODELS, PORTS, EMBEDDINGS],
             ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting"]),
         ["Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
         ["Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),

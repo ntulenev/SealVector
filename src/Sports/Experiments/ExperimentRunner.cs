@@ -1,5 +1,4 @@
 using SealVector;
-using SealVector.Embeddings;
 
 namespace Sports;
 
@@ -29,14 +28,19 @@ internal sealed class ExperimentRunner : IExperimentRunner
         {
             throw new InvalidOperationException("The selected experiment must match the configured host.");
         }
+        token.ThrowIfCancellationRequested();
         var corpus = await _store.LoadCorpusAsync(token);
+        var translations = plan.Study && plan.Refresh
+            ? await LoadTranslationsAsync(corpus.Teams.Length, token)
+            : null;
         var labels = corpus.Labels();
-        VectorSpace[] spaces = [new(OpenAiOptions.SMALL, COMPACT), new(OpenAiOptions.SMALL, MEDIUM),
-            new(OpenAiOptions.SMALL, OpenAiOptions.SMALL_WIDTH), new(OpenAiOptions.LARGE, COMPACT)];
-        foreach (var space in spaces.Take(plan.Compare ? spaces.Length : 1))
+        foreach (var space in plan.Spaces())
         {
             token.ThrowIfCancellationRequested();
-            var batch = await ResolveAsync(space, labels, 0, plan.Live, token);
+            var batch = plan.Live
+                ? await RefreshAsync(space, labels, [], token)
+                : await _store.ReadAsync(space, labels, 0, token);
+            token.ThrowIfCancellationRequested();
             Console.WriteLine($"{space.Model} / {space.Dimensions}D / {batch.InputTokens} source tokens " +
                 $"/ live={plan.Live}");
             var vectors = labels.Zip(batch.Vectors).ToDictionary();
@@ -46,61 +50,57 @@ internal sealed class ExperimentRunner : IExperimentRunner
             if (plan.Study)
             {
                 Evaluation.Report(corpus.Queries, teams, queries, space);
-                if (space == spaces[0])
+                if (space == ExperimentPlan.Primary)
                 {
-                    Study.Indexes(space, teams, queries);
-                    Study.Synthetic();
-                    var inputs = Study.ContextLabels(corpus);
-                    var extra = await ResolveAsync(space, inputs, teams.Length, plan.Refresh, token);
-                    Study.Extras(corpus, teams, inputs.Length, extra);
+                    await StudyPrimaryAsync(corpus, teams, queries, translations, token);
                 }
             }
-            if (space == spaces[0] && _reviewer is not null)
+            if (space == ExperimentPlan.Primary && _reviewer is not null)
             {
                 await Review.RunAsync(_reviewer, corpus.Queries, teams, queries, token);
             }
-            foreach (var query in corpus.Queries)
-            {
-                var hits = FlatIndex.Search(teams, vectors[query.Text], TOP);
-                var rank = Array.FindIndex(hits, h => h.Id == query.Expected?.Value) + 1;
-                Console.WriteLine($"{query.Text,-25} expected={query.Expected?.Value,-7} rank={rank} " +
-                    $"nearest={hits[0].Text}");
-                if (query == corpus.Queries[0])
-                {
-                    var confirmed = IdentityRules.Confirm(query.Source, hits);
-                    foreach (var h in hits)
-                    {
-                        var conflicts = query.Source.Squad.Attributes().Except(h.Metadata).Select(p => p.Key);
-                        var reason = h.Id == confirmed?.Value ? "confirmed alias"
-                            : string.Join(", ", conflicts.DefaultIfEmpty("review"));
-                        Console.WriteLine($"  {h.Score:F5}  {h.Text,-30}  {reason}");
-                    }
-                }
-            }
+            token.ThrowIfCancellationRequested();
+            Evaluation.ShowRankings(corpus.Queries, teams, queries);
         }
     }
 
-    private async Task<EmbeddingBatch> ResolveAsync(VectorSpace space, string[] labels, int translations,
-        bool refresh, CancellationToken token)
+    private async Task StudyPrimaryAsync(Corpus corpus, VectorRecord[] teams, float[][] queries,
+        string[]? translations, CancellationToken token)
     {
-        if (!refresh)
+        token.ThrowIfCancellationRequested();
+        var space = ExperimentPlan.Primary;
+        Study.Indexes(space, teams, queries);
+        token.ThrowIfCancellationRequested();
+        Study.Synthetic();
+        token.ThrowIfCancellationRequested();
+        var inputs = Study.ContextLabels(corpus);
+        var extra = translations is null
+            ? await _store.ReadAsync(space, inputs, teams.Length, token)
+            : await RefreshAsync(space, inputs, translations, token);
+        token.ThrowIfCancellationRequested();
+        Study.Extras(corpus, teams, inputs.Length, extra);
+    }
+
+    private async Task<string[]> LoadTranslationsAsync(int teamCount, CancellationToken token)
+    {
+        var translations = await _store.LoadTranslationsAsync(token);
+        if (translations.Length != teamCount || translations.Any(string.IsNullOrWhiteSpace))
         {
-            return await _store.ReadAsync(space, labels, translations, token);
+            throw new InvalidDataException("One nonblank translated name per team is required.");
         }
-        var translated = translations == 0 ? [] : await _store.LoadTranslationsAsync(token);
-        if (translated.Length != translations)
-        {
-            throw new InvalidDataException("One translated name per team is required.");
-        }
+        return translations;
+    }
+
+    private async Task<EmbeddingBatch> RefreshAsync(VectorSpace space, string[] labels, string[] translations,
+        CancellationToken token)
+    {
         var provider = _provider ?? throw new InvalidOperationException("Live embeddings are disabled.");
-        var batch = await provider.GenerateBatchAsync(space, [.. labels, .. translated], token);
-        await _store.SaveAsync(new Replay(space, labels, batch), translations, token);
+        var batch = await provider.GenerateBatchAsync(space, [.. labels, .. translations], token);
+        token.ThrowIfCancellationRequested();
+        await _store.SaveAsync(new Replay(space, labels, batch), translations.Length, token);
         return batch;
     }
 
-    private const int COMPACT = 256;
-    private const int MEDIUM = 512;
-    private const int TOP = 5;
     private readonly ISportsStore _store;
     private readonly IEmbeddingProvider? _provider;
     private readonly ITeamReviewer? _reviewer;

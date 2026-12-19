@@ -22,7 +22,7 @@ All production libraries keep their existing public namespaces.
 | Client | Models, Transport, SealVector¹ | Typed HTTP operations |
 | Embeddings | Models, Abstractions, SealVector¹ | OpenAI transport and indexed response decoding |
 | Playground | SealVector, Models, Abstractions, Logic, Transport, Embeddings | Web composition, routes, fixture adapters and UI |
-| Sports | SealVector, Models, Abstractions, Embeddings | Roster, competitions, matching, study and optional chat review |
+| Sports | Models, Abstractions, Embeddings | Roster, competitions, matching, study and optional chat review |
 | Benchmarks | Models | BenchmarkDotNet harness |
 | Rules | None | Private compiler analyzer attached through shared build targets |
 | SealVector.Tests | All except Rules and Benchmarks | Unit, integration and architecture tests |
@@ -128,6 +128,16 @@ The Sports host injects `ISportsStore`. A local cache takes precedence over bund
 fixtures. A mismatched cache fails explicitly. Reads verify the model, width, ordered labels and
 batch shape. Translated labels stay private, so the extra replay checks their count and dimensions.
 Refresh it when translations change. A temporary file protects the previous cache during writes.
+
+For `--study --refresh-extra`, the runner checks for one nonblank translation per team before
+submitting any labels, even when `--live` also refreshes the base roster. The translations
+go to the embedding provider along with the context labels. Only the context labels and the
+resulting vectors and token count go into the extra replay.
+
+The [experiment plan](../src/Sports/Experiments/ExperimentPlan.cs) selects the model and width
+for each run. Comparison mode evaluates all four spaces. Index experiments, translation tests
+and chat review run only on the primary 256-dimensional space. Sports measures `VectorIndex`
+directly so it needs no dependency on the embedded catalog facade.
 
 [Review](../src/Sports/Matching/Review.cs) first applies deterministic identity rules. Its single-case
 decision takes a source label and ranked hits without the evaluation key. It offers
