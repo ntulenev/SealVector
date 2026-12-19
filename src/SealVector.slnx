@@ -6,4 +6,5 @@
   <Project Path="Sports/Sports.csproj" />
   <Project Path="Playground/Playground.csproj" />
   <Project Path="SealVector.Client/SealVector.Client.csproj" />
+  <Project Path="Benchmarks/Benchmarks.csproj" />
 </Solution>
