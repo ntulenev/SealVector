@@ -176,7 +176,8 @@ internal static class RegistrationRules
                 ? ReachingValues.Of(context, argument.Value).OfType<ITypeOfOperation>()
                     .Select(value => value.TypeOperand).OfType<INamedTypeSymbol>().FirstOrDefault()
                 : null;
-        if (Argument("serviceType") is not { TypeKind: TypeKind.Interface } service)
+        // The non-generic ServiceDescriptor factories call their first Type parameter "service".
+        if ((Argument("serviceType") ?? Argument("service")) is not { TypeKind: TypeKind.Interface } service)
         {
             return;
         }

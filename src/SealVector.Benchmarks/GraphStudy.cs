@@ -18,22 +18,39 @@ internal static class GraphStudy
     /// <param name="dataset">
     /// Data set to use for graph construction and queries.
     /// </param>
-    internal static void Run(string dataset)
+    internal static void Run(string dataset) => Run(Workload(dataset));
+
+    /// <summary>
+    /// Resolves graph dimensions without allocating a large index.
+    /// </summary>
+    /// <param name="dataset">
+    /// Replay or synthetic dataset name.
+    /// </param>
+    internal static GraphWorkload Workload(string dataset) => dataset switch
+    {
+        "sports" => new(dataset, 0, 0, true),
+        "medium" => new(dataset, MEDIUM, DIMENSIONS, true),
+        "stress" => new(dataset, MILLION, COMPACT, false),
+        _ => throw new ArgumentException("Expected sports, medium or stress.", nameof(dataset))
+    };
+
+    /// <summary>
+    /// Runs a graph study and optionally exports the reference vectors.
+    /// </summary>
+    /// <param name="workload">
+    /// Data source and sweep settings.
+    /// </param>
+    internal static void Run(GraphWorkload workload)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-        var (players, queries) = dataset switch
-        {
-            "sports" => Replay(),
-            "medium" => Generate(MEDIUM, DIMENSIONS),
-            "stress" => Generate(MILLION, COMPACT),
-            _ => throw new ArgumentException("Expected sports, medium or stress.", nameof(dataset))
-        };
+        var dataset = workload.Name;
+        var (players, queries) = workload.Count == 0 ? Replay() : Generate(workload.Count, workload.Width);
         var rows = players.Select((vector, i) => new VectorRecord($"player-{i}", $"Player {i}", vector)).ToArray();
         var space = new VectorSpace(dataset, players[0].Length);
         var limit = new ResultLimit(K);
         var truth = queries.Select(q => FlatIndex.Rank(rows, q, limit, DistanceMetric.Cosine)
             .Select(h => h.Id).ToHashSet()).ToArray();
-        if (dataset != "stress")
+        if (workload.FullSweep)
         {
             Directory.CreateDirectory("artifacts");
             using var writer = new BinaryWriter(File.Create($"artifacts/{dataset}.bin"));
@@ -76,7 +93,7 @@ internal static class GraphStudy
                 Console.WriteLine($"{dataset},{degree},{construction},{width},{reachable},{recall:F4}," +
                     $"{median:F4},{tail:F4},{build:F2}");
             }
-            if (dataset == "stress")
+            if (!workload.FullSweep)
             {
                 break;
             }
@@ -85,8 +102,9 @@ internal static class GraphStudy
 
     private static (float[][] Rows, float[][] Queries) Replay()
     {
-        const string FILE = "src/Playground.Sports/replay/text-embedding-3-small-256.json.gz";
-        using var stream = new GZipStream(File.OpenRead(FILE), CompressionMode.Decompress);
+        const string FILE = "sports.json.gz";
+        var path = Path.Combine(AppContext.BaseDirectory, FILE);
+        using var stream = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
         using var document = JsonDocument.Parse(stream);
         var vectors = document.RootElement.GetProperty("batch").GetProperty("vectors").Deserialize<float[][]>()!;
         return (vectors[..TEAMS], vectors[ROSTER..]);

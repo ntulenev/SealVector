@@ -18,7 +18,18 @@ internal static class PlayerStudy
     /// </param>
     internal static void Run(string profile)
     {
-        var (count, width) = profile switch
+        var (count, width) = Size(profile);
+        MeasurePlayers(count, width);
+    }
+
+    /// <summary>
+    /// Resolves a named workload without allocating its vectors.
+    /// </summary>
+    /// <param name="profile">
+    /// Requested player study size.
+    /// </param>
+    internal static (int Count, int Width) Size(string profile) =>
+        profile switch
         {
             "small" => (SMALL_COUNT, SMALL_WIDTH),
             "medium" => (MEDIUM_COUNT, MEDIUM_WIDTH),
@@ -26,6 +37,9 @@ internal static class PlayerStudy
             "stress" => (STRESS_COUNT, SMALL_WIDTH),
             _ => throw new ArgumentException("Expected small, medium, large or stress.", nameof(profile))
         };
+
+    private static void MeasurePlayers(int count, int width)
+    {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         var random = new Random(SEED);
         float[] Features()

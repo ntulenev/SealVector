@@ -105,9 +105,12 @@ internal static class ReachingValues
             IBlockOperation block => ControlFlowGraph.Create(block, token),
             _ => null
         };
-        var origin = graph?.Blocks.FirstOrDefault(block => block.Operations.Any(op =>
-            op.Syntax.Span.Contains(value.Syntax.Span)) || block.BranchValue?.Syntax.Span.Contains(value.Syntax.Span)
-                == true);
+        // An implicit constructor initializer can span the whole declaration. Locate the actual local read.
+        bool ContainsRead(IOperation rootOperation) => rootOperation.DescendantsAndSelf()
+            .Any(op => op is ILocalReferenceOperation && op.Syntax.Span == value.Syntax.Span);
+
+        var origin = graph?.Blocks.FirstOrDefault(block => block.Operations.Any(ContainsRead)
+            || block.BranchValue is { } branch && ContainsRead(branch));
         if (origin is null)
         {
             return Initializer(compilation, token, value);

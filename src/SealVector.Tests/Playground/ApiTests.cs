@@ -7,6 +7,7 @@ using SealVector.Client;
 
 namespace SealVector.Tests;
 
+[Trait("Category", "Integration")]
 public sealed class ApiTests
 {
     [Theory]

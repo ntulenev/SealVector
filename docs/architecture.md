@@ -118,7 +118,9 @@ All production libraries keep their existing public namespaces.
 | Playground.Sports | Models, Abstractions, Embeddings, Resolution, Resolution.Contracts | Corpus, evaluation and replay studies |
 | SealVector.Benchmarks | Models | BenchmarkDotNet harness |
 | SealVector.Rules | None | Private compiler analyzer attached through shared build targets |
-| SealVector.Tests | All except SealVector.Rules and SealVector.Benchmarks | Unit, integration and architecture tests |
+| SealVector.Tests | Runtime projects | Facade, integration, architecture and cross-project tests |
+| SealVector.Rules.Tests | Rules, Logic, Transport, Embeddings, Resolution.Contracts | Compile examples against actual contracts and inspect Roslyn diagnostics |
+| Other `*.Tests` | Matching production project | Focused unit tests for the owning assembly |
 
 ¹ The SDK and embedding packages retain their original dependency on the embedded package.
 Existing applications can resolve types originally compiled against `SealVector.dll`. Tests reject compiled calls
@@ -359,6 +361,10 @@ checks server and shared payload properties, including array elements and generi
 The sports runner may reference experiment interfaces and domain values. The host chooses
 the concrete adapters. Keep replay records in Storage, rendering in Reporting and provider
 configuration in Hosting. The compiler checks the workflow folders against those boundaries.
+
+SV009 and SV017 inspect generic registrations and non-generic `ServiceDescriptor` factories.
+When a constructor reassigns a local before registration, the rules follow the value reaching
+that call. The same analysis protects against returning a mutable collection through a local alias.
 
 SV014 keeps the published array signatures for `IVectorDatabase.Names()`, `EmbeddingBatch.Vectors`,
 `Measurement.Lists`, `Document.Vector`, `SearchRequest.Vector` and `SearchResponse.Hits`.

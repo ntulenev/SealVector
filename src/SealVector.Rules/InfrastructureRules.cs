@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -158,40 +160,80 @@ internal static class InfrastructureRules
         && creation.Type?.ToDisplayString() is "System.IO.FileStream" or "System.IO.StreamReader"
             or "System.IO.StreamWriter" or "System.Xml.XPath.XPathDocument";
 
-    private static bool OpensFile(IMethodSymbol method) => method.ContainingType.ToDisplayString() switch
+    private static bool OpensFile(IMethodSymbol method)
     {
-        "System.Xml.Linq.XDocument" or "System.Xml.Linq.XElement" or "System.Xml.XmlDocument"
-            or "System.Xml.XmlReader" or "System.Xml.XmlWriter" =>
-            method.Name is "Load" or "LoadAsync" or "Create" or "Save" or "SaveAsync"
-                && method.Parameters.FirstOrDefault()?.Type.SpecialType == SpecialType.System_String,
-        "System.IO.Compression.ZipFile" or "System.IO.Compression.ZipFileExtensions" =>
-            method.Parameters.Any(parameter => parameter.Type.SpecialType == SpecialType.System_String
-                && parameter.Name is "archiveFileName" or "destinationDirectoryName" or "sourceDirectoryName"
-                    or "destinationArchiveFileName" or "sourceArchiveFileName" or "destinationFileName"
-                    or "sourceFileName"),
-        "System.IO.MemoryMappedFiles.MemoryMappedFile" => method.Name == "CreateFromFile"
-            && method.Parameters.FirstOrDefault()?.Type.SpecialType == SpecialType.System_String,
-        _ => false
-    };
+        var owner = method.ContainingType.ToDisplayString();
+        if (_xmlTypes.Contains(owner))
+        {
+            return _xmlFileMethods.Contains(method.Name)
+                && method.Parameters.FirstOrDefault()?.Type.SpecialType == SpecialType.System_String;
+        }
+        if (owner is "System.IO.Compression.ZipFile" or "System.IO.Compression.ZipFileExtensions")
+        {
+            return method.Parameters.Any(parameter => parameter.Type.SpecialType == SpecialType.System_String
+                && _archivePaths.Contains(parameter.Name));
+        }
+        return owner == "System.IO.MemoryMappedFiles.MemoryMappedFile" && method.Name == "CreateFromFile"
+            && method.Parameters.FirstOrDefault()?.Type.SpecialType == SpecialType.System_String;
+    }
 
-    private static bool IsInfrastructure(INamedTypeSymbol type) => type.ContainingNamespace?.ToDisplayString() switch
+    private static bool IsInfrastructure(INamedTypeSymbol type)
     {
-        "System" => type.Name == "Console",
-        "System.Text.Json" or "Microsoft.Extensions.AI" or "OpenAI.Chat" or "OpenAI.Embeddings" => true,
-        "System.IO" => type.Name is "BinaryReader" or "BinaryWriter" or "File" or "Directory" or "FileStream"
-            or "FileSystemInfo" or "DriveInfo" or "FileSystemWatcher" or "RandomAccess",
-        "System.Net.Sockets" => type.Name is "Socket" or "TcpClient" or "TcpListener" or "UdpClient"
-            or "NetworkStream" or "SocketTaskExtensions",
-        "System.Net.Http" => type.Name is "HttpClient" or "HttpMessageInvoker" or "IHttpClientFactory",
-        "System.Net.Http.Json" => type.Name == "HttpClientJsonExtensions",
-        "System.Net" => type.Name is "WebRequest" or "WebClient" or "Dns",
-        "System.Net.WebSockets" => type.Name is "WebSocket" or "ClientWebSocket",
-        "System.Data.Common" => type.Name is "DbConnection" or "DbCommand" or "DbTransaction" or "DbDataSource",
-        "System.Data" => type.Name is "IDbConnection" or "IDbCommand" or "IDbTransaction",
-        "Microsoft.EntityFrameworkCore" => type.Name is "DbContext" or "DbSet",
-        _ => false
-    };
+        var scope = type.ContainingNamespace.ToDisplayString();
+        return _providerScopes.Contains(scope) || _infrastructureTypes.Contains((scope, type.Name));
+    }
 
     private static readonly StringComparison _pathComparison = Path.DirectorySeparatorChar == '\\'
         ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
+    private static readonly ImmutableHashSet<string> _archivePaths = ImmutableHashSet.Create(StringComparer.Ordinal,
+        "archiveFileName", "destinationDirectoryName", "sourceDirectoryName", "destinationArchiveFileName",
+        "sourceArchiveFileName", "destinationFileName", "sourceFileName");
+
+    private static readonly ImmutableHashSet<string> _xmlTypes = ImmutableHashSet.Create(StringComparer.Ordinal,
+        "System.Xml.Linq.XDocument", "System.Xml.Linq.XElement", "System.Xml.XmlDocument",
+        "System.Xml.XmlReader", "System.Xml.XmlWriter");
+
+    private static readonly ImmutableHashSet<string> _xmlFileMethods = ImmutableHashSet.Create(StringComparer.Ordinal,
+        "Load", "LoadAsync", "Create", "Save", "SaveAsync");
+
+    private static readonly ImmutableHashSet<string> _providerScopes = ImmutableHashSet.Create(StringComparer.Ordinal,
+        "System.Text.Json", "Microsoft.Extensions.AI", "OpenAI.Chat", "OpenAI.Embeddings");
+
+    private static readonly ImmutableHashSet<(string Namespace, string Name)> _infrastructureTypes =
+        ImmutableHashSet.Create(
+            ("System", "Console"),
+            ("System.IO", "BinaryReader"),
+            ("System.IO", "BinaryWriter"),
+            ("System.IO", "File"),
+            ("System.IO", "Directory"),
+            ("System.IO", "FileStream"),
+            ("System.IO", "FileSystemInfo"),
+            ("System.IO", "DriveInfo"),
+            ("System.IO", "FileSystemWatcher"),
+            ("System.IO", "RandomAccess"),
+            ("System.Net.Sockets", "Socket"),
+            ("System.Net.Sockets", "TcpClient"),
+            ("System.Net.Sockets", "TcpListener"),
+            ("System.Net.Sockets", "UdpClient"),
+            ("System.Net.Sockets", "NetworkStream"),
+            ("System.Net.Sockets", "SocketTaskExtensions"),
+            ("System.Net.Http", "HttpClient"),
+            ("System.Net.Http", "HttpMessageInvoker"),
+            ("System.Net.Http", "IHttpClientFactory"),
+            ("System.Net.Http.Json", "HttpClientJsonExtensions"),
+            ("System.Net", "WebRequest"),
+            ("System.Net", "WebClient"),
+            ("System.Net", "Dns"),
+            ("System.Net.WebSockets", "WebSocket"),
+            ("System.Net.WebSockets", "ClientWebSocket"),
+            ("System.Data.Common", "DbConnection"),
+            ("System.Data.Common", "DbCommand"),
+            ("System.Data.Common", "DbTransaction"),
+            ("System.Data.Common", "DbDataSource"),
+            ("System.Data", "IDbConnection"),
+            ("System.Data", "IDbCommand"),
+            ("System.Data", "IDbTransaction"),
+            ("Microsoft.EntityFrameworkCore", "DbContext"),
+            ("Microsoft.EntityFrameworkCore", "DbSet"));
 }

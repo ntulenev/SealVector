@@ -32,5 +32,10 @@ public sealed class CollectionTests
         Assert.Throws<ArgumentException>(() => db.Create("../teams", teams.Spec));
         Assert.True(db.Drop("teams"));
         Assert.Empty(db.Names());
+        var catalog = host.Services.GetRequiredService<IVectorCatalog>();
+        var title = new CollectionName("league");
+        catalog.Create(title, teams.Spec);
+        Assert.True(catalog.Drop(title));
+        Assert.False(catalog.Drop(title));
     }
 }

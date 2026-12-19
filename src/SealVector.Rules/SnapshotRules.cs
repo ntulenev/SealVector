@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -111,12 +113,7 @@ internal static class SnapshotRules
             return method.ContainingType.Name is "List" or "Array";
         }
         return method.ContainingType.ToDisplayString() == "System.Linq.Enumerable"
-            && method.Name is "Where" or "Select" or "SelectMany" or "AsEnumerable" or "Skip" or "Take"
-                or "Distinct" or "OrderBy" or "OrderByDescending" or "Reverse" or "Cast" or "OfType"
-                or "Append" or "Prepend" or "Concat" or "Union" or "Intersect" or "Except" or "Zip"
-                or "SkipWhile" or "TakeWhile" or "ThenBy" or "ThenByDescending" or "DistinctBy" or "GroupBy"
-                or "UnionBy" or "IntersectBy" or "ExceptBy" or "GroupJoin" or "Join" or "DefaultIfEmpty"
-                or "SkipLast" or "TakeLast" or "Chunk" or "Order" or "OrderDescending";
+            && _views.Contains(method.Name);
     }
 
     private static bool SharedElement(SyntaxNodeAnalysisContext context, IOperation value, int depth)
@@ -140,8 +137,7 @@ internal static class SnapshotRules
 
     private static bool ShallowCopy(SyntaxNodeAnalysisContext context, IInvocationOperation call, int depth)
     {
-        if (call.TargetMethod.Name is not ("ToDictionary" or "ToImmutableDictionary" or "ToArray"
-            or "ToList" or "ToImmutableArray" or "ToImmutableList" or "ToHashSet" or "Select"))
+        if (!_copies.Contains(call.TargetMethod.Name))
         {
             return false;
         }
@@ -185,4 +181,15 @@ internal static class SnapshotRules
     };
 
     private const int MAX_DEPTH = 16;
+
+    private static readonly ImmutableHashSet<string> _views = ImmutableHashSet.Create(StringComparer.Ordinal,
+        "Where", "Select", "SelectMany", "AsEnumerable", "Skip", "Take", "Distinct", "OrderBy", "OrderByDescending",
+        "Reverse", "Cast", "OfType", "Append", "Prepend", "Concat", "Union", "Intersect", "Except", "Zip",
+        "SkipWhile", "TakeWhile", "ThenBy", "ThenByDescending", "DistinctBy", "GroupBy", "UnionBy", "IntersectBy",
+        "ExceptBy", "GroupJoin", "Join", "DefaultIfEmpty", "SkipLast", "TakeLast", "Chunk", "Order",
+        "OrderDescending");
+
+    private static readonly ImmutableHashSet<string> _copies = ImmutableHashSet.Create(StringComparer.Ordinal,
+        "ToDictionary", "ToImmutableDictionary", "ToArray", "ToList", "ToImmutableArray", "ToImmutableList",
+        "ToHashSet", "Select");
 }

@@ -1,10 +1,18 @@
-param([string]$MSBuild)
+param([string]$MSBuild, [string]$CaseFile)
+$cases = [Collections.Generic.List[object]]::new()
+$isolated = $false
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
 # Compile probes in the real projects so MSBuild, folder boundaries and test exemptions all apply.
 function Test-Rule([string]$Project, [string[]]$Sources, [string[]]$Expected, [string]$Folder = '.',
                    [string[]]$MissingMembers = @()) {
+    if ($CaseFile) {
+        if ($isolated) {
+            $cases.Add(@{ Project = $Project; Folder = $Folder; Sources = $Sources; Expected = $Expected })
+        }
+        return
+    }
     $files = @()
     try {
         foreach ($source in $Sources) {
@@ -122,6 +130,7 @@ internal static class IndexLookup
 '@
     Test-Rule SealVector.Models $record @()
     Test-Rule SealVector.Models ($record.Replace('RecordId id', 'CollectionName id')) @('CS1503')
+    $isolated = $true
     $route = @'
 using SealVector;
 
@@ -219,11 +228,13 @@ internal static class TeamReport
 '@
     Test-Rule Playground.Sports $workflow @() 'Experiments'
     Test-Rule Playground.Sports ($workflow.Replace('"Leeds"', 'Console.Out.ToString()!')) @('SV020') 'Experiments'
+    $isolated = $false
     $model = $workflow.Replace('"Leeds"', 'SealVector.Embeddings.OpenAiOptions.SMALL')
     Test-Rule Playground.Sports $model @('SV020') 'Experiments'
     $fileModel = $workflow.Replace('"Leeds"', 'typeof(Replay).Name')
     Test-Rule Playground.Sports $fileModel @('SV020') 'Experiments'
     Test-Rule Playground.Sports $fileModel @() 'Storage'
+    $isolated = $true
     $lookup = @'
 namespace SealVector;
 
@@ -254,6 +265,7 @@ internal static class SearchConsumer
 '@
     Test-Rule SealVector.Tests $manual @('SV017')
     Test-Rule SealVector.Tests ($manual.Replace('SearchConsumer', 'SearchFactory')) @()
+    $isolated = $false
     $store = @'
 using Sports;
 
@@ -264,6 +276,7 @@ internal static class ReplayConsumer
 '@
     Test-Rule SealVector.Tests $store @('SV017')
     Test-Rule SealVector.Tests ($store.Replace('ReplayConsumer', 'ReplayFactory')) @()
+    $isolated = $true
     $bare = 'internal sealed class Team { public void Add() { } }'
     Test-Rule SealVector $bare @('SV001')
     Test-Rule SealVector.Tests $bare @()
@@ -551,6 +564,22 @@ internal static class Register
 }
 '@
     Test-Rule SealVector.Tests ($standings + $di) @()
+    $descriptor = @'
+using Microsoft.Extensions.DependencyInjection;
+
+internal sealed class TeamRegistration
+{
+    internal TeamRegistration(IServiceCollection services)
+    {
+        var key = typeof(Standings);
+        key = typeof(IStandings);
+        services.Add(ServiceDescriptor.Singleton(key, typeof(Standings)));
+    }
+}
+'@
+    Test-Rule SealVector.Tests ($standings + $descriptor) @()
+    Test-Rule SealVector.Tests ($standings + $descriptor.Replace('key = typeof(IStandings);', '')) @('SV009')
+    Test-Rule SealVector.Tests ($standings + $descriptor + 'class Table { IStandings Read() => new Standings(); }') @('SV017')
     Test-Rule SealVector.Tests @(
         $standings
         $di.Replace('IStandings, Standings', 'Standings')
@@ -566,4 +595,7 @@ internal static class Register
     ) @()
 } finally {
     Pop-Location
+}
+if ($CaseFile) {
+    ConvertTo-Json -InputObject $cases -Depth 4 | Set-Content -LiteralPath $CaseFile -Encoding utf8
 }

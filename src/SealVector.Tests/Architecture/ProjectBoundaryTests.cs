@@ -6,6 +6,17 @@ namespace SealVector.Tests;
 [Trait("Category", "Architecture")]
 public sealed class ProjectBoundaryTests
 {
+    static ProjectBoundaryTests()
+    {
+        foreach (var name in _boundaries.Keys.Where(n => n != CORE && !n.EndsWith(".Tests")).ToArray())
+        {
+            string[] packages = name == "SealVector.Rules" ? ["Microsoft.CodeAnalysis.CSharp"] : [];
+            string[] targets = name == "SealVector.Rules" ?
+                [name, LOGIC, TRANSPORT, EMBEDDINGS, CONTRACTS] : [name];
+            _boundaries.Add(name + ".Tests", (targets, packages));
+        }
+    }
+
     [Fact]
     public void EveryProjectHasExplicitDependencyAndPackageBoundaries()
     {
@@ -32,6 +43,16 @@ public sealed class ProjectBoundaryTests
             Assert.Matches(@"^(SealVector|Playground)(\.|$)", name);
             var (allowed, dependencies) = _boundaries[name];
             var project = XDocument.Load(file.FullName);
+            if (name.EndsWith(".Tests") && name != "SealVector.Tests")
+            {
+                var target = name[..^".Tests".Length];
+                Assert.Contains(project.Descendants("ProjectReference"),
+                    item => Path.GetFileNameWithoutExtension(Include(item)) == target);
+                Assert.Contains(project.Descendants("Import"),
+                    item => item.Attribute("Project")?.Value == "../UnitTests.props");
+                Assert.Contains(file.Directory.EnumerateFiles("*.cs"),
+                    source => source.Name.EndsWith("Tests.cs"));
+            }
             foreach (var item in project.Descendants("ProjectReference"))
             {
                 var path = Path.GetFullPath(Include(item), file.DirectoryName!);
@@ -56,7 +77,7 @@ public sealed class ProjectBoundaryTests
         foreach (var (name, boundary) in _boundaries)
         {
             // Neither the compiler plug-in nor the benchmark executable is loaded by the test host.
-            if (name is "SealVector.Rules" or "SealVector.Benchmarks")
+            if (name is "SealVector.Rules" or "SealVector.Benchmarks" || name.EndsWith(".Tests"))
             {
                 continue;
             }

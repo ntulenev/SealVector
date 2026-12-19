@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../UnitTests.props" />
+  <ItemGroup>
+    <ProjectReference Include="../SealVector.Client/SealVector.Client.csproj" />
+  </ItemGroup>
+</Project>

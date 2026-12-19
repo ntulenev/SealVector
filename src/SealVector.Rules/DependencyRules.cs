@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -102,11 +104,7 @@ internal static class DependencyRules
     /// </param>
     internal static bool IsServiceOperation(IMethodSymbol method)
     {
-        if (method.Name is not ("AddScoped" or "AddTransient" or "AddSingleton" or "AddKeyedScoped"
-            or "AddKeyedTransient" or "AddKeyedSingleton" or "TryAddScoped" or "TryAddSingleton" or "TryAddTransient"
-            or "TryAddKeyedScoped" or "TryAddKeyedSingleton" or "TryAddKeyedTransient"
-            or "GetService" or "GetServices" or "GetRequiredService" or "GetKeyedService" or "GetKeyedServices"
-            or "GetRequiredKeyedService" or "AddHttpClient"))
+        if (!_serviceMethods.Contains(method.Name))
         {
             return false;
         }
@@ -122,7 +120,7 @@ internal static class DependencyRules
         {
             return [generic];
         }
-        var value = arguments.FirstOrDefault(a => a.Parameter?.Name == "serviceType")?.Value;
+        var value = arguments.FirstOrDefault(a => a.Parameter?.Name is "serviceType" or "service")?.Value;
         return value is null ? [] : ReachingValues.Of(context, value).OfType<ITypeOfOperation>()
             .Select(operation => operation.TypeOperand).OfType<ITypeSymbol>();
     }
@@ -132,7 +130,7 @@ internal static class DependencyRules
     {
         var service = RequestedTypes(context, generic, arguments)
             .FirstOrDefault(type => type.TypeKind is TypeKind.Class or TypeKind.Struct);
-        if (service is { TypeKind: TypeKind.Class or TypeKind.Struct })
+        if (service is not null)
         {
             context.ReportDiagnostic(Diagnostic.Create(RulesAnalyzer.InterfaceService,
                 context.Operation.Syntax.GetLocation(), service.Name));
@@ -406,4 +404,10 @@ internal static class DependencyRules
     private const string DI_EXTENSIONS_NAMESPACE = DI_NAMESPACE + ".Extensions";
     private static readonly StringComparison _pathComparison = Path.DirectorySeparatorChar == '\\'
         ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
+    private static readonly ImmutableHashSet<string> _serviceMethods = ImmutableHashSet.Create(StringComparer.Ordinal,
+        "AddScoped", "AddTransient", "AddSingleton", "AddKeyedScoped", "AddKeyedTransient", "AddKeyedSingleton",
+        "TryAddScoped", "TryAddSingleton", "TryAddTransient", "TryAddKeyedScoped", "TryAddKeyedSingleton",
+        "TryAddKeyedTransient", "GetService", "GetServices", "GetRequiredService", "GetKeyedService",
+        "GetKeyedServices", "GetRequiredKeyedService", "AddHttpClient");
 }

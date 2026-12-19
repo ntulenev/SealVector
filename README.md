@@ -293,7 +293,8 @@ Live runs require `OPENAI_API_KEY` and incur charges.
 
 | Command | What it does |
 | --- | --- |
-| `dotnet test src` | Runs the xUnit suite, including in-process HTTP checks |
+| `dotnet test src` | Runs all project suites, including in-process HTTP checks |
+| `dotnet build src -c Release` followed by `pwsh -File build/unit-coverage.ps1` | Checks at least 90% line and branch coverage per production assembly with unit tests alone |
 | `dotnet run --project src/Playground.Sports` | Replays captured team searches |
 | `dotnet run -c Release --project src/Playground.Sports -- --compare --study` | Runs the full offline comparison, including the 1,000-player benchmark |
 | `dotnet run --project src/Playground.Sports -- --live --compare` | Sends the sports names to four OpenAI embedding configurations |
@@ -343,7 +344,8 @@ directories alone. Deletion bypasses the recycle bin. The next build recreates t
 | [Playground.Sports](src/Playground.Sports) | Labeled corpus, replay, study and review evaluation |
 | [SealVector.Benchmarks](src/SealVector.Benchmarks) | BenchmarkDotNet scans and allocation diagnostics |
 | [SealVector.Rules](src/SealVector.Rules) | Shared Roslyn errors, adapted from SimpleAgent |
-| [SealVector.Tests](src/SealVector.Tests) | xUnit correctness, storage, mapping and API tests |
+| `<Project>.Tests` | Unit tests for each library, host, analyzer and benchmark project |
+| [SealVector.Tests](src/SealVector.Tests) | Facade and cross-project tests, HTTP integration and architecture checks |
 
 Start with [the architecture guide](docs/architecture.md) and [repository instructions](AGENTS.md).
 See [verification instructions](docs/api.md#verification) for analyzer probes, Playwright and a published-server smoke test.

@@ -1,3 +1,4 @@
+; 1.16.1 fixes constructor-local reassignment tracking and SV009/SV017 for ServiceDescriptor factories.
 ; 1.15.1 extends SV014 to retained service buffers and SV018 to JSON attributes on domain types.
 ; 1.15.1 extends SV020 to sports adapters and SV022 to require approved application interfaces.
 ; 1.13.1 extends SV001 and SV002 to public and internal members on types of every visibility.
