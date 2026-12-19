@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text.Json;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using SealVector;
 using SealVector.Embeddings;
@@ -13,8 +14,11 @@ const string CACHE = ".sealvector";
 const int COMPACT = 256;
 const int MEDIUM = 512;
 const int TOP = 5;
+const string STUDY = "--study";
+const string REVIEW = "--review";
+const string REFRESH = "--refresh-extra";
 var live = args.Contains(LIVE);
-using var host = Composition.Build(live);
+using var host = Composition.Build(live || args.Contains(REVIEW) || args.Contains(REFRESH));
 await host.StartAsync();
 var provider = host.Services.GetRequiredService<IEmbeddingProvider>();
 var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
@@ -51,6 +55,21 @@ foreach (var space in spaces.Take(args.Contains(COMPARE) ? spaces.Length : 1))
     Console.WriteLine($"{space.Model} / {space.Dimensions}D / {batch.InputTokens} source tokens / live={live}");
     var vectors = labels.Zip(batch.Vectors).ToDictionary();
     var teams = corpus.Teams.Select(t => new VectorRecord(t.Id, t.Text, vectors[t.Text], t.Metadata)).ToArray();
+    var queries = corpus.Queries.Select(q => vectors[q.Text]).ToArray();
+    if (args.Contains(STUDY))
+    {
+        Evaluation.Report(corpus.Queries, teams, queries, space);
+        if (space == spaces[0])
+        {
+            Study.Indexes(space, teams, queries);
+            Study.Synthetic();
+            await Study.ExtrasAsync(provider, corpus, space, teams, args.Contains(REFRESH));
+        }
+    }
+    if (space == spaces[0] && args.Contains(REVIEW))
+    {
+        await Review.RunAsync(host.Services.GetRequiredService<IChatClient>(), corpus.Queries, teams, queries, default);
+    }
     foreach (var query in corpus.Queries)
     {
         var hits = FlatIndex.Search(teams, vectors[query.Text], TOP);

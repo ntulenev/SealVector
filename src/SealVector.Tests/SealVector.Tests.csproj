@@ -14,5 +14,6 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <ProjectReference Include="../SealVector.Embeddings/SealVector.Embeddings.csproj" />
     <ProjectReference Include="../Playground/Playground.csproj" />
+    <ProjectReference Include="../Sports/Sports.csproj" />
   </ItemGroup>
 </Project>
