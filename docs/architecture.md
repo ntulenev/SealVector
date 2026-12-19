@@ -134,6 +134,9 @@ stays with evaluation. An unknown ID or abstention leaves the case unresolved.
 
 ## Roslyn diagnostics
 
+The test project alone references the Coverlet collector. It instruments the application assemblies
+for the [coverage report](api.md#verification) and stays out of runtime packages.
+
 [Rules](../src/Rules) targets .NET Standard 2.0. A bootstrap build checks the analyzer itself.
 [Directory.Build.targets](../src/Directory.Build.targets) exposes project properties to Roslyn,
 including the exact composition type and test flag. Diagnostics are errors. Generated code is
