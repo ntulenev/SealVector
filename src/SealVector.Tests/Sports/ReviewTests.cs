@@ -61,15 +61,27 @@ public sealed class ReviewTests
         Assert.Equal(new ReviewDecision(new TeamId("mun"), false, 0, 0), match);
         var incomplete = source with { Squad = _squad with { Age = null } };
         Assert.Equal(new ReviewDecision(null, false, 0, 0),
+            await Review.DecideAsync(reviewer, source with { Text = "---" }, ranking, default));
+        Assert.Equal(new ReviewDecision(null, false, 0, 0),
             await Review.DecideAsync(reviewer, incomplete, ranking, default));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             Review.DecideAsync(reviewer, source, ranking, new CancellationToken(true)));
     }
 
-    private static ServiceProvider Build(Func<IReadOnlyList<ChatMessage>, string> reply)
+    [Fact]
+    public async Task AbsentUsageDoesNotDiscardAValidDecisionAsync()
+    {
+        await using var container = Build(_ => "mun", reportUsage: false);
+        var reviewer = container.GetRequiredService<ITeamReviewer>();
+        Hit[] ranking = [new("mun", "Manchester United", _squad.Attributes(), 1)];
+        var decision = await Review.DecideAsync(reviewer, new("United FC", _squad), ranking, default);
+        Assert.Equal(new ReviewDecision(new TeamId("mun"), true, 0, 0), decision);
+    }
+
+    private static ServiceProvider Build(Func<IReadOnlyList<ChatMessage>, string> reply, bool reportUsage = true)
     {
         var services = new ServiceCollection();
-        services.AddSingleton<IChatClient>(_ => new ReviewChatClient(reply));
+        services.AddSingleton<IChatClient>(_ => new ReviewChatClient(reply, reportUsage));
         services.AddSingleton<ITeamReviewer, ChatTeamReviewer>();
         return services.BuildServiceProvider();
     }

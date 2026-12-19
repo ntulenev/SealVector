@@ -15,6 +15,10 @@ internal static class Review
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(ranked);
         token.ThrowIfCancellationRequested();
+        if (!source.Text.Any(char.IsLetterOrDigit))
+        {
+            return new ReviewDecision(null, false, 0, 0);
+        }
         var confirmed = IdentityRules.Confirm(source, ranked);
         if (confirmed is not null)
         {

@@ -4,10 +4,11 @@ namespace SealVector.Tests;
 
 internal sealed class ReviewChatClient : IChatClient
 {
-    internal ReviewChatClient(Func<IReadOnlyList<ChatMessage>, string> reply)
+    internal ReviewChatClient(Func<IReadOnlyList<ChatMessage>, string> reply, bool reportUsage = true)
     {
         ArgumentNullException.ThrowIfNull(reply);
         _reply = reply;
+        _reportUsage = reportUsage;
     }
 
     public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
@@ -17,7 +18,7 @@ internal sealed class ReviewChatClient : IChatClient
         var answer = _reply(messages.ToArray());
         var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, answer))
         {
-            Usage = new UsageDetails { InputTokenCount = 23, OutputTokenCount = 2 }
+            Usage = _reportUsage ? new UsageDetails { InputTokenCount = 23, OutputTokenCount = 2 } : null
         };
         return Task.FromResult(response);
     }
@@ -33,4 +34,5 @@ internal sealed class ReviewChatClient : IChatClient
     }
 
     private readonly Func<IReadOnlyList<ChatMessage>, string> _reply;
+    private readonly bool _reportUsage;
 }

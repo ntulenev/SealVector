@@ -82,11 +82,12 @@ internal static class Evaluation
 
     internal static void Ranks(string name, IReadOnlyList<Example> cases, Hit[][] rankings)
     {
-        var mapped = cases.Zip(rankings).Where(p => p.First.Expected is not null).ToArray();
-        var first = mapped.Count(p => p.Second[0].Id == p.First.Expected?.Value);
-        var top = mapped.Count(p => p.Second.Take(K).Any(h => h.Id == p.First.Expected?.Value));
-        var mistakes = mapped.Where(p => p.Second[0].Id != p.First.Expected?.Value)
-            .Select(p => $"{p.First.Text} (expected {p.First.Expected?.Value}) -> {p.Second[0].Text}");
+        var mapped = cases.Zip(rankings).Where(pair => pair.First.Expected is not null)
+            .Select(pair => (pair.First.Text, Expected: pair.First.Expected!.Value, Hits: pair.Second)).ToArray();
+        var first = mapped.Count(pair => pair.Hits[0].Id == pair.Expected);
+        var top = mapped.Count(pair => pair.Hits.Take(K).Any(hit => hit.Id == pair.Expected));
+        var mistakes = mapped.Where(pair => pair.Hits[0].Id != pair.Expected)
+            .Select(pair => $"{pair.Text} (expected {pair.Expected}) -> {pair.Hits[0].Text}");
         Console.WriteLine($"{name}: Top-1 {first}/{mapped.Length}, Top-5 {top}/{mapped.Length}");
         Console.WriteLine(string.Join(", ", mistakes));
     }

@@ -7,6 +7,26 @@ namespace SealVector.Tests;
 public sealed class IdentityTests
 {
     [Fact]
+    public void EmptyNormalizedNamesAreNotEvidenceOfIdentity()
+    {
+        var squad = new Squad("Football", "England", "Men", "Senior");
+        var target = new Hit("mun", "---", squad.Attributes(), 1);
+        Assert.Null(IdentityRules.Confirm(new TeamLabel("?!", squad), [target]));
+        Assert.Equal(0, IdentityRules.Lexical("?!", "---"));
+        Assert.Equal(0, IdentityRules.Lexical("Arsenal", "---"));
+    }
+
+    [Fact]
+    public void ExactNameRequiresAnUnambiguousSquad()
+    {
+        var squad = new Squad("Football", "England", "Men", "Senior");
+        var label = new TeamLabel("Leeds United", squad);
+        var target = new Hit("lee", "LEEDS-UNITED", squad.Attributes(), 1);
+        Assert.Equal(new TeamId("lee"), IdentityRules.Confirm(label, [target]));
+        Assert.Null(IdentityRules.Confirm(label, [target, target with { Id = "other" }]));
+    }
+
+    [Fact]
     public void ConfirmedAliasRequiresAllSquadAttributes()
     {
         var attributes = new Dictionary<string, string>

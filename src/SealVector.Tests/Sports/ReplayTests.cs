@@ -6,6 +6,28 @@ namespace SealVector.Tests;
 
 public sealed class ReplayTests : IDisposable
 {
+    [Theory]
+    [InlineData("null")]
+    [InlineData("""{"space":{"model":"football","dimensions":2}}""")]
+    [InlineData("""{"space":{"model":"football","dimensions":2},"labels":["United"]}""")]
+    public async Task IncompleteOverridesCannotFallBackToDifferentReplaysAsync(string json)
+    {
+        var store = SportsStoreFactory.Create(_folder.FullName, _folder.FullName);
+        await File.WriteAllTextAsync(Path.Join(_folder.FullName, "football-2.json"), json);
+        await Assert.ThrowsAsync<InvalidDataException>(() => store.ReadAsync(Space, ["United"], 0, default));
+    }
+
+    [Fact]
+    public async Task InvalidDatasetAndModelNamesFailBeforeWritingAsync()
+    {
+        var store = SportsStoreFactory.Create(_folder.FullName, _folder.FullName);
+        await File.WriteAllTextAsync(Path.Join(_folder.FullName, "corpus.json"), "null");
+        await Assert.ThrowsAsync<InvalidDataException>(() => store.LoadCorpusAsync(default));
+        var replay = new Replay(new("clubs/league", 2), ["United"], new([[1, 0]], 1));
+        await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(replay, 0, default));
+        Assert.Equal("corpus.json", Assert.Single(_folder.GetFiles()).Name);
+    }
+
     [Fact]
     public async Task CachedBatchRequiresTheSameLabelOrderAndShapeAsync()
     {

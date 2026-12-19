@@ -16,6 +16,19 @@ namespace SealVector.Tests;
 public sealed class CompositionTests
 {
     [Theory]
+    [InlineData("--review", false, true)]
+    [InlineData("--live", true, false)]
+    [InlineData("--study", false, false)]
+    public void CommandLineHostRegistersOnlyRequestedClientsWithoutCreatingThem(
+        string option, bool embeddings, bool chat)
+    {
+        using var host = Sports.Hosting.Composition.Build(ExperimentPlan.Parse([option]));
+        var registrations = host.Services.GetRequiredService<IServiceProviderIsService>();
+        Assert.Equal(embeddings, registrations.IsService(typeof(IEmbeddingProvider)));
+        Assert.Equal(chat, registrations.IsService(typeof(IChatClient)));
+    }
+
+    [Theory]
     [InlineData("--study", false, false)]
     [InlineData("--live", true, false)]
     [InlineData("--refresh-extra", true, false)]
