@@ -1,9 +1,19 @@
+; 1.15.1 extends SV014 to retained service buffers and SV018 to JSON attributes on domain types.
+; 1.15.1 extends SV020 to sports adapters and SV022 to require approved application interfaces.
 ; 1.13.1 extends SV001 and SV002 to public and internal members on types of every visibility.
 ; 1.12.3 extends SV003 to every paired XML documentation tag, including short summaries and parameters.
 ; 1.10.0 extends SV017 and SV020 to shared team resolution and roster workflows.
 ; 1.4.6 extends SV017 to the sports replay store in consumer assemblies.
 ; 1.2.0 extends SV017 to cross-project services and SV020 to service lookup inside workflows.
 ; 1.2.0 extends SV018 to binary codecs and domain assemblies and SV020 to application and sports workflows.
+
+## Release 1.15.1
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+SV023 | Repository | Error | Restrict SDK JSON calls to wire payloads
 
 ## Release 1.13.0
 

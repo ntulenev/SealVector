@@ -315,19 +315,32 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 | SV011 | Async suffix on task, value task and async stream operations |
 | SV012 | Guard required dependencies and public arguments before use |
 | SV013 | Inject the service contract in constructors |
-| SV014 | Narrow mutable collection contracts and protect retained storage |
+| SV014 | Narrow mutable contracts and prevent array storage in workflow and adapter services |
 | SV015 | Name repeated JSON fields and shared protocol values |
 | SV016 | Allow partial types with a generated companion |
 | SV017 | Construct registered services in composition or factories, including the sports replay store in tests |
-| SV018 | Keep I/O and binary codecs out of the facade, Models, Abstractions and Transport |
+| SV018 | Isolate I/O and binary codecs and reject JSON serialization attributes in domain assemblies |
 | SV019 | Name application diagnostic codes |
-| SV020 | Keep infrastructure calls and DI lookups out of Logic, Resolution and sports workflows |
+| SV020 | Isolate infrastructure, DI, storage records, console output and provider options from workflows |
 | SV021 | Cancel a supported asynchronous text read directly |
-| SV022 | Route Playground requests through application services and keep storage and provider interfaces out of HTTP handlers |
+| SV022 | Restrict routes to approved application ports and keep index and ranking implementations out |
+| SV023 | Use wire payloads in the HTTP SDK's generic JSON calls |
+
+SV022 checks the referenced symbols, including aliases. A new interface in Abstractions has
+no route access until it is approved. [RoutingBoundaryTests](../src/SealVector.Tests/Architecture/RoutingBoundaryTests.cs)
+also starts the web host and inspects the actual API handlers. This catches handlers registered
+outside the routing project. [ProjectBoundaryTests](../src/SealVector.Tests/Architecture/ProjectBoundaryTests.cs)
+checks server and shared payload properties, including array elements and generic arguments.
+
+The sports runner may reference experiment interfaces and domain values. The host chooses
+the concrete adapters. Keep replay records in Storage, rendering in Reporting and provider
+configuration in Hosting. The compiler checks the workflow folders against those boundaries.
 
 SV014 keeps the published array signatures for `IVectorDatabase.Names()`, `EmbeddingBatch.Vectors`,
 `Measurement.Lists`, `Document.Vector`, `SearchRequest.Vector` and `SearchResponse.Hits`.
 Treat these as caller-owned buffers. Snapshot the contents before retaining them.
+For example, the hosted cache stores immutable coordinates by space and label. SV014 checks
+service fields and properties for arrays, including nested dictionary value types.
 For new contracts prefer read-only inputs and immutable saved values.
 
 Tests are exempt from XML and ordinary literal rules. They retain checks such as logger safety,

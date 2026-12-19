@@ -21,7 +21,7 @@ public sealed class RulesAnalyzer : DiagnosticAnalyzer
             LineLength, AsyncName, RequiredService, ConcreteService, Collection, JsonKey,
             ManualService,
             ModelInfrastructure,
-            DiagnosticCode, WorkflowInfrastructure, ReadCancellation, PartialType, RouteBoundary];
+            DiagnosticCode, WorkflowInfrastructure, ReadCancellation, PartialType, RouteBoundary, WirePayload];
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -323,6 +323,13 @@ public sealed class RulesAnalyzer : DiagnosticAnalyzer
     internal static readonly DiagnosticDescriptor WorkflowInfrastructure = Rule("SV020",
         "Keep I/O out of workflow code",
         "Move {0} access behind a workflow adapter");
+
+    /// <summary>
+    /// Reports SDK requests that serialize domain types or compatibility results directly.
+    /// </summary>
+    internal static readonly DiagnosticDescriptor WirePayload = Rule("SV023",
+        "Use transport records for SDK serialization",
+        "Map '{0}' to a wire record at the HTTP boundary");
 
     /// <summary>
     /// Reports storage, engine and provider dependencies in HTTP routes.
