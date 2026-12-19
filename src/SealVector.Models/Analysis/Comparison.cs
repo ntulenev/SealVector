@@ -18,7 +18,7 @@ public static class Comparison
         ArgumentNullException.ThrowIfNull(queries);
         ArgumentOutOfRangeException.ThrowIfZero(rows.Count);
         ArgumentOutOfRangeException.ThrowIfZero(queries.Count);
-        var baseline = new VectorCollection(spec with { Index = IndexType.Flat });
+        var baseline = new VectorIndex(spec with { Index = IndexType.Flat });
         baseline.UpsertBatch(rows);
         var truth = Neighbors(baseline, queries, topK);
         var measurements = new List<Measurement>();
@@ -49,7 +49,7 @@ public static class Comparison
         {
             var start = Stopwatch.GetTimestamp();
             var before = GC.GetAllocatedBytesForCurrentThread();
-            var index = new VectorCollection(plan);
+            var index = new VectorIndex(plan);
             index.UpsertBatch(rows);
             index.Rebuild();
             var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
@@ -74,7 +74,7 @@ public static class Comparison
         return measurements.ToArray();
     }
 
-    private static void Churn(VectorCollection index, IReadOnlyList<VectorRecord> rows, IReadOnlyList<float[]> queries,
+    private static void Churn(VectorIndex index, IReadOnlyList<VectorRecord> rows, IReadOnlyList<float[]> queries,
         int topK, List<Measurement> results, long payload)
     {
         const int STRIDE = 5;
@@ -82,12 +82,12 @@ public static class Comparison
         var start = Stopwatch.GetTimestamp();
         for (var i = 0; i < rows.Count; i += STRIDE)
         {
-            index.Delete(rows[i].Id);
+            index.Delete(rows[i].Key);
             index.UpsertVector(rows[i]);
         }
         var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
         var duration = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        var exact = new VectorCollection(index.Spec with { Index = IndexType.Flat });
+        var exact = new VectorIndex(index.Spec with { Index = IndexType.Flat });
         exact.UpsertBatch(rows);
         var truth = Neighbors(exact, queries, topK);
         results.Add(Time("HNSW · churn", q => index.SearchVector(q, topK), queries, truth,
@@ -101,7 +101,7 @@ public static class Comparison
             payload, bytes, duration, []));
     }
 
-    private static HashSet<string>[] Neighbors(VectorCollection index, IReadOnlyList<float[]> queries, int k) =>
+    private static HashSet<string>[] Neighbors(VectorIndex index, IReadOnlyList<float[]> queries, int k) =>
         queries.Select(q => index.SearchVector(q, k).Select(h => h.Id).ToHashSet()).ToArray();
 
     private static Measurement Time(string name, Func<float[], Hit[]> search, IReadOnlyList<float[]> queries,

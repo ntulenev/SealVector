@@ -1,2 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
+    <ProjectReference Include="../SealVector.Abstractions/SealVector.Abstractions.csproj" />
+  </ItemGroup>
 </Project>

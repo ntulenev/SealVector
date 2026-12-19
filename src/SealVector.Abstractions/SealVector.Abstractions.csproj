@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Typed contracts for vector operations and providers.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
+  </ItemGroup>
+</Project>

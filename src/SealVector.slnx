@@ -8,4 +8,6 @@
   <Project Path="SealVector.Client/SealVector.Client.csproj" />
   <Project Path="Benchmarks/Benchmarks.csproj" />
   <Project Path="SealVector.Transport/SealVector.Transport.csproj" />
+  <Project Path="SealVector.Models/SealVector.Models.csproj" />
+  <Project Path="SealVector.Abstractions/SealVector.Abstractions.csproj" />
 </Solution>

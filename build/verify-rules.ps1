@@ -52,6 +52,8 @@ internal static class TeamSource
 }
 '@
     Test-Rule SealVector $read @('SV018')
+    Test-Rule SealVector.Models $read @('SV018')
+    Test-Rule SealVector.Abstractions $read @('SV018')
     Test-Rule SealVector ($read.Replace('File.ReadAllText', 'Path.GetFileName')) @()
     Test-Rule SealVector.Transport ($read.Replace('System.IO.File.ReadAllText(path)',
         'System.Text.Json.JsonSerializer.Serialize(path)')) @('SV018')

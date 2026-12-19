@@ -70,21 +70,26 @@ public sealed class ProjectBoundaryTests
     private static string Include(XElement element) => element.Attribute("Include")!.Value;
 
     private const string SOLUTION = "SealVector.slnx";
+    private const string MODELS = "SealVector.Models";
+    private const string PORTS = "SealVector.Abstractions";
     private const string CORE = "SealVector";
     private const string TRANSPORT = "SealVector.Transport";
     private const string EMBEDDINGS = "SealVector.Embeddings";
     private const string CLIENT = "SealVector.Client";
     private static readonly Dictionary<string, (string[] Projects, string[] Packages)> _boundaries = new()
     {
-        [CORE] = ([], []),
-        [TRANSPORT] = ([CORE], []),
-        [CLIENT] = ([CORE, TRANSPORT], []),
-        [EMBEDDINGS] = ([CORE], ["Microsoft.Extensions.Http", "Microsoft.Extensions.Options"]),
-        ["Playground"] = ([CORE, TRANSPORT, EMBEDDINGS], []),
-        ["Sports"] = ([CORE, EMBEDDINGS], ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting"]),
+        [MODELS] = ([], []),
+        [PORTS] = ([MODELS], []),
+        [CORE] = ([MODELS, PORTS], []),
+        [TRANSPORT] = ([MODELS], []),
+        [CLIENT] = ([CORE, MODELS, TRANSPORT], []),
+        [EMBEDDINGS] = ([CORE, MODELS, PORTS], ["Microsoft.Extensions.Http", "Microsoft.Extensions.Options"]),
+        ["Playground"] = ([CORE, MODELS, PORTS, TRANSPORT, EMBEDDINGS], []),
+        ["Sports"] = ([CORE, MODELS, PORTS, EMBEDDINGS],
+            ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting"]),
         ["Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
-        ["Benchmarks"] = ([CORE], ["BenchmarkDotNet"]),
-        ["SealVector.Tests"] = ([CORE, TRANSPORT, EMBEDDINGS, CLIENT, "Playground", "Sports"],
+        ["Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),
+        ["SealVector.Tests"] = ([CORE, MODELS, PORTS, TRANSPORT, EMBEDDINGS, CLIENT, "Playground", "Sports"],
             ["Microsoft.AspNetCore.Mvc.Testing", "Microsoft.NET.Test.Sdk", "xunit", "xunit.runner.visualstudio"])
     };
 }

@@ -93,7 +93,7 @@ dotnet add artifacts/TeamSearch package Microsoft.Extensions.Hosting --version 1
 ```
 
 Replace `artifacts/TeamSearch/Program.cs` with the following code. The host validates the key
-at startup and supplies [IEmbeddingProvider](src/SealVector/Embeddings/IEmbeddingProvider.cs).
+at startup and supplies [IEmbeddingProvider](src/SealVector.Abstractions/Embeddings/IEmbeddingProvider.cs).
 The collection only needs that interface, so a different provider can use the same search code.
 
 ```csharp

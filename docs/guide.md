@@ -21,8 +21,8 @@ positive width and a valid metric. The scalar implementation widens coordinates 
 multiplication. SIMD widens each pack to two double-precision vectors and handles the tail
 with scalar arithmetic. Different reduction orders can affect nearly tied scores.
 
-See [the reference implementation](../src/SealVector/Search/VectorMath.cs),
-[SIMD](../src/SealVector/Search/SimdMath.cs) and [the hand-calculated tests](../src/SealVector.Tests/FlatTests.cs).
+See [the reference implementation](../src/SealVector.Models/Search/VectorMath.cs),
+[SIMD](../src/SealVector.Models/Search/SimdMath.cs) and [the hand-calculated tests](../src/SealVector.Tests/FlatTests.cs).
 
 ## 2. Maintain the best two
 
@@ -31,7 +31,7 @@ element at the root of a min-heap. After two visits the root is Rovers (−1).
 Leeds (0.6) replaces it and the new root is City (0). United (1) displaces City.
 Draining the heap into an array from the end produces United followed by Leeds.
 
-[TopK](../src/SealVector/Search/TopK.cs) compares signed quality and then ordinal ID.
+[TopK](../src/SealVector.Models/Search/TopK.cs) compares signed quality and then ordinal ID.
 A smaller ID wins a tie. Euclidean quality uses negative distance internally and the API
 returns positive distances. Flat scans every eligible vector, taking O(ND + N log K)
 time and O(K) extra candidate memory. The tests compare the heap to a full sort for
@@ -47,7 +47,7 @@ For **q = 4.9**, the nearest centroid is 2. One probe gives 4 and 0, at distance
 The point 6 is just 1.1 away. A second probe retrieves it, restoring the exact top two.
 Run `dotnet test src/SealVector.Tests --filter FullyQualifiedName~IvfTests`.
 
-[IVF](../src/SealVector/Search/IvfIndex.cs) uses evenly spaced initial rows,
+[IVF](../src/SealVector.Models/Search/IvfIndex.cs) uses evenly spaced initial rows,
 at most 24 Lloyd passes and Euclidean routing for every ranking metric. Empty clusters retain
 their old centers. Each probed list is scored in the requested metric. Scanning every list
 recovers Flat results. Writes invalidate the partitioning. The next search trains it lazily,
@@ -55,7 +55,7 @@ or call `Rebuild()` to move that cost outside the query path.
 
 ## 4. Navigate the graph
 
-[HNSW](../src/SealVector/Search/HnswIndex.cs) gives each inserted player a random height
+[HNSW](../src/SealVector.Models/Search/HnswIndex.cs) gives each inserted player a random height
 from a fixed seed. Each extra layer has probability 1/M. Imagine a top layer containing 0
 and 10 and a lower layer linking 0, 4, 6 and 10. From 10 the query 4.9 moves to 0 at the
 top, then reaches 4 at the base. Keeping alternative candidates lets it also explore 6.
@@ -95,13 +95,13 @@ Comets” is absent from the reference set.
 
 ## 6. Inspect compression and projection
 
-[PackedIndex](../src/SealVector/Analysis/PackedIndex.cs) keeps Float32, Half or signed bytes
+[PackedIndex](../src/SealVector.Models/Analysis/PackedIndex.cs) keeps Float32, Half or signed bytes
 in one buffer and reuses a single decode array per query. A row with peak absolute value 8
 maps 8 to 127, 0 to 0 and −8 to −127. Each Int8 row stores the peak as four extra bytes.
 For 256 coordinates that is 260 bytes instead of 1,024. Lossy conversion may reorder neighbors.
 Half values outside finite range and vectors reduced to zero for cosine are rejected.
 
-[Projection](../src/SealVector/Analysis/Projection.cs) centers coordinates and applies power
+[Projection](../src/SealVector.Models/Analysis/Projection.cs) centers coordinates and applies power
 iteration to the implicit covariance matrix. The second direction has its component along
 the first removed. A line has no second component. Select any plotted point to inspect
 full-width neighbors. The [report](results.md) measures the distortion.
