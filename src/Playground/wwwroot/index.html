@@ -12,7 +12,7 @@
   <a class="brand" href="#search"><svg width="35" height="36" viewBox="0 0 36 36" aria-hidden="true">
     <path d="M2 10 18 2 34 10 18 18Z" fill="#67e8d2"/><path d="m2 15 16 8 16-8v6l-16 8-16-8Z" fill="#31bca4"/>
     <path d="m2 24 16 8 16-8v4l-16 8-16-8Z" fill="#20a28e"/></svg>SealVector</a>
-  <nav><a href="#search">Search</a><a href="#collections">Collections</a></nav>
+  <nav><a href="#search">Search</a><a href="#collections">Collections</a><a href="#explorer">Vector explorer</a><a href="#benchmarks">Benchmarks</a></nav>
   <span class="status"><i></i>Local server</span>
 </div></header>
 <main class="wrap">
@@ -56,6 +56,7 @@
       <option>text-embedding-3-large</option><option>custom</option></select></label>
       <label>Dimensions<input type="number" name="width" value="256" min="1" max="8192" required></label>
       <label>Metric<select name="metric"><option>Cosine</option><option>Dot product</option><option>Euclidean</option></select></label>
+      <label>Index<select name="index"><option>Flat</option><option>IVF</option><option>HNSW</option></select></label>
       <button class="primary">Create</button>
     </form>
     <div class="panel manage">
@@ -66,6 +67,8 @@
       <div id="records"></div>
     </div>
   </section>
+  <section id="explorer" hidden></section>
+  <section id="benchmarks" class="panel" hidden></section>
 </main>
 <script type="module" src="/main.js"></script>
 </body></html>
