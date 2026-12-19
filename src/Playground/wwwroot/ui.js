@@ -16,17 +16,22 @@ export function icon(name) {
   return svg
 }
 
-export async function api(path, method = 'GET', body) {
-  const response = await fetch('/api/' + path, { method, headers: {'Content-Type':'application/json'},
+export async function api(path, method = 'GET', body, signal) {
+  const response = await fetch('/api/' + path, { method, signal, headers: {'Content-Type':'application/json'},
     body: JSON.stringify(body) })
+  signal?.throwIfAborted()
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}))
+    signal?.throwIfAborted()
     throw new Error(problem.detail || problem.title || 'Request failed. Check the input format.')
   }
-  return response.status === 204 ? null : response.json()
+  const result = response.status === 204 ? null : await response.json()
+  signal?.throwIfAborted()
+  return result
 }
 
 export function showError(error) {
+  if (error?.name === 'AbortError') return
   const alert = $('[role=alert]')
   alert.hidden = !error
   alert.textContent = error?.message || ''

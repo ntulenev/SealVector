@@ -50,12 +50,12 @@ function compareFlat(rows, chosen, drawRows) {
   return area
 }
 
-export async function compare(base, records, choice = defaultIndex, order = 'original') {
+export async function compare(base, records, signal, choice = defaultIndex, order = 'original') {
   const request = ++generation
   const panel = $('#benchmarks')
   panel.replaceChildren(node('p','Comparing local indexes…','empty'))
   if (!records.length) { panel.replaceChildren(node('p','Import records in Collections first.','empty')); return }
-  const rows = await api(base + '/benchmarks')
+  const rows = await api(base + '/benchmarks', 'GET', undefined, signal)
   if (request !== generation || panel.hidden) return
   const run = node('button','Run again')
   const heading = node('div',null,'summary')
@@ -94,7 +94,7 @@ export async function compare(base, records, choice = defaultIndex, order = 'ori
     comparison.append(node('p','Half precision unavailable for these vectors. Try Float32 or Int8.','caption'))
   }
   sort.onchange = () => drawRows(rows.find(row => row.variant === choice))
-  run.onclick = () => compare(base,records,choice,sort.value).catch(showError)
+  run.onclick = () => compare(base,records,signal,choice,sort.value).catch(showError)
   const scroll = node('div',null,'scroll')
   scroll.append(table)
   panel.replaceChildren(heading,comparison,scroll,node('p','Queries use the first ' + Math.min(records.length,32) +

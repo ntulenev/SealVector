@@ -40,7 +40,7 @@ internal static class Review
         {
             return new ReviewDecision(confirmed, false, default);
         }
-        var shortlist = ranked.Take(SHORTLIST).Where(h => IdentityRules.Compatible(source, h)).ToImmutableArray();
+        var shortlist = ranked.Where(h => IdentityRules.Compatible(source, h)).Take(SHORTLIST).ToImmutableArray();
         if (shortlist.IsEmpty)
         {
             return new ReviewDecision(null, false, default);

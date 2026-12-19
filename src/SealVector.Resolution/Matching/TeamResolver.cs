@@ -1,5 +1,3 @@
-using System.Collections.Immutable;
-
 using SealVector;
 
 namespace Sports;
@@ -48,8 +46,7 @@ internal sealed class TeamResolver : ITeamResolution
         ReviewDecision? proposal = null;
         if (review && confirmed is null)
         {
-            var eligible = ranked.Hits.Where(h => IdentityRules.Compatible(source, h)).ToImmutableArray();
-            proposal = await Review.DecideAsync(_reviewer!, source, eligible, token);
+            proposal = await Review.DecideAsync(_reviewer!, source, ranked.Hits, token);
         }
         return new TeamResolution(confirmed, [.. candidates], proposal, ranked.Tokens);
     }

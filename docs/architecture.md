@@ -303,7 +303,7 @@ Sports experiments require at least one query before any embeddings are requeste
 Labels without letters or digits provide no lexical evidence and bypass chat review.
 [Review](../src/SealVector.Resolution/Matching/Review.cs) first applies deterministic identity rules. Its single-case
 decision takes a source label and ranked hits without the evaluation key. It offers
-only compatible candidates from the top five to `ITeamReviewer` for unresolved cases. The chat
+the first five compatible candidates to `ITeamReviewer` for unresolved cases. The chat
 adapter serializes the incoming label, attributes and candidate IDs and names. The expected ID
 stays with evaluation. An unknown ID or abstention leaves the case unresolved. Token usage still
 counts when a reviewer abstains or returns an invalid ID.

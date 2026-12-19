@@ -47,8 +47,7 @@ internal static class ReviewReport
             var ranked = FlatIndex.Search(teams, queries[i], teams.Count);
             if (hybrid)
             {
-                var compatible = ranked.Where(hit => IdentityRules.Compatible(source, hit));
-                ranked = HybridRanking.Rank(source.Text, compatible, DistanceMetric.Cosine, teams.Count, token);
+                ranked = HybridRanking.Rank(source.Text, ranked, DistanceMetric.Cosine, teams.Count, token);
             }
             var decision = await Review.DecideAsync(reviewer, source, ranked, token);
             decisions[i] = decision.Team;

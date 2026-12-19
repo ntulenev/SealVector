@@ -1,5 +1,6 @@
 import { resolution } from './resolution.js'
-import { parseCsv } from './csv.js'
+import { manageCollections, showRecords } from './collections.js'
+import { beginView, selectPage } from './navigation.js'
 import { explore } from './analysis.js'
 import { compare } from './benchmarks.js'
 import { $, api, icon, node, showError } from './ui.js'
@@ -13,7 +14,7 @@ const names = new Map([
   ['age', 'All ages'], ['team', 'All teams'], ['position', 'All positions'], ['format', 'All formats']
 ])
 const compact = matchMedia('(max-width: 760px)')
-let catalog = [], records = [], labels = [], revision = 0, focusId
+let catalog = [], records = [], labels = [], focusId
 let capabilities
 
 for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon))
@@ -92,55 +93,28 @@ function showCollections(page) {
   }))
 }
 
-function showRecords() {
-  const name = department()
-  const path = base()
-  $('#current').textContent = department() + ' · ' + records.length + ' records'
-  $('#settings').textContent = $('#spec').textContent + ' · ' + $('#metric').textContent
-  $('#records').replaceChildren()
-  for (const row of records) {
-    const entry = node('div',null,'entry')
-    const remove = node('button','Delete')
-    remove.onclick = async () => {
-      if (!confirm('Delete ' + row.text + '?')) return
-      try {
-        await api(path + '/record?id=' + encodeURIComponent(row.id),'DELETE')
-        if (department() === name) await refresh(name)
-      } catch (error) { showError(error) }
-    }
-    entry.append(node('span',row.id + ' · ' + row.text),remove)
-    $('#records').append(entry)
-  }
-}
 async function refresh(name = 'teams') {
-  catalog = await api('collections')
+  const signal = beginView()
+  const updated = await api('collections', 'GET', undefined, signal)
+  if (signal.aborted) return
+  catalog = updated
   collection.replaceChildren(...catalog.map(c => new Option(c.name,c.name)))
   if (catalog.some(c => c.name === name)) collection.value = name
   await navigate(true)
 }
 
 async function navigate(reset = false) {
-  const version = ++revision
+  const signal = beginView()
   busy(false)
   $('#model').hidden = true
   $('.status').hidden = false
   window.scrollTo(0, 0)
   showError()
-  const hash = location.hash.slice(1)
-  const page = ['collections', 'explorer', 'benchmarks', 'resolution'].includes(hash) ? hash : 'search'
-  document.querySelectorAll('main>section').forEach(section => section.hidden = section.id !== page)
-  document.querySelectorAll('nav a').forEach(link => {
-    const active = link.hash === '#' + page
-    if (active) {
-      link.setAttribute('aria-current', 'page')
-      $('h1').textContent = page === 'search' ? 'Sports search' : link.textContent
-    } else link.removeAttribute('aria-current')
-  })
-  document.title = $('h1').textContent + ' · SealVector'
+  const page = selectPage()
   showCollections(page)
   if (page === 'resolution') {
     $('.picker').hidden = true
-    await resolution(labels)
+    await resolution(labels, signal)
     return
   }
   if (!info()) {
@@ -152,8 +126,11 @@ async function navigate(reset = false) {
   $('#records').replaceChildren()
   if (page === 'search') clearResults('Loading…')
   $('#query').inert = true
-  const [items, embedding] = await Promise.all([api(base() + '/records'), api(base() + '/embedding')])
-  if (version !== revision) return
+  const [items, embedding] = await Promise.all([
+    api(base() + '/records', 'GET', undefined, signal),
+    api(base() + '/embedding', 'GET', undefined, signal)
+  ])
+  if (signal.aborted) return
   records = items
   capabilities = embedding
   const {space, metric, index} = info().spec
@@ -174,11 +151,11 @@ async function navigate(reset = false) {
   const selected = focusId
   focusId = undefined
   if (page === 'collections') {
-    showRecords()
+    showRecords(records, department, refresh)
     $('.manage').hidden = false
   }
-  else if (page === 'explorer') await explore(base(), records, info(), selected)
-  else if (page === 'benchmarks') await compare(base(), records)
+  else if (page === 'explorer') await explore(base(), records, info(), selected, signal)
+  else if (page === 'benchmarks') await compare(base(), records, signal)
   else if (records.length) await runQuery()
   else clearResults('0 records', 'Import records in Collections to start searching.')
 }
@@ -218,7 +195,7 @@ for (const mode of document.querySelectorAll('.ranking button')) {
 
 async function runQuery() {
   closeSuggestions()
-  const version = ++revision
+  const signal = beginView()
   const text = $('#text').value.trim()
   const topK = Number($('#k').value)
   const filter = filters()
@@ -228,23 +205,23 @@ async function runQuery() {
   clearResults('Searching…')
   try {
     const raw = info().spec.space.model === 'custom' && records.find(r => r.text === text)
-    const vector = raw ? (await api(path + '/record?id=' + encodeURIComponent(raw.id))).vector
+    const vector = raw ? (await api(path + '/record?id=' + encodeURIComponent(raw.id), 'GET', undefined, signal)).vector
       : text.startsWith('[') ? JSON.parse(text) : undefined
-    if (version !== revision) return
+    if (signal.aborted) return
     if (vector) selectMode(false)
     const hybrid = $('#hybrid').getAttribute('aria-pressed') === 'true'
     const source = vector ? 'Supplied vector' : embeddingSource(text)
     if (source === 'OpenAI' && text) {
       indicator = setTimeout(() => {
-        if (version !== revision) return
+        if (signal.aborted) return
         busy(true, true)
         $('#count').textContent = 'Embedding…'
       }, 120)
     }
     const response = await api(path + '/search', 'POST', {
       ...(vector ? {vector} : {text, hybrid}), topK, filter, explain:true
-    })
-    if (version !== revision) return
+    }, signal)
+    if (signal.aborted) return
     renderResults(response, {
       response, path, space:info().spec.space, records,
       collection:department(), metric:info().spec.metric, total:records.length, query:text,
@@ -255,36 +232,17 @@ async function runQuery() {
       }
     })
   } catch (error) {
-    if (version !== revision) return
+    if (signal.aborted) return
     clearResults('Search failed', 'Check the query and try again.')
     showError(error instanceof SyntaxError ? new Error('Enter a valid JSON array of numbers.') : error)
   } finally {
     clearTimeout(indicator)
-    if (version === revision) busy(false)
+    if (!signal.aborted) busy(false)
   }
 }
 
 action('#query',runQuery)
-action('#create', async form => {
-  const data = new FormData(form)
-  const name = data.get('name')
-  await api('collections/' + name,'PUT',{space:{model:data.get('model'),dimensions:Number(data.get('width'))},
-    metric:form.elements.metric.selectedIndex,index:form.elements.index.selectedIndex})
-  form.reset()
-  await refresh(name)
-})
-action('#import',async form => {
-  const name = department()
-  const path = base()
-  const file = form.querySelector('input').files[0]
-  const text = await file.text()
-  const rows = file.name.toLowerCase().endsWith('.csv') ? parseCsv(text) : JSON.parse(text)
-  await api(path + '/records','POST',rows)
-  if (department() === name) {
-    form.reset()
-    await refresh(name)
-  }
-})
+manageCollections(action, department, refresh)
 
 compact.onchange = () => expandFilters(!compact.matches)
 $('#toggle').onclick = () => expandFilters($('#filters').hidden)
@@ -297,7 +255,9 @@ $('#reset').onclick = () => {
   $('#filters').onchange()
 }
 collection.onchange = () => navigate(true).catch(showError)
-window.onhashchange = () => navigate().catch(showError)
+window.onhashchange = () => {
+  if (catalog.length) navigate().catch(showError)
+}
 api('labels').then(captured => {
   labels = captured
   return refresh()
