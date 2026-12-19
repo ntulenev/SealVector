@@ -13,9 +13,8 @@ public sealed class VectorRecord
     public VectorRecord(string id, string text, ReadOnlySpan<float> vector,
         IReadOnlyDictionary<string, string>? metadata = null)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        Key = new RecordId(id);
         ArgumentNullException.ThrowIfNull(text);
-        Id = id;
         Text = text;
         Vector = ImmutableArray.Create(vector);
         Metadata = metadata?.ToImmutableDictionary(StringComparer.Ordinal) ?? ImmutableDictionary<string, string>.Empty;
@@ -26,7 +25,9 @@ public sealed class VectorRecord
     }
 
     /// <summary>Gets the collection key.</summary>
-    public string Id { get; }
+    public string Id => Key.Value;
+
+    internal RecordId Key { get; }
 
     /// <summary>Gets the original label.</summary>
     public string Text { get; }

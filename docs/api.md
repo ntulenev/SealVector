@@ -115,12 +115,13 @@ lengths and row positions. There is no checksum for arbitrary byte corruption.
 
 ```sh
 dotnet pack src/SealVector -c Release -o artifacts/packages
+dotnet pack src/SealVector.Transport -c Release -o artifacts/packages
 dotnet pack src/SealVector.Client -c Release -o artifacts/packages
 dotnet pack src/SealVector.Embeddings -c Release -o artifacts/packages
 ```
 
-Use the output directory as a local NuGet source alongside nuget.org. The SDK and embedding
-adapter reference the core package. The Roslyn project remains a private build dependency.
+Use the output directory as a local NuGet source alongside nuget.org. The SDK depends on the core and shared transport packages.
+The embedding adapter depends on the core. The Roslyn project remains a private build dependency.
 
 ## Verification
 

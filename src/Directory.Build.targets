@@ -14,6 +14,7 @@
                       PrivateAssets="all" />
   </ItemGroup>
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'SealVector' or
+                            '$(MSBuildProjectName)' == 'SealVector.Transport' or
                             '$(MSBuildProjectName)' == 'SealVector.Client' or
                             '$(MSBuildProjectName)' == 'SealVector.Embeddings'">
     <PackageReadmeFile>README.md</PackageReadmeFile>

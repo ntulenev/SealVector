@@ -10,6 +10,6 @@
   <ItemGroup>
     <ProjectReference Include="../SealVector/SealVector.csproj" />
     <ProjectReference Include="../SealVector.Embeddings/SealVector.Embeddings.csproj" />
-    <ProjectReference Include="../SealVector.Client/SealVector.Client.csproj" />
+    <ProjectReference Include="../SealVector.Transport/SealVector.Transport.csproj" />
   </ItemGroup>
 </Project>

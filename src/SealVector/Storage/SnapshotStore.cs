@@ -12,8 +12,7 @@ public static class SnapshotStore
     public static void Save(string root, string name, VectorCollection collection)
     {
         ArgumentNullException.ThrowIfNull(collection);
-        VectorDatabase.ValidateName(name);
-        var directory = Path.Combine(root, name);
+        var directory = DirectoryFor(root, new CollectionName(name));
         var records = collection.Snapshot();
         var header = new SnapshotHeader(VERSION, collection.Spec, records.Length, Guid.NewGuid());
         var path = Path.Combine(directory, header.Generation.ToString());
@@ -59,8 +58,7 @@ public static class SnapshotStore
     /// <param name="name">Collection name.</param>
     public static VectorCollection Load(string root, string name)
     {
-        VectorDatabase.ValidateName(name);
-        var directory = Path.Combine(root, name);
+        var directory = DirectoryFor(root, new CollectionName(name));
         var header = JsonSerializer.Deserialize<SnapshotHeader>(File.ReadAllText(Path.Combine(directory, MANIFEST)));
         if (header?.Version != VERSION || header.Count < 0 || header.Spec?.Space is null)
         {
@@ -115,6 +113,8 @@ public static class SnapshotStore
         }
         return collection;
     }
+
+    private static string DirectoryFor(string root, CollectionName name) => Path.Combine(root, name.Value);
 
     private const string INDEX = "index.bin";
     private const int VERSION = 1;

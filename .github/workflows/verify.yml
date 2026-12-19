@@ -29,6 +29,7 @@ jobs:
         run: |
           dotnet pack src/SealVector -c Release -o artifacts/packages
           dotnet pack src/SealVector.Embeddings -c Release -o artifacts/packages
+          dotnet pack src/SealVector.Transport -c Release -o artifacts/packages
           dotnet pack src/SealVector.Client -c Release -o artifacts/packages
       - uses: actions/upload-artifact@v7
         with:
