@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../UnitTests.props" />
+  <ItemGroup>
+    <ProjectReference Include="../Playground.Infrastructure/Playground.Infrastructure.csproj" />
+    <None Include="../Playground.Sports/replay/text-embedding-3-small-256.json.gz" Link="teams.gz"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

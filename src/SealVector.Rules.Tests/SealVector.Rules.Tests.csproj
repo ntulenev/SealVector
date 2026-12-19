@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../UnitTests.props" />
+  <ItemGroup>
+    <ProjectReference Include="../SealVector.Rules/SealVector.Rules.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <ProjectReference Include="../SealVector.Resolution.Contracts/SealVector.Resolution.Contracts.csproj" />
+    <ProjectReference Include="../SealVector.Embeddings/SealVector.Embeddings.csproj" />
+    <ProjectReference Include="../SealVector.Logic/SealVector.Logic.csproj" />
+    <ProjectReference Include="../SealVector.Transport/SealVector.Transport.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <Target Name="ExportRuleCases" AfterTargets="Build" Inputs="../../build/verify-rules.ps1"
+          Outputs="$(TargetDir)cases.json">
+    <Exec Command="pwsh -NoProfile -File ../../build/verify-rules.ps1 -CaseFile &quot;$(TargetDir)cases.json&quot;" />
+  </Target>
+</Project>

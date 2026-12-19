@@ -22,6 +22,31 @@ jobs:
         run: docker compose logs --tail 50
       - if: always()
         run: docker compose down -v
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build src -c Release
+      - name: Check unit method hits and 90 percent line and branch coverage per project
+        shell: pwsh
+        run: |
+          try {
+            ./build/unit-coverage.ps1
+          } finally {
+            Get-Content artifacts/unit/*/summary.md -ErrorAction SilentlyContinue >> $env:GITHUB_STEP_SUMMARY
+          }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: unit-coverage
+          path: |
+            artifacts/unit/*/summary.md
+            artifacts/unit/*/missing-*.txt
+            artifacts/unit/**/coverage.json
+          if-no-files-found: error
   verify:
     runs-on: ubuntu-latest
     steps:

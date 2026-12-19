@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -402,8 +404,7 @@ internal static class ContractRules
         {
             return false;
         }
-        return collection.Name is "List" or "Dictionary" or "HashSet" or "IList" or "IDictionary" or "ICollection"
-            or "Queue" or "Stack" or "ISet" or "SortedSet" or "SortedDictionary" or "LinkedList" or "SortedList"
+        return _mutableTypes.Contains(collection.Name)
             || collection.TypeArguments.Any(Mutable);
     }
 
@@ -465,4 +466,8 @@ internal static class ContractRules
     }
 
     private const string COLLECTIONS = "System.Collections.Generic";
+
+    private static readonly ImmutableHashSet<string> _mutableTypes = ImmutableHashSet.Create(StringComparer.Ordinal,
+        "List", "Dictionary", "HashSet", "IList", "IDictionary", "ICollection", "Queue", "Stack", "ISet",
+        "SortedSet", "SortedDictionary", "LinkedList", "SortedList");
 }

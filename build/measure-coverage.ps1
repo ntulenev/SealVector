@@ -47,6 +47,9 @@ try {
         -or [long]$combined.'lines-covered' -lt [long]$normal.'lines-covered') {
         throw 'Coverage merge changed the measurement scope or lost hits.'
     }
+    if ([long]$combined.'lines-covered' -ne [long]$combined.'lines-valid') {
+        throw 'Combined runtime tests must exercise every executable line, including host entry points.'
+    }
     Write-Output "Default branches $($normal.'branches-covered')/$($normal.'branches-valid')"
     Write-Output "Combined branches $($combined.'branches-covered')/$($combined.'branches-valid')"
     Write-Output "Combined report in $merged"

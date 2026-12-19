@@ -198,6 +198,7 @@ the new assemblies. Use NuGet restore or publish the consuming application to re
 
 ```sh
 dotnet build src -c Release
+pwsh -File build/unit-coverage.ps1
 pwsh -File build/measure-coverage.ps1
 pwsh -File build/coverage.ps1 -MinimumBranchCoverage 100
 pwsh -File build/verify-performance.ps1
@@ -211,7 +212,21 @@ npx playwright install chromium
 npm test
 ```
 
-The measurement script restores the local Coverlet tool and runs the full suite. It reruns the
+Every production project has a matching `*.Tests` project. To work on one project, run
+`dotnet test src/SealVector.Models.Tests`, for example. Run `dotnet test src` to include all suites.
+
+`unit-coverage.ps1` filters out the Integration and Architecture categories. It merges Coverlet hits
+from the unit test processes and requires **at least 90% of lines and 90% of branches in each
+production assembly**, including the Roslyn rules and benchmarks. A missing report fails the check.
+Assemblies without conditional branches show `n/a` in that column. The report under
+`artifacts/unit/<run>/` includes method counts and lists of uncovered lines, branches and methods.
+A method hit means that at least one instrumented line ran. An unvisited method fails CI.
+The two process entry points remain in all counts and run in the runtime suite, where every
+executable line must be covered. Interfaces without executable code
+have no coverage points. Exercise their behavior through implementations and consumers.
+
+The separate runtime check in `measure-coverage.ps1` restores the local Coverlet tool and runs
+`SealVector.Tests`, including integration and architecture checks. It reruns the
 flat and SIMD arithmetic tests in a process with hardware intrinsics disabled. Both runs use
 the same Release assemblies. Coverlet merges the hits using the native coverage file.
 CI uploads the default and combined Cobertura reports under `artifacts/coverage`. The summary

@@ -86,12 +86,7 @@ public sealed class FileSnapshotStore : ISnapshotStore
         {
             json = File.ReadAllText(Path.Combine(directory, MANIFEST));
         }
-        var header = JsonSerializer.Deserialize<SnapshotHeader>(json, _format);
-        if (header?.Version != VERSION || header.Count < 0 || header.Spec?.Space is null
-            || header.Generation == Guid.Empty)
-        {
-            throw new InvalidDataException("Unknown or incomplete snapshot.");
-        }
+        var header = SnapshotHeader.Read(json, VERSION, _format);
         var path = Path.Combine(directory, header.Generation.ToString());
         using var vectors = new BinaryReader(File.OpenRead(Path.Combine(path, VECTORS)));
         using var metadata = File.OpenText(Path.Combine(path, LABELS));
@@ -106,13 +101,7 @@ public sealed class FileSnapshotStore : ISnapshotStore
         var buffer = header.Count > 0 ? new float[width] : [];
         for (var i = 0; i < header.Count; i++)
         {
-            var line = metadata.ReadLine() ?? throw new EndOfStreamException();
-            var label = JsonSerializer.Deserialize<StoredLabel>(line, _format);
-            if (label?.Position != i || label.Metadata is null || string.IsNullOrWhiteSpace(label.Id)
-                || collection.Get(new RecordId(label.Id)) is not null)
-            {
-                throw new InvalidDataException("Missing, duplicate or reordered metadata.");
-            }
+            var label = StoredLabel.Read(metadata, collection, _format);
             for (var j = 0; j < width; j++)
             {
                 buffer[j] = vectors.ReadSingle();

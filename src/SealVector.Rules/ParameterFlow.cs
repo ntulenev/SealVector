@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -245,8 +247,7 @@ internal static class ParameterFlow
     private static bool StartsFileWork(IOperation operation) => operation switch
     {
         IInvocationOperation directory when directory.TargetMethod.ContainingType?.ToDisplayString()
-            == "System.IO.Directory" => directory.TargetMethod.Name is "CreateDirectory" or "CreateTempSubdirectory"
-                or "Move" or "Delete",
+            == "System.IO.Directory" => _directoryChanges.Contains(directory.TargetMethod.Name),
         IInvocationOperation call when call.TargetMethod.ContainingType?.ToDisplayString() == "System.IO.File" =>
             call.TargetMethod.Name is "Move" or "Copy" or "Delete" or "Replace"
                 || call.TargetMethod.Name.StartsWith("Open", StringComparison.Ordinal)
@@ -256,9 +257,7 @@ internal static class ParameterFlow
                 || call.TargetMethod.Name.StartsWith("Append", StringComparison.Ordinal),
         IInvocationOperation mutation when mutation.TargetMethod.ContainingType?.ToDisplayString()
             is "System.IO.FileInfo" or "System.IO.DirectoryInfo" or "System.IO.FileSystemInfo" =>
-            mutation.TargetMethod.Name is "MoveTo" or "CopyTo" or "Replace" or "Delete" or "Create"
-                or "CreateSubdirectory" or "CreateText" or "AppendText" or "Open" or "OpenText" or "OpenRead"
-                or "OpenWrite" or "CreateAsSymbolicLink",
+            _fileChanges.Contains(mutation.TargetMethod.Name),
         IObjectCreationOperation creation => InfrastructureRules.OpensPath(creation),
         _ => false
     };
@@ -346,4 +345,11 @@ internal static class ParameterFlow
     };
 
     private static bool IsNull(IOperation value) => value.ConstantValue is { HasValue: true, Value: null };
+
+    private static readonly ImmutableHashSet<string> _directoryChanges = ImmutableHashSet.Create(StringComparer.Ordinal,
+        "CreateDirectory", "CreateTempSubdirectory", "Move", "Delete");
+
+    private static readonly ImmutableHashSet<string> _fileChanges = ImmutableHashSet.Create(StringComparer.Ordinal,
+        "MoveTo", "CopyTo", "Replace", "Delete", "Create", "CreateSubdirectory", "CreateText", "AppendText", "Open",
+        "OpenText", "OpenRead", "OpenWrite", "CreateAsSymbolicLink");
 }

@@ -21,6 +21,23 @@
     <Project Path="Playground/Playground.csproj" />
     <Project Path="Playground.Sports/Playground.Sports.csproj" />
   </Folder>
+  <Folder Name="/Unit tests/">
+    <Project Path="Playground.Tests/Playground.Tests.csproj" />
+    <Project Path="Playground.Infrastructure.Tests/Playground.Infrastructure.Tests.csproj" />
+    <Project Path="Playground.Routing.Tests/Playground.Routing.Tests.csproj" />
+    <Project Path="Playground.Sports.Tests/Playground.Sports.Tests.csproj" />
+    <Project Path="SealVector.Abstractions.Tests/SealVector.Abstractions.Tests.csproj" />
+    <Project Path="SealVector.Benchmarks.Tests/SealVector.Benchmarks.Tests.csproj" />
+    <Project Path="SealVector.Client.Tests/SealVector.Client.Tests.csproj" />
+    <Project Path="SealVector.Embeddings.Tests/SealVector.Embeddings.Tests.csproj" />
+    <Project Path="SealVector.Logic.Tests/SealVector.Logic.Tests.csproj" />
+    <Project Path="SealVector.Models.Tests/SealVector.Models.Tests.csproj" />
+    <Project Path="SealVector.Persistence.Tests/SealVector.Persistence.Tests.csproj" />
+    <Project Path="SealVector.Resolution.Tests/SealVector.Resolution.Tests.csproj" />
+    <Project Path="SealVector.Resolution.Contracts.Tests/SealVector.Resolution.Contracts.Tests.csproj" />
+    <Project Path="SealVector.Rules.Tests/SealVector.Rules.Tests.csproj" />
+    <Project Path="SealVector.Transport.Tests/SealVector.Transport.Tests.csproj" />
+  </Folder>
   <Folder Name="/Verification/">
     <Project Path="SealVector.Tests/SealVector.Tests.csproj" />
     <Project Path="SealVector.Benchmarks/SealVector.Benchmarks.csproj" />

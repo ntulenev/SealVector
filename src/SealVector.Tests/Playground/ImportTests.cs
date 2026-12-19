@@ -13,6 +13,7 @@ namespace SealVector.Tests;
 public sealed class ImportTests
 {
     [Fact]
+    [Trait("Category", "Integration")]
     public async Task MinimalCollectionRequestsKeepIndexDefaultsAndEnforceWidthBeforeCreationAsync()
     {
         await using var application = new WebApplicationFactory<PlaygroundHost>();
@@ -29,6 +30,7 @@ public sealed class ImportTests
     }
 
     [Fact]
+    [Trait("Category", "Integration")]
     public async Task ValidatesTheWholeRequestBeforeContactingAProviderAsync()
     {
         var provider = ProviderFactory.Create(out var recorder);

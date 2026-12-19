@@ -98,6 +98,11 @@ documentation, screenshots and commit messages. Use teams, championships and pla
 
 ## Verification
 
+- Pair each production project with a matching `*.Tests` project in the solution. Cover each
+  executable type, constructor and public operation, including validation and failure paths.
+  Mark integration and architecture tests with their respective Category traits. After a Release
+  build run `pwsh -File build/unit-coverage.ps1` and review the uncovered methods. Maintain at
+  least 90% unit line and branch coverage per assembly and the separate combined runtime gate.
 - Cover success and failure through the affected entry point. Use typed doubles, malformed responses,
   and offline fixtures. Compare approximate results to a flat scan. Verify a failed import leaves
   the collection unchanged. Keep real API access explicit and separate from CI.

@@ -6,6 +6,15 @@ namespace SealVector.Tests;
 
 public sealed class ReplayTests : IDisposable
 {
+    [Fact]
+    public async Task TranslationsRetainTheOriginalTeamOrderAsync()
+    {
+        var store = SportsStoreFactory.Create(_folder.FullName, _folder.FullName);
+        var file = Path.Combine(_folder.FullName, "translations.json");
+        await File.WriteAllTextAsync(file, """["Manchester","Leeds"]""");
+        Assert.Equal(["Manchester", "Leeds"], await store.LoadTranslationsAsync(default));
+    }
+
     [Theory]
     [InlineData("null")]
     [InlineData("""{"space":{"model":"football","dimensions":2}}""")]

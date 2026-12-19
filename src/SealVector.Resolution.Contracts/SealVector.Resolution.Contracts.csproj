@@ -8,6 +8,9 @@
     <InternalsVisibleTo Include="Playground" />
     <InternalsVisibleTo Include="Playground.Routing" />
     <InternalsVisibleTo Include="SealVector.Tests" />
+    <InternalsVisibleTo Include="SealVector.Resolution.Tests" />
+    <InternalsVisibleTo Include="Playground.Routing.Tests" />
+    <InternalsVisibleTo Include="Playground.Sports.Tests" />
     <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
   </ItemGroup>
 </Project>

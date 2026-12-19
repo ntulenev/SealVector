@@ -3,6 +3,8 @@ using Microsoft.Extensions.Options;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
+using Playground.Routing;
+
 using SealVector;
 using SealVector.Embeddings;
 using SealVector.Resolution.Hosting;
@@ -16,6 +18,25 @@ namespace Playground.Hosting;
 /// </summary>
 internal static class Composition
 {
+    /// <summary>
+    /// Builds the web application and maps the HTTP pipeline without opening a listening socket.
+    /// </summary>
+    /// <param name="args">
+    /// Host configuration overrides from the command line.
+    /// </param>
+    internal static WebApplication Build(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+        Register(builder);
+        var app = builder.Build();
+        app.Use(ApiErrors.HandleAsync);
+        app.UseDefaultFiles();
+        app.UseStaticFiles();
+        app.MapCollections();
+        app.MapResolution();
+        return app;
+    }
+
     /// <summary>
     /// Binds host settings and wires the Playground services, adapters and telemetry.
     /// </summary>
