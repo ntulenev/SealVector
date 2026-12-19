@@ -1,0 +1,224 @@
+using System.Collections.Immutable;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
+using Microsoft.CodeAnalysis.Text;
+
+namespace SealVector.Build;
+
+/// <summary>Installs the solution's documentation, dependency and layout checks.</summary>
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class RulesAnalyzer : DiagnosticAnalyzer
+{
+    /// <inheritdoc />
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
+        [Summary, Parameters, Layout, Configuration, Logger, MemberOrder, NamedLiteral, SingleType, InterfaceService,
+            LineLength];
+
+    /// <inheritdoc />
+    public override void Initialize(AnalysisContext context)
+    {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        context.EnableConcurrentExecution();
+        context.RegisterCompilationStartAction(start =>
+        {
+            var globals = start.Options.AnalyzerConfigOptionsProvider.GlobalOptions;
+            bool tests = globals.TryGetValue("build_property.IsTestProject", out string? flag)
+                && bool.TryParse(flag, out bool enabled) && enabled;
+            if (!tests)
+            {
+                DocumentationRules.Register(start);
+                start.RegisterSyntaxNodeAction(CheckLiteral, SyntaxKind.NumericLiteralExpression,
+                    SyntaxKind.CharacterLiteralExpression);
+                start.RegisterSyntaxNodeAction(CheckSettingKey, SyntaxKind.ElementAccessExpression);
+                start.RegisterOperationAction(CheckSectionName, OperationKind.Invocation);
+            }
+            start.RegisterSyntaxTreeAction(ctx => CheckLineLength(ctx, tests));
+            start.RegisterSyntaxTreeAction(CheckTypeCount);
+            start.RegisterSyntaxNodeAction(CheckOrder, SyntaxKind.ClassDeclaration, SyntaxKind.StructDeclaration,
+                SyntaxKind.RecordDeclaration, SyntaxKind.RecordStructDeclaration, SyntaxKind.InterfaceDeclaration);
+            DependencyRules.Register(start, tests);
+        });
+    }
+
+    private static void CheckLineLength(SyntaxTreeAnalysisContext context, bool tests)
+    {
+        var tree = context.Tree;
+        var options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree);
+        int limit = options.TryGetValue("max_line_length", out string? value)
+            && int.TryParse(value, out int width) && width > 0 ? width : DEFAULT_WIDTH;
+        foreach (var line in tree.GetText(context.CancellationToken).Lines)
+        {
+            if (line.Span.Length <= limit)
+            {
+                continue;
+            }
+
+            var excess = TextSpan.FromBounds(line.Start + limit, line.End);
+            var trivia = tree.GetRoot(context.CancellationToken).FindTrivia(excess.Start);
+            var location = Location.Create(tree, excess);
+            context.ReportDiagnostic(!tests && trivia.GetStructure() is DocumentationCommentTriviaSyntax
+                ? Diagnostic.Create(Layout, location)
+                : Diagnostic.Create(LineLength, location, limit));
+        }
+    }
+
+    private static void CheckTypeCount(SyntaxTreeAnalysisContext context)
+    {
+        bool declared = false;
+        var root = context.Tree.GetRoot(context.CancellationToken);
+        foreach (var node in root.DescendantNodes(n => n is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax
+            or TypeDeclarationSyntax))
+        {
+            var name = node switch
+            {
+                BaseTypeDeclarationSyntax type => type.Identifier,
+                DelegateDeclarationSyntax callback => callback.Identifier,
+                _ => default
+            };
+            if (name.IsKind(SyntaxKind.None))
+            {
+                continue;
+            }
+
+            if (declared)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(SingleType, name.GetLocation(), name.ValueText));
+            }
+
+            declared = true;
+        }
+    }
+
+    private static void CheckOrder(SyntaxNodeAnalysisContext context)
+    {
+        bool sawField = false;
+        foreach (var member in ((TypeDeclarationSyntax)context.Node).Members)
+        {
+            if (member is FieldDeclarationSyntax)
+            {
+                sawField = true;
+            }
+            else if (sawField && member is BaseMethodDeclarationSyntax or BasePropertyDeclarationSyntax)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(MemberOrder, member.GetFirstToken().GetLocation()));
+            }
+        }
+    }
+
+    private static void CheckLiteral(SyntaxNodeAnalysisContext context)
+    {
+        var literal = (LiteralExpressionSyntax)context.Node;
+        if (literal.IsKind(SyntaxKind.NumericLiteralExpression) && literal.Token.ValueText is "0" or "1")
+        {
+            return;
+        }
+
+        // A named field can define a limit. A comparison still needs a named limit, even in a local initializer.
+        SyntaxNode? parent = literal.Parent;
+        while (parent is ParenthesizedExpressionSyntax || parent is PrefixUnaryExpressionSyntax prefix
+            && prefix.Kind() is SyntaxKind.UnaryMinusExpression or SyntaxKind.UnaryPlusExpression)
+        {
+            parent = parent.Parent;
+        }
+
+        bool limit = parent is RelationalPatternSyntax or ConstantPatternSyntax or CaseSwitchLabelSyntax
+            || parent.IsKind(SyntaxKind.IndexExpression)
+            || parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax initializer }
+                && initializer.IsKind(SyntaxKind.ObjectInitializerExpression);
+        if (!limit && parent is not (BinaryExpressionSyntax or ArgumentSyntax or CastExpressionSyntax
+            or ReturnStatementSyntax or ArrowExpressionClauseSyntax or SwitchExpressionArmSyntax
+            or ConditionalExpressionSyntax or YieldStatementSyntax or LambdaExpressionSyntax))
+        {
+            return;
+        }
+
+        foreach (var ancestor in literal.Ancestors())
+        {
+            limit |= ancestor is BinaryExpressionSyntax comparison && IsComparison(comparison.Kind());
+            if (ancestor is AttributeSyntax or FieldDeclarationSyntax or ParameterSyntax
+                || ancestor is EqualsValueClauseSyntax && !limit)
+            {
+                return;
+            }
+
+            if (ancestor is MemberDeclarationSyntax or AnonymousFunctionExpressionSyntax)
+            {
+                break;
+            }
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(NamedLiteral, literal.GetLocation()));
+    }
+
+    private static bool IsComparison(SyntaxKind kind) => kind is SyntaxKind.LessThanExpression
+        or SyntaxKind.LessThanOrEqualExpression or SyntaxKind.GreaterThanExpression
+        or SyntaxKind.GreaterThanOrEqualExpression or SyntaxKind.EqualsExpression or SyntaxKind.NotEqualsExpression;
+
+    private static void CheckSectionName(OperationAnalysisContext context)
+    {
+        var call = (IInvocationOperation)context.Operation;
+        var method = call.TargetMethod;
+        if (method.Name is not ("GetSection" or "GetRequiredSection" or "BindConfiguration" or "GetValue"))
+        {
+            return;
+        }
+
+        if (method.ContainingNamespace.ToDisplayString() is not ("Microsoft.Extensions.Configuration"
+            or "Microsoft.Extensions.DependencyInjection"))
+        {
+            return;
+        }
+
+        foreach (var argument in call.Arguments)
+        {
+            if ((method.Name != "GetValue" || argument.Parameter?.Name == "key")
+                && argument.Value is ILiteralOperation { ConstantValue.Value: string } literal)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(NamedLiteral, literal.Syntax.GetLocation()));
+            }
+        }
+    }
+
+    private static void CheckSettingKey(SyntaxNodeAnalysisContext context)
+    {
+        var access = (ElementAccessExpressionSyntax)context.Node;
+        var symbol = context.SemanticModel.GetSymbolInfo(access).Symbol;
+        if (symbol?.ContainingNamespace.ToDisplayString() == "Microsoft.Extensions.Configuration"
+            && access.ArgumentList.Arguments.FirstOrDefault()?.Expression is LiteralExpressionSyntax literal)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(NamedLiteral, literal.GetLocation()));
+        }
+    }
+
+    private static DiagnosticDescriptor Rule(string id, string title, string message) =>
+        new(id, title, message, "Repository", DiagnosticSeverity.Error, isEnabledByDefault: true);
+
+    private const int DEFAULT_WIDTH = 120;
+    internal static readonly DiagnosticDescriptor LineLength = Rule("SV010", "Wrap long C# lines",
+        "Wrap this line to fit the configured limit of {0} characters");
+    internal static readonly DiagnosticDescriptor InterfaceService = Rule("SV009", "Use an interface for services",
+        "Register and resolve an interface instead of '{0}'");
+    internal static readonly DiagnosticDescriptor SingleType = Rule("SV008", "Declare one type per file",
+        "Move '{0}' into a separate file");
+    internal static readonly DiagnosticDescriptor Summary = Rule("SV001", "Document the declaration",
+        "Add a meaningful summary or inherit an existing contract for '{0}'");
+    internal static readonly DiagnosticDescriptor Parameters = Rule("SV002", "Document each parameter",
+        "Add one nonempty param element for '{0}' using its declared name");
+    internal static readonly DiagnosticDescriptor Layout = Rule("SV003", "Align and wrap XML documentation",
+        "Align XML comments, respect max_line_length and place multiline element tags on separate lines");
+    internal static readonly DiagnosticDescriptor Configuration = Rule("SV004", "Bind configuration at composition",
+        "Use composition for configuration and options resolution, require IOptions<T> and validate at startup");
+    internal static readonly DiagnosticDescriptor Logger = Rule("SV005", "Require a configured logger",
+        "Use a required logger, guard it with ArgumentNullException.ThrowIfNull before work, and avoid null loggers");
+    internal static readonly DiagnosticDescriptor MemberOrder = Rule("SV006", "Place fields last",
+        "Place constructors, methods and properties before fields and constants");
+    internal static readonly DiagnosticDescriptor NamedLiteral = Rule("SV007", "Name a behavioral literal",
+        "Give this literal a name describing its role");
+}
