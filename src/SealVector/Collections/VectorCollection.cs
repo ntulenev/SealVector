@@ -80,14 +80,21 @@ public sealed class VectorCollection
     /// <param name="text">Label to embed.</param>
     /// <param name="metadata">Optional attributes.</param>
     /// <param name="token">Cancels embedding.</param>
-    public async Task<int> UpsertAsync(IEmbeddingProvider provider, string id, string text,
+    public Task<int> UpsertAsync(IEmbeddingProvider provider, string id, string text,
         IReadOnlyDictionary<string, string>? metadata = null, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(provider);
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        var batch = await provider.GenerateAsync(Spec.Space, text, token);
-        UpsertVector(new VectorRecord(id, text, batch.Vectors.Single(), metadata));
-        return batch.InputTokens;
+        return UpsertBatchAsync(provider, [new VectorInput(new RecordId(id), text, metadata)], token);
+    }
+
+    /// <summary>Validates an import, embeds only missing vectors and commits all rows together.</summary>
+    /// <param name="provider">Vectorizer for text-only inputs.</param>
+    /// <param name="inputs">Nonempty batch in write order.</param>
+    /// <param name="token">Cancels outstanding embedding work.</param>
+    public Task<int> UpsertBatchAsync(IEmbeddingProvider provider, IEnumerable<VectorInput> inputs,
+        CancellationToken token = default)
+    {
+        return VectorImport.ApplyAsync(this, provider, inputs, token);
     }
 
     /// <summary>Removes an existing record and reports whether it existed.</summary>
@@ -114,8 +121,13 @@ public sealed class VectorCollection
     {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(topK);
+        ArgumentException.ThrowIfNullOrWhiteSpace(query);
+        token.ThrowIfCancellationRequested();
+        var attributes = filter?.ToImmutableDictionary(StringComparer.Ordinal);
         var batch = await provider.GenerateAsync(Spec.Space, query, token);
-        return (SearchVector(batch.Vectors.Single(), topK, filter), batch.InputTokens);
+        token.ThrowIfCancellationRequested();
+        batch.Validate(Spec.Space, 1);
+        return (SearchVector(batch.Vectors[0], topK, attributes), batch.InputTokens);
     }
 
     /// <summary>Builds or rebuilds derived search data from current records.</summary>

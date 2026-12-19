@@ -1,0 +1,89 @@
+using System.Net;
+
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+
+using Playground;
+
+using SealVector.Client;
+
+namespace SealVector.Tests;
+
+public sealed class ImportTests
+{
+    [Fact]
+    public async Task ValidatesTheWholeRequestBeforeContactingAProviderAsync()
+    {
+        var provider = new StubProvider();
+        await using var app = new WebApplicationFactory<PlaygroundHost>();
+        await using var custom = app.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            services.AddSingleton<IEmbeddingProvider>(provider)));
+        using var http = custom.CreateClient();
+        var client = new VectorClient(http);
+        await client.CreateAsync("clubs", new CollectionSpec(new("test", 2)));
+        var bad = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            client.UpsertAsync("clubs", [new("a", "United"), new("b", "City", Vector: [0])]));
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+        var invalid = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            client.SearchAsync("clubs", new("Leeds", Probes: 0)));
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.Null(provider.Last);
+        Assert.Equal(0, (await client.ListAsync()).Single(c => c.Name == "clubs").Count);
+        var tokens = await client.UpsertAsync("clubs",
+            [new("a", "Leeds"), new("b", "City", Vector: [0, 1]), new("c", "United")]);
+        Assert.Equal(3, tokens);
+        Assert.Equal(["Leeds", "United"], provider.Inputs);
+        var first = await client.GetAsync("clubs", "a");
+        var second = await client.GetAsync("clubs", "b");
+        var third = await client.GetAsync("clubs", "c");
+        Assert.Equal([1f, 5f], Assert.IsType<float[]>(first.Vector));
+        Assert.Equal([0f, 1f], Assert.IsType<float[]>(second.Vector));
+        Assert.Equal([1f, 6f], Assert.IsType<float[]>(third.Vector));
+    }
+
+    [Fact]
+    public async Task CapturedLabelsStayLocalAndPositionsArePreservedAsync()
+    {
+        var hosted = new StubProvider();
+        var local = new StubProvider();
+        var space = new VectorSpace("text-embedding-3-small", 256);
+        var router = new SportsProvider(local, new SportsSeed(), hosted);
+        var batch = await router.GenerateBatchAsync(space, ["Man Utd", "York", "Leeds United", "Spurs"], default);
+        Assert.Equal(["York", "Spurs"], hosted.Inputs);
+        Assert.Null(local.Last);
+        Assert.Equal(4, batch.Vectors[1][^1]);
+        Assert.Equal(5, batch.Vectors[3][^1]);
+        Assert.NotEqual(batch.Vectors[0], batch.Vectors[2]);
+        var cached = batch.Vectors[0][0];
+        batch.Vectors[0][0] = 100;
+        var replay = await router.GenerateBatchAsync(space, ["Man Utd"], default);
+        Assert.Equal(cached, replay.Vectors[0][0]);
+        Assert.Equal(0, replay.InputTokens);
+    }
+
+    [Fact]
+    public async Task InvalidProviderResultsDoNotCommitEvenExplicitVectorsAsync()
+    {
+        var teams = new VectorCollection(new(new("test", 2)));
+        var provider = new StubProvider { Response = new EmbeddingBatch([], 0) };
+        VectorInput[] rows = [new(new("a"), "United"), new(new("b"), "City", vector: [1, 0])];
+        await Assert.ThrowsAsync<InvalidDataException>(() => teams.UpsertBatchAsync(provider, rows));
+        Assert.Empty(teams.Snapshot());
+    }
+
+    [Fact]
+    public async Task SuppliedCoordinatesAndAttributesAreFrozenAtInputAsync()
+    {
+        var teams = new VectorCollection(new(new("test", 2)));
+        float[] vector = [1, 0];
+        var metadata = new Dictionary<string, string> { ["age"] = "Senior" };
+        var input = new VectorInput(new("mun"), "United", metadata, vector);
+        metadata.Clear();
+        vector[0] = 0;
+        var provider = new StubProvider();
+        Assert.Equal(0, await teams.UpsertBatchAsync(provider, [input]));
+        Assert.Null(provider.Last);
+        Assert.Equal("Senior", teams.Get("mun")!.Metadata["age"]);
+        Assert.Equal(1, teams.Get("mun")!.Vector[0]);
+    }
+}

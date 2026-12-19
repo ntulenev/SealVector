@@ -7,9 +7,10 @@ using SealVector.Client;
 namespace Playground;
 
 /// <summary>Loads the bundled sports fixtures without external requests.</summary>
-internal static class SportsSeed
+internal sealed class SportsSeed : ISportsFixtures
 {
-    internal static IVectorDatabase Create()
+    /// <inheritdoc/>
+    public IVectorDatabase Create()
     {
         const string CORPUS = "corpus.json";
         var db = new VectorDatabase();
@@ -32,10 +33,28 @@ internal static class SportsSeed
         const string BATCH = "teams.gz";
         using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, BATCH));
         using var gz = new GZipStream(stream, CompressionMode.Decompress);
-        return JsonSerializer.Deserialize<Captured>(gz, JsonSerializerOptions.Web)!;
+        var data = JsonSerializer.Deserialize<Captured>(gz, JsonSerializerOptions.Web)
+            ?? throw new InvalidDataException("Missing captured vectors.");
+        data.Batch.Validate(data.Space, data.Labels.Length);
+        return data;
     }
 
-    internal static readonly Captured Data = Read();
-    internal static readonly IReadOnlyDictionary<string, float[]> Vectors = Data.Labels.Zip(Data.Batch.Vectors)
+    /// <inheritdoc/>
+    public IReadOnlyList<string> Labels => Array.AsReadOnly(Data.Labels);
+
+    /// <inheritdoc/>
+    public bool TryCopy(VectorSpace space, string label, out float[] vector)
+    {
+        if (space == Data.Space && Vectors.TryGetValue(label, out var saved))
+        {
+            vector = saved.ToArray();
+            return true;
+        }
+        vector = [];
+        return false;
+    }
+
+    private static readonly Captured Data = Read();
+    private static readonly IReadOnlyDictionary<string, float[]> Vectors = Data.Labels.Zip(Data.Batch.Vectors)
         .ToDictionary(x => x.First, x => x.Second, StringComparer.OrdinalIgnoreCase);
 }

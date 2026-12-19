@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Options;
-
 using SealVector;
 using SealVector.Embeddings;
 
@@ -20,10 +18,18 @@ internal static class Composition
             .ValidateOnStart();
         services.AddHttpClient();
         services.AddSingleton<IEmbeddingDecoder, EmbeddingDecoder>();
-        services.AddSingleton<IEmbeddingProvider>(sp => new SportsProvider(
-            new OpenAiProvider(sp.GetRequiredService<IHttpClientFactory>(),
-                sp.GetRequiredService<IOptions<OpenAiOptions>>(),
-                sp.GetRequiredService<IEmbeddingDecoder>())));
-        services.AddSingleton<IVectorDatabase>(_ => SportsSeed.Create());
+        services.AddKeyedSingleton<IEmbeddingProvider, TrigramProvider>(TrigramProvider.MODEL);
+        if (enabled)
+        {
+            services.AddKeyedSingleton<IEmbeddingProvider, OpenAiProvider>(SportsProvider.HOSTED);
+        }
+        else
+        {
+            services.AddKeyedSingleton<IEmbeddingProvider, OfflineProvider>(SportsProvider.HOSTED);
+        }
+        services.AddSingleton<IEmbeddingProvider, SportsProvider>();
+        services.AddSingleton<ISearchService, SearchService>();
+        services.AddSingleton<ISportsFixtures, SportsSeed>();
+        services.AddSingleton<IVectorDatabase>(sp => sp.GetRequiredService<ISportsFixtures>().Create());
     }
 }

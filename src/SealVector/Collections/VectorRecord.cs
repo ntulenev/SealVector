@@ -17,14 +17,28 @@ public sealed class VectorRecord
         ArgumentNullException.ThrowIfNull(text);
         Text = text;
         Vector = ImmutableArray.Create(vector);
-        Metadata = metadata?.ToImmutableDictionary(StringComparer.Ordinal) ?? ImmutableDictionary<string, string>.Empty;
-        if (Metadata.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null))
+        Metadata = CopyMetadata(metadata);
+    }
+
+    internal VectorRecord(VectorInput row, ImmutableArray<float> vector)
+    {
+        Key = row.Id;
+        Text = row.Text;
+        Vector = vector;
+        Metadata = row.Metadata;
+    }
+
+    internal static ImmutableDictionary<string, string> CopyMetadata(IReadOnlyDictionary<string, string>? metadata)
+    {
+        var copy = metadata?.ToImmutableDictionary(StringComparer.Ordinal) ?? ImmutableDictionary<string, string>.Empty;
+        if (copy.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null))
         {
             throw new ArgumentException("Metadata requires named attributes with string values.");
         }
+        return copy;
     }
 
-    /// <summary>Gets the collection key.</summary>
+    /// <summary>Gets the document key.</summary>
     public string Id => Key.Value;
 
     internal RecordId Key { get; }

@@ -3,6 +3,7 @@
     <CompositionType>Playground.Hosting.Composition</CompositionType>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="SealVector.Tests" />
     <Content Include="../Sports/corpus.json" Link="corpus.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../Sports/replay/text-embedding-3-small-256.json.gz" Link="teams.gz"
              CopyToOutputDirectory="PreserveNewest" />
