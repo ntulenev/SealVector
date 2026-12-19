@@ -54,7 +54,8 @@ internal static class CollectionRoutes
         CancellationToken token)
     {
         var query = new VectorQuery(request.Text, request.Vector, request.TopK, request.Filter,
-            request.Probes, request.EfSearch) { Hybrid = request.Hybrid };
+            request.Probes, request.EfSearch)
+        { Hybrid = request.Hybrid };
         var result = await service.SearchAsync(new CollectionName(name), query, token);
         return new SearchResponse(result.Hits.ToArray(), result.Embedding.TotalMilliseconds,
             result.Search.TotalMilliseconds, result.Tokens);
