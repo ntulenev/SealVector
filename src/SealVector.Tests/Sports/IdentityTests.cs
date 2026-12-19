@@ -22,9 +22,9 @@ public sealed class IdentityTests
     [Fact]
     public void SubstitutionAndInsertionUseNormalizedLabelLength()
     {
-        Assert.Equal(0.75, IdentityRules.Lexical("York", "Cork"));
-        Assert.Equal(0.8, IdentityRules.Lexical("Leds", "Leeds"), 6);
-        Assert.Equal(0, IdentityRules.Lexical("...", "York"));
+        Assert.Equal(0.75, HybridRanking.Lexical("York", "Cork"));
+        Assert.Equal(0.8, HybridRanking.Lexical("Leds", "Leeds"), 6);
+        Assert.Equal(0, HybridRanking.Lexical("...", "York"));
     }
 
     [Fact]
@@ -33,8 +33,8 @@ public sealed class IdentityTests
         var squad = new Squad("Football", "England", "Men", "Senior");
         var target = new Hit("mun", "---", squad.Attributes(), 1);
         Assert.Null(IdentityRules.Confirm(new TeamLabel("?!", squad), [target]));
-        Assert.Equal(0, IdentityRules.Lexical("?!", "---"));
-        Assert.Equal(0, IdentityRules.Lexical("Arsenal", "---"));
+        Assert.Equal(0, HybridRanking.Lexical("?!", "---"));
+        Assert.Equal(0, HybridRanking.Lexical("Arsenal", "---"));
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class IdentityTests
         Assert.Null(IdentityRules.Confirm(source with { Squad = source.Squad with { Sport = null } }, [target]));
         Assert.Null(IdentityRules.Confirm(source, [target with { Metadata = attributes.SetItem("age", "U19") }]));
         Assert.Null(IdentityRules.Confirm(source, [target with { Metadata = attributes.SetItem("gender", "Women") }]));
-        Assert.Equal(1, IdentityRules.Lexical("Man. Utd", "man utd"));
-        Assert.Equal(0.8, IdentityRules.Lexical("Leeds", "Leds"), 6);
+        Assert.Equal(1, HybridRanking.Lexical("Man. Utd", "man utd"));
+        Assert.Equal(0.8, HybridRanking.Lexical("Leeds", "Leds"), 6);
     }
 }

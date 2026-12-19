@@ -24,30 +24,6 @@ internal static class IdentityRules
         return matches.Length == 1 ? new TeamId(matches[0].Id) : null;
     }
 
-    internal static double Lexical(string a, string b)
-    {
-        a = Normalize(a);
-        b = Normalize(b);
-        if (a.Length == 0 || b.Length == 0)
-        {
-            return 0;
-        }
-        var costs = Enumerable.Range(0, b.Length + 1).ToArray();
-        for (var i = 1; i <= a.Length; i++)
-        {
-            var diagonal = costs[0];
-            costs[0] = i;
-            for (var j = 1; j <= b.Length; j++)
-            {
-                var old = costs[j];
-                var substitution = diagonal + (a[i - 1] == b[j - 1] ? 0 : 1);
-                costs[j] = Math.Min(substitution, 1 + Math.Min(old, costs[j - 1]));
-                diagonal = old;
-            }
-        }
-        return 1 - costs[^1] / (double)Math.Max(a.Length, b.Length);
-    }
-
     private static readonly Dictionary<string, TeamId> _confirmed = new(StringComparer.Ordinal)
     {
         ["MANUTD"] = new("mun"),

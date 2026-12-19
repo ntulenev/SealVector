@@ -95,7 +95,7 @@ internal static class Evaluation
 
     private static Hit[][] Rerank(IReadOnlyList<Example> cases, Hit[][] rankings, bool hybrid) =>
         cases.Zip(rankings).Select(pair => pair.Second.OrderByDescending(h =>
-            IdentityRules.Lexical(pair.First.Text, h.Text) + (hybrid ? h.Score : 0))
+            HybridRanking.Lexical(pair.First.Text, h.Text) + (hybrid ? h.Score : 0))
             .ThenBy(h => h.Id, StringComparer.Ordinal).ToArray()).ToArray();
 
     internal const int K = 5;

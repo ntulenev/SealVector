@@ -36,6 +36,9 @@ public sealed class VectorQuery
         EfSearch = efSearch;
     }
 
+    /// <summary>Enables lexical reranking for text queries with at most 100 results.</summary>
+    public bool Hybrid { get; init; }
+
     /// <summary>Gets the query text.</summary>
     public string? Text { get; }
 
