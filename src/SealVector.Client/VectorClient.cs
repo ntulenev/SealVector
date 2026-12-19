@@ -1,4 +1,8 @@
+using System.Collections.Immutable;
 using System.Net.Http.Json;
+
+using SealVector.Transport;
+using SealVector.Transport.Wire;
 
 namespace SealVector.Client;
 
@@ -25,8 +29,12 @@ public sealed class VectorClient
     /// <param name="token">
     /// Cancels the request.
     /// </param>
-    public async Task<CollectionInfo[]> ListAsync(CancellationToken token = default) =>
-        await _http.GetFromJsonAsync<CollectionInfo[]>(ROOT, token) ?? throw new InvalidDataException();
+    public async Task<CollectionInfo[]> ListAsync(CancellationToken token = default)
+    {
+        var rows = await _http.GetFromJsonAsync<CollectionResponse[]>(ROOT, token) ?? throw new InvalidDataException();
+        return rows.Select(row => new CollectionInfo(row.Name, CollectionMapping.ToSpec(row.Spec), row.Count))
+            .ToArray();
+    }
 
     /// <summary>
     /// Creates a collection.
@@ -42,7 +50,8 @@ public sealed class VectorClient
     /// </param>
     public async Task CreateAsync(string name, CollectionSpec spec, CancellationToken token = default)
     {
-        using var response = await _http.PutAsJsonAsync(PathFor(new CollectionName(name)), spec, token);
+        var path = PathFor(new CollectionName(name));
+        using var response = await _http.PutAsJsonAsync(path, CollectionMapping.ToWire(spec), token);
         response.EnsureSuccessStatusCode();
     }
 
@@ -97,7 +106,15 @@ public sealed class VectorClient
     {
         using var response = await _http.PostAsJsonAsync($"{PathFor(new CollectionName(name))}/search", query, token);
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<SearchResponse>(token) ?? throw new InvalidDataException();
+        var result = await response.Content.ReadFromJsonAsync<RankingResponse>(token)
+            ?? throw new InvalidDataException();
+        return new SearchResponse(result.Hits.Select(ToHit).ToArray(), result.EmbeddingMs, result.SearchMs,
+            result.Tokens)
+        {
+            CacheHit = result.CacheHit,
+            Explanation = result.Explanation is { } trace
+                ? new SearchExplanation([.. trace.Query], trace.VectorMs, trace.HybridMs) : null
+        };
     }
 
     /// <summary>
@@ -132,6 +149,13 @@ public sealed class VectorClient
         using var response = await _http.DeleteAsync(PathFor(new CollectionName(name)), token);
         response.EnsureSuccessStatusCode();
     }
+
+    private static Hit ToHit(HitResponse hit) =>
+        new(hit.Id, hit.Text, hit.Metadata.ToImmutableDictionary(StringComparer.Ordinal), hit.Score)
+        {
+            Hybrid = hit.Hybrid is { } evidence
+                ? new HybridEvidence(evidence.Vector, evidence.Lexical, evidence.Combined) : null
+        };
 
     private static string PathFor(CollectionName name) => $"{ROOT}/{name.Value}";
 

@@ -1,4 +1,4 @@
-namespace Playground.Routing.Transport;
+namespace SealVector.Transport.Wire;
 
 /// <summary>
 /// A collection listed by the catalog endpoint.

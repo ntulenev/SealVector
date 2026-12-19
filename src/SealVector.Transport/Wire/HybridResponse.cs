@@ -1,4 +1,4 @@
-namespace Playground.Routing.Transport;
+namespace SealVector.Transport.Wire;
 
 /// <summary>
 /// Ranking components for a hybrid hit.

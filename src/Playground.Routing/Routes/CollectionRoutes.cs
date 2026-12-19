@@ -1,7 +1,8 @@
-using Playground.Routing.Transport;
-
 using SealVector;
 using SealVector.Client;
+using SealVector.Transport;
+using SealVector.Transport.Wire;
+
 namespace Playground.Routing;
 
 /// <summary>
@@ -21,11 +22,7 @@ internal static class CollectionRoutes
         api.MapGet("/", (ICollectionService service) => service.List().Select(ToResponse));
         api.MapPut("/{name}", (string name, CollectionDto request, ICollectionService service) =>
         {
-            ArgumentNullException.ThrowIfNull(request.Space);
-            var space = new VectorSpace(request.Space.Model, request.Space.Dimensions);
-            var spec = new CollectionSpec(space, (DistanceMetric)request.Metric, (IndexType)request.Index,
-                request.Clusters, request.NProbe, request.M, request.EfConstruction, request.EfSearch);
-            service.Create(new CollectionName(name), spec);
+            service.Create(new CollectionName(name), CollectionMapping.ToSpec(request));
             return Results.NoContent();
         });
         api.MapDelete("/{name}", (string name, ICollectionService service) =>
@@ -41,11 +38,6 @@ internal static class CollectionRoutes
         api.MapAnalysis();
     }
 
-    private static CollectionResponse ToResponse(CollectionSummary collection)
-    {
-        var spec = collection.Spec;
-        var space = new SpaceDto(spec.Space.Model, spec.Space.Dimensions);
-        return new CollectionResponse(collection.Name.Value, new CollectionDto(space, (int)spec.Metric,
-            (int)spec.Index, spec.Clusters, spec.NProbe, spec.M, spec.EfConstruction, spec.EfSearch), collection.Count);
-    }
+    private static CollectionResponse ToResponse(CollectionSummary collection) =>
+        new(collection.Name.Value, CollectionMapping.ToWire(collection.Spec), collection.Count);
 }

@@ -1,4 +1,4 @@
-namespace Playground.Routing.Transport;
+namespace SealVector.Transport.Wire;
 
 /// <summary>
 /// Embedding space in a collection request or response.

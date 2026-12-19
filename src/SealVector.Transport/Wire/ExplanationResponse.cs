@@ -1,4 +1,4 @@
-namespace Playground.Routing.Transport;
+namespace SealVector.Transport.Wire;
 
 /// <summary>
 /// Query coordinates and timing details for the score inspector.

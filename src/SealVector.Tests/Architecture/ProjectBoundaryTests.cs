@@ -78,8 +78,12 @@ public sealed class ProjectBoundaryTests
     [Fact]
     public void HttpPayloadsContainOnlyTransportAndFrameworkTypes()
     {
-        var payloads = Assembly.Load(ROUTES).GetTypes().Where(t => t.Namespace == "Playground.Routing.Transport");
-        Assert.NotEmpty(payloads);
+        var server = Assembly.Load(ROUTES).GetTypes().Where(t => t.Namespace == "Playground.Routing.Transport");
+        var shared = Assembly.Load(TRANSPORT).GetTypes().Where(t => t.Namespace == "SealVector.Transport.Wire");
+        Assert.NotEmpty(server);
+        Assert.NotEmpty(shared);
+        var payloads = server.Concat(shared).Concat([typeof(Client.Document), typeof(Client.SearchRequest),
+            typeof(Client.EmbeddingInfo)]).ToHashSet();
         foreach (var payload in payloads)
         {
             foreach (var property in payload.GetProperties())
@@ -88,10 +92,14 @@ public sealed class ProjectBoundaryTests
             }
         }
 
-        static void Check(Type type)
+        void Check(Type type)
         {
-            Assert.True(type.Assembly.GetName().Name == ROUTES || type.Namespace!.StartsWith("System",
-                StringComparison.Ordinal), type.FullName);
+            if (type.HasElementType)
+            {
+                Check(type.GetElementType()!);
+                return;
+            }
+            Assert.True(payloads.Contains(type) || type.Assembly == typeof(string).Assembly, type.FullName);
             foreach (var argument in type.GetGenericArguments())
             {
                 Check(argument);
