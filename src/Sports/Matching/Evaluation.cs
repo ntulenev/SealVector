@@ -121,5 +121,5 @@ internal static class Evaluation
             HybridRanking.Lexical(pair.First.Text, h.Text) + (hybrid ? h.Score : 0))
             .ThenBy(h => h.Id, StringComparer.Ordinal).ToArray()).ToArray();
 
-    internal const int K = 5;
+    internal const int K = Review.SHORTLIST;
 }

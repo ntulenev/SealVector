@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/search.css">
   <link rel="stylesheet" href="/explain.css">
+  <link rel="stylesheet" href="/resolution.css">
 </head>
 <body>
 <header>
@@ -17,6 +18,7 @@
     <a class="brand" href="#search"><img src="/mark.svg" width="56" height="45" alt=""><span>Seal<span>Vector</span></span></a>
     <nav aria-label="Workspace">
       <a href="#search" data-icon="search">Search</a>
+      <a href="#resolution" data-icon="teams">Resolution</a>
       <a href="#collections" data-icon="database">Collections</a>
       <a href="#explorer" data-icon="orbit">Vector explorer</a>
       <a href="#benchmarks" data-icon="chart">Benchmarks</a>
@@ -104,6 +106,28 @@
       <span id="spec" data-icon="layers"></span>
       <span id="metric"></span>
     </div>
+  </section>
+  <section id="resolution" hidden>
+    <form class="panel" id="feed">
+      <div class="summary">
+        <h2>Incoming team</h2>
+        <label>Example <select id="example">
+          <option>Registered alias</option><option>Ambiguous name</option><option>Spelling error</option>
+          <option>Translated name</option><option>Women’s team</option>
+        </select></label>
+      </div>
+      <div class="feed-fields">
+        <label>Provider label<input id="incoming" name="text" list="feed-labels" required maxlength="256"></label>
+        <datalist id="feed-labels"></datalist>
+        <label>Sport<select name="sport"></select></label>
+        <label>Country<select name="country"></select></label>
+        <label>Gender<select name="gender"></select></label>
+        <label>Age group<select name="age"></select></label>
+        <button class="primary">Resolve team</button>
+      </div>
+      <p id="feed-note"></p>
+    </form>
+    <div id="resolution-result" aria-live="polite"></div>
   </section>
   <section id="collections" hidden>
     <form class="panel form" id="create">

@@ -333,11 +333,11 @@ Unrelated live queries can wait behind a slow request. Failed responses are neve
 the hosted provider directly. Neither path needs a chat completion to compute similarity.
 
 The Sports experiment adds a separate, optional identity check. A high score alone could link
-a youth squad to the senior side. [IdentityRules](src/Sports/Matching/IdentityRules.cs) checks
+a youth squad to the senior side. [IdentityRules](src/SealVector.Resolution/Matching/IdentityRules.cs) checks
 sport, country, age and gender and looks for a unique exact name or confirmed alias.
-When `--review` is enabled and a case is unresolved, [Review](src/Sports/Matching/Review.cs)
+When `--review` is enabled and a case is unresolved, [Review](src/SealVector.Resolution/Matching/Review.cs)
 passes compatible candidates from the top five to
-[ChatTeamReviewer](src/Sports/Adapters/ChatTeamReviewer.cs) through `ITeamReviewer`.
+[ChatTeamReviewer](src/SealVector.Resolution/Adapters/ChatTeamReviewer.cs) through `ITeamReviewer`.
 The chat client sees the source label, attributes and shortlisted IDs and names. The expected
 answer stays in the evaluation code. Only an exact shortlisted ID is accepted. An empty
 shortlist skips the call, and `NONE` or any unexpected ID leaves the case unresolved.
@@ -382,6 +382,20 @@ Export is off by default. See the [signal list](docs/architecture.md#dependency-
 for the metric names and units.
 
 ## Playground screenshots
+
+### Resolve an incoming team
+
+Open **Resolution** and run **Man Utd**. Compare Manchester United with the U19 squad.
+Both labels score well, but only the senior side matches all four incoming attributes and
+the registered alias. Select **United** to try an ambiguous label. Inspect each candidate,
+then link one or keep the feed separate. Manual decisions last for this comparison only.
+
+The [resolution endpoint](docs/api.md#resolve-a-team) shares identity rules with the CLI.
+To allow paid chat review, set `OPENAI_API_KEY` and pass `--EnableReview=true` to the host.
+This is independent of live embeddings. **Request AI review** sends the label, squad and
+up to five eligible candidates to OpenAI. A model suggestion always needs operator review.
+
+![Checking the Man Utd alias against senior, youth and international teams](docs/resolution.png)
 
 ### Explain a result
 
@@ -453,7 +467,7 @@ API above keeps its string-based entry points. Both paths use the same aggregate
 
 The sports example also distinguishes `TeamId`, `ChampionshipId` and `PlayerId`.
 When the corpus loads, a player's team name must resolve to exactly one team.
-The [roster](src/Sports/Roster) keeps that team ID, so a player cannot accidentally become
+The [roster](src/SealVector.Resolution/Roster) keeps that team ID, so a player cannot accidentally become
 the target of a team identity match.
 
 ## Browse the solution
@@ -468,6 +482,7 @@ the target of a team identity match.
 | [SealVector.Embeddings](src/SealVector.Embeddings) | HTTP transport and indexed OpenAI response validation |
 | [SealVector.Client](src/SealVector.Client) | Typed SDK for the HTTP API |
 | [SealVector.Transport](src/SealVector.Transport) | Wire records shared by the SDK and server |
+| [Resolution](src/SealVector.Resolution) | Shared sports identities, conflict checks and optional chat review |
 | [Playground](src/Playground) | Minimal API, DI composition and browser modules |
 | [Sports](src/Sports) | Labeled corpus, replay, identity rules and optional AI reviewer |
 | [Benchmarks](src/Benchmarks) | BenchmarkDotNet scans and allocation diagnostics |

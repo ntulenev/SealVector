@@ -121,6 +121,8 @@ internal static class TeamSource
     Test-Rule Sports $read @('SV020') 'Matching'
     Test-Rule Sports $read @('SV020') 'Roster'
     Test-Rule Sports $read @() 'Storage'
+    Test-Rule SealVector.Resolution $read @('SV020') 'Matching'
+    Test-Rule SealVector.Resolution $read @() 'Adapters'
     Test-Rule SealVector.Logic ($read.Replace('System.IO.File.ReadAllText(path)',
         'new System.Net.Http.HttpClient().ToString()!')) @('SV020') 'Search'
 

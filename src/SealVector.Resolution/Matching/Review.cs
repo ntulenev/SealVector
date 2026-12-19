@@ -1,0 +1,40 @@
+using System.Collections.Immutable;
+
+using SealVector;
+
+namespace Sports;
+
+/// <summary>Evaluates a constrained second opinion over compatible shortlist entries only.</summary>
+internal static class Review
+{
+    internal static async Task<ReviewDecision> DecideAsync(ITeamReviewer reviewer, TeamLabel source,
+        IReadOnlyList<Hit> ranked, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(reviewer);
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(ranked);
+        token.ThrowIfCancellationRequested();
+        if (!source.Text.Any(char.IsLetterOrDigit))
+        {
+            return new ReviewDecision(null, false, 0, 0);
+        }
+        var confirmed = IdentityRules.Confirm(source, ranked);
+        if (confirmed is not null)
+        {
+            return new ReviewDecision(confirmed, false, 0, 0);
+        }
+        var shortlist = ranked.Take(SHORTLIST).Where(h => IdentityRules.Compatible(source, h)).ToImmutableArray();
+        if (shortlist.IsEmpty)
+        {
+            return new ReviewDecision(null, false, 0, 0);
+        }
+        var response = await reviewer.ReviewAsync(source, shortlist, token);
+        token.ThrowIfCancellationRequested();
+        return new ReviewDecision(AcceptedId(shortlist, response), true, response.InputTokens, response.OutputTokens);
+    }
+
+    internal static TeamId? AcceptedId(IReadOnlyList<Hit> candidates, ReviewAnswer response) =>
+        candidates.SingleOrDefault(h => h.Id == response.Id) is { } hit ? new TeamId(hit.Id) : null;
+
+    internal const int SHORTLIST = 5;
+}

@@ -83,6 +83,7 @@ public sealed class ProjectBoundaryTests
     private const string CORE = "SealVector";
     private const string TRANSPORT = "SealVector.Transport";
     private const string EMBEDDINGS = "SealVector.Embeddings";
+    private const string RESOLUTION = "SealVector.Resolution";
     private const string CLIENT = "SealVector.Client";
     private static readonly Dictionary<string, (string[] Projects, string[] Packages)> _boundaries = new()
     {
@@ -94,14 +95,15 @@ public sealed class ProjectBoundaryTests
         [TRANSPORT] = ([MODELS], []),
         [CLIENT] = ([CORE, MODELS, TRANSPORT], []),
         [EMBEDDINGS] = ([CORE, MODELS, PORTS], ["Microsoft.Extensions.Http", "Microsoft.Extensions.Options"]),
-        ["Playground"] = ([CORE, MODELS, PORTS, LOGIC, TRANSPORT, EMBEDDINGS],
+        [RESOLUTION] = ([MODELS, PORTS, EMBEDDINGS], ["Microsoft.Extensions.AI.OpenAI"]),
+        ["Playground"] = ([CORE, MODELS, PORTS, LOGIC, TRANSPORT, EMBEDDINGS, RESOLUTION],
             ["OpenTelemetry.Extensions.Hosting", "OpenTelemetry.Exporter.OpenTelemetryProtocol"]),
-        ["Sports"] = ([MODELS, PORTS, EMBEDDINGS],
+        ["Sports"] = ([MODELS, PORTS, EMBEDDINGS, RESOLUTION],
             ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting"]),
         ["Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
         ["Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),
         ["SealVector.Tests"] = ([CORE, MODELS, PORTS, LOGIC, STORE, TRANSPORT, EMBEDDINGS, CLIENT,
-            "Playground", "Sports"],
+            "Playground", "Sports", RESOLUTION],
             ["coverlet.collector", "Microsoft.AspNetCore.Mvc.Testing", "Microsoft.NET.Test.Sdk",
                 "xunit", "xunit.runner.visualstudio"])
     };

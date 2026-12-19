@@ -5,6 +5,7 @@
   </Folder>
   <Folder Name="/Application/">
     <Project Path="SealVector.Logic/SealVector.Logic.csproj" />
+    <Project Path="SealVector.Resolution/SealVector.Resolution.csproj" />
     <Project Path="SealVector/SealVector.csproj" />
   </Folder>
   <Folder Name="/Adapters/">

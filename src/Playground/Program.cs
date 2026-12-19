@@ -8,4 +8,5 @@ app.Use(ApiErrors.HandleAsync);
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapCollections(openAiEnabled);
+app.MapResolution();
 app.Run();
