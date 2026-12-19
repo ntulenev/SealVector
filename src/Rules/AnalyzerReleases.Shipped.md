@@ -1,3 +1,21 @@
+## Release 1.1.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+SV011 | Repository | Error | Suffix asynchronous operations
+SV012 | Repository | Error | Guard required arguments
+SV013 | Repository | Error | Inject the service contract
+SV014 | Repository | Error | Narrow mutable collection contracts
+SV015 | Repository | Error | Name repeated JSON fields
+SV016 | Repository | Error | Reserve partial for generated declarations
+SV017 | Repository | Error | Use the registered service
+SV018 | Repository | Error | Keep infrastructure outside models
+SV019 | Repository | Error | Name diagnostic codes
+SV020 | Repository | Error | Keep I/O out of workflow code
+SV021 | Repository | Error | Cancel the underlying asynchronous read
+
 ## Release 0.1.0
 
 ### New Rules

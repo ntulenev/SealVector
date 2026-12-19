@@ -25,8 +25,12 @@ internal static class VectorImport
                 pending.Add(row.Text);
             }
         }
-        var batch = pending.Count == 0 ? new EmbeddingBatch([], 0)
-            : await provider.GenerateBatchAsync(spec.Space, pending, token);
+        var batch = pending.Count switch
+        {
+            0 => new EmbeddingBatch([], 0),
+            1 => await provider.GenerateAsync(spec.Space, pending[0], token),
+            _ => await provider.GenerateBatchAsync(spec.Space, pending, token)
+        };
         token.ThrowIfCancellationRequested();
         batch.Validate(spec.Space, pending.Count);
         var index = 0;
