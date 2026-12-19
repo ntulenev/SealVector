@@ -18,9 +18,15 @@ documentation, screenshots and commit messages. Use teams, championships and pla
 
 ## Where code belongs
 
-- Group related domain values, entities and rules by responsibility under `src/SealVector`.
-  Preserve namespaces and public contracts when reorganizing folders. Keep the engine independent
-  of hosts, SDKs and provider packages. Keep file access in `Storage`.
+- Group related entities, values and rules by responsibility under `src/SealVector.Models`.
+  Preserve namespaces and public contracts when reorganizing folders. The domain has no project
+  dependencies. Keep contracts in `SealVector.Abstractions` and workflows in `SealVector.Logic`.
+  Put snapshot file access and binary codecs in `SealVector.Persistence`. The `SealVector` facade
+  owns embedded entry points, the catalog and type forwards for earlier callers.
+- Use `VectorIndex` operations for record changes. Give application services `IIndexLookup`
+  unless they manage catalog membership. Keep distinct identifiers through every service and
+  storage boundary. Convert to text in adapters. Use the sports roster's typed keys for team,
+  championship and player identities. Add negative compiler probes for new ID pairs.
 - Check [ProjectBoundaryTests](src/SealVector.Tests/Architecture/ProjectBoundaryTests.cs) before
   adding a dependency. Update the dependency table, tests and rationale together when a boundary changes.
 - Parse external input once at the boundary. Use `CollectionName`, `RecordId` and `VectorSpace`

@@ -3,6 +3,8 @@
 Install SealVector for the embedded vector database, SealVector.Client for the HTTP SDK
 and SealVector.Embeddings for the optional OpenAI provider. Requires .NET 10.
 SealVector.Transport provides the shared wire contracts and is installed with the SDK.
+The embedded package brings SealVector.Models, SealVector.Abstractions, SealVector.Logic and
+SealVector.Persistence. Install SealVector to run the example below.
 
 ```csharp
 using SealVector;

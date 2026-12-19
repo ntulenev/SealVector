@@ -27,8 +27,14 @@ public sealed class VectorInput
 
     /// <summary>Creates a record using supplied coordinates or a copy of the generated vector.</summary>
     /// <param name="generated">Fallback coordinates for a text-only input.</param>
-    public VectorRecord Materialize(ReadOnlySpan<float> generated) =>
-        new(this, Vector ?? ImmutableArray.Create(generated));
+    public VectorRecord Materialize(ReadOnlySpan<float> generated = default)
+    {
+        if (Vector is null && generated.IsEmpty)
+        {
+            throw new ArgumentException("Text-only input requires generated coordinates.", nameof(generated));
+        }
+        return new VectorRecord(this, Vector ?? ImmutableArray.Create(generated));
+    }
 
     /// <summary>Gets the target key.</summary>
     public RecordId Id { get; }

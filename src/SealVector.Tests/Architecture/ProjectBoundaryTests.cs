@@ -62,6 +62,12 @@ public sealed class ProjectBoundaryTests
             var references = Assembly.Load(name).GetReferencedAssemblies().Select(reference => reference.Name!);
             foreach (var target in references.Where(_boundaries.ContainsKey))
             {
+                // Keep the facade transitively available to consumers compiled against 1.x.
+                // Neither the HTTP SDK nor the provider needs to call the facade itself.
+                if (name is CLIENT or EMBEDDINGS)
+                {
+                    Assert.NotEqual(CORE, target);
+                }
                 Assert.Contains(target, boundary.Projects);
             }
         }

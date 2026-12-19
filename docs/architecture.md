@@ -6,32 +6,71 @@ Both can run offline. The engine can run in a third application without either h
 
 ## Dependency map
 
-The table lists permitted direct runtime project references. The shared build imports also attach
-`Rules` as a private analyzer. [ProjectBoundaryTests](../src/SealVector.Tests/Architecture/ProjectBoundaryTests.cs)
-check the solution, project files, package allowlists and references in assemblies loaded by the tests.
+The solution groups projects by responsibility. The table uses short names for the
+`SealVector.*` libraries. [ProjectBoundaryTests](../src/SealVector.Tests/Architecture/ProjectBoundaryTests.cs)
+check project membership, package versions, allowed dependencies and compiled references.
+All production libraries keep their existing public namespaces.
 
-| Project | May reference | Owns |
+| Project | Direct project references | Owns |
 | --- | --- | --- |
-| SealVector | None | Collections, math, search, analysis, snapshots and provider contracts |
-| SealVector.Transport | SealVector | HTTP request and response records |
-| SealVector.Client | SealVector, Transport | HTTP paths, serialization and client calls |
-| SealVector.Embeddings | SealVector | OpenAI embedding requests and indexed response decoding |
-| Playground | SealVector, Transport, Embeddings | Web composition, routes, search coordination and UI |
-| Sports | SealVector, Embeddings | Sports rules, scoring, replay storage and optional review |
-| Benchmarks | SealVector | BenchmarkDotNet harness |
-| Rules | None | Compile-time checks |
-| SealVector.Tests | SealVector, Transport, Client, Embeddings, Playground, Sports | Offline tests and architecture checks |
+| Models | None | Collection aggregate, record identity, math, ranking policies and immutable inputs |
+| Abstractions | Models | Typed catalog, search, import, provider, analysis and snapshot contracts |
+| Logic | Models, Abstractions | Import, query execution and bounded analysis |
+| Persistence | Models, Abstractions | File generations, manifests, binary cache codecs |
+| Transport | Models | Wire records shared by server and SDK |
+| SealVector | Models, Abstractions, Logic, Persistence | Embedded API, in-memory catalog and type forwards |
+| Client | Models, Transport, SealVector¹ | Typed HTTP operations |
+| Embeddings | Models, Abstractions, SealVector¹ | OpenAI transport and indexed response decoding |
+| Playground | SealVector, Models, Abstractions, Logic, Transport, Embeddings | Web composition, routes, fixture adapters and UI |
+| Sports | SealVector, Models, Abstractions, Embeddings | Roster, competitions, matching, study and optional chat review |
+| Benchmarks | Models | BenchmarkDotNet harness |
+| Rules | None | Private compiler analyzer attached through shared build targets |
+| SealVector.Tests | All except Rules and Benchmarks | Unit, integration and architecture tests |
 
-Transport, Client and Embeddings refer to their respective SealVector packages.
-The engine and transport have no external package dependencies. The client and server both
-reference Transport. The version 1.1 SDK forwards `Document`, `CollectionInfo`, `SearchRequest`
-and `SearchResponse` to their new assembly for existing callers. Their namespace remains
-`SealVector.Client`. Deploy the new transport library with the client. NuGet resolves it transitively.
+¹ The SDK and embedding packages retain their original dependency on the embedded package.
+Existing applications can resolve types originally compiled against `SealVector.dll`. Tests reject compiled calls
+from either adapter into the facade. NuGet installs the additional assemblies transitively. Applications that copy
+individual DLLs must deploy the full resolved runtime set.
+
+## Aggregate and identity boundaries
+
+[VectorIndex](../src/SealVector.Models/Collections/VectorIndex.cs) is the aggregate root for one
+collection. It validates the schema at creation, checks incoming records against the metric and
+width, and changes records and derived indexes under the same lock. `VectorRecord` has an ordinal
+`RecordId` and immutable coordinates and metadata. Replacing a record leaves older snapshots valid.
+Indexes and adjacency lists stay private to the aggregate. The persistence assembly has internal
+access for restoring derived state on a new, unpublished index.
+
+The [catalog](../src/SealVector/Collections/VectorDatabase.cs) owns the lifetime of named indexes.
+`IVectorCatalog` allows creation, listing and removal. `IIndexLookup` grants lookup of an existing
+index, including its record operations. The Playground shares one catalog across those interfaces.
+A catalog listing captures the names and definitions directly, avoiding a second lookup after a
+concurrent removal. The embedded string-based API translates keys at entry. The typed path carries
+`CollectionName` and `RecordId` into the domain.
+
+```csharp
+IVectorCatalog catalog = new VectorDatabase();
+var name = new CollectionName("teams");
+var teams = catalog.Create(name, new CollectionSpec(new VectorSpace("sports", 2)));
+var key = new RecordId("mun");
+var input = new VectorInput(key, "Manchester United", vector: [1, 0]);
+teams.UpsertVector(input.Materialize());
+var saved = teams.Snapshot();
+teams.Delete(key);
+Console.WriteLine(saved.Single().Text); // Manchester United
+```
+
+The two hosts share the vector engine. Sports-specific identity stays in the Sports application.
+[CorpusFile](../src/Sports/Storage/CorpusFile.cs) resolves a player's team name to exactly one
+`TeamId` when reading the original JSON. [Corpus](../src/Sports/Roster/Corpus.cs) checks uniqueness,
+complete canonical squads and references. Players, teams and championships have distinct keys.
+An incomplete incoming `Squad` can still be ranked but cannot confirm a match. Only a
+`TeamLabel` enters matching or chat review. The expected `TeamId` stays in the evaluation case.
 
 ## How a team reaches the index
 
 1. [CollectionRoutes](../src/Playground/Routing/CollectionRoutes.cs) converts each wire document to
-   a `VectorInput`. The catalog validates the collection name. Record IDs compare ordinally.
+   a `VectorInput`. The route validates the collection name. Record IDs compare ordinally.
    The input takes a snapshot of coordinates and metadata before the first asynchronous call.
 2. [VectorImport](../src/SealVector.Logic/Collections/VectorImport.cs) validates the full batch against
    the collection's space and metric. Only rows without coordinates require embedding.
@@ -45,7 +84,7 @@ and `SearchResponse` to their new assembly for existing callers. Their namespace
 
 For example, import a captured `Man Utd`, a new team label and a player with explicit coordinates.
 Only the new label needs the hosted provider. An invalid player vector rejects the entire import
-before that request. [ImportTests](../src/SealVector.Tests/ImportTests.cs) exercise these cases.
+before that request. [ImportTests](../src/SealVector.Tests/Playground/ImportTests.cs) exercise these cases.
 
 [SearchService](../src/SealVector.Logic/Search/SearchService.cs) accepts a validated query and separates
 embedding time from index time. Explicit vector searches bypass embedding. The HTTP boundary maps
@@ -55,8 +94,11 @@ until the next mutation of their layer.
 
 ## Storage and replay
 
-[SnapshotStore](../src/SealVector/Storage/SnapshotStore.cs) owns the files and publishes the manifest
-last. Indexes encode their own derived structures through supplied binary readers and writers.
+[FileSnapshotStore](../src/SealVector.Persistence/Snapshots/FileSnapshotStore.cs) implements
+`ISnapshotStore` and publishes the manifest last. [IndexCache](../src/SealVector.Persistence/Snapshots/IndexCache.cs)
+converts graph layers and inverted lists to the original binary format. Indexes receive typed
+state and validate graph topology or partition membership before accepting it. The original
+`SnapshotStore.Save` and `Load` methods delegate to this adapter.
 See [the API guide](api.md) for the file format and recovery limits.
 
 The Sports host injects `ISportsStore`. A local cache takes precedence over bundled compressed
@@ -95,9 +137,9 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 | SV015 | Name repeated JSON fields and shared protocol values |
 | SV016 | Allow partial types with a generated companion |
 | SV017 | Construct registered services at composition or in factories |
-| SV018 | Keep direct infrastructure calls out of Transport and the engine outside Storage |
+| SV018 | Keep I/O and binary codecs out of the facade, Models, Abstractions and Transport |
 | SV019 | Name application diagnostic codes |
-| SV020 | Keep file, network, JSON and provider calls out of Sports/Matching and Playground/Search |
+| SV020 | Keep infrastructure calls out of Logic, sports domain folders and Playground/Search |
 | SV021 | Cancel a supported asynchronous text read directly |
 
 SV014 keeps the published array signatures for `IVectorDatabase.Names()`, `EmbeddingBatch.Vectors`,

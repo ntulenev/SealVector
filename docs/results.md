@@ -85,7 +85,7 @@ SIMD took about 40% of scalar elapsed time. Reading the mapped payload into the 
 buffer added a copy. Parallel SIMD was fastest in this specific throughput test but
 allocated memory and used multiple workers. The engine defaults to single-threaded SIMD.
 Treat these short-run means as directional. Repeat on the deployment hardware before
-selecting a parallel strategy. [Parity tests](../src/SealVector.Tests/SimdTests.cs)
+selecting a parallel strategy. [Parity tests](../src/SealVector.Tests/Search/SimdTests.cs)
 compare all three metrics at widths from 1 through 1,536, including non-aligned tails.
 
 ## 05–06 · Index and storage tradeoffs

@@ -76,7 +76,7 @@ above, the request body looks like this.
 ```
 
 Only the text goes into `input`. The ID and attributes stay local.
-[EmbeddingDecoder](src/SealVector.Embeddings/EmbeddingDecoder.cs) uses each response item's
+[EmbeddingDecoder](src/SealVector.Embeddings/Protocol/EmbeddingDecoder.cs) uses each response item's
 `index` to restore the original order, checks the coordinate count and values, and reads
 `usage.prompt_tokens`. A malformed response stops the import before any team is written.
 
@@ -197,11 +197,27 @@ The web catalog starts from the fixtures each time and keeps edits in memory.
 The embedded snapshot API provides explicit persistence. There is no authentication,
 write-ahead log, replication, or multi-user durability guarantee.
 
+## Domain boundaries
+
+A collection name and a record ID are different types. The typed catalog opens the `teams`
+collection with a `CollectionName`, and the index accepts a `RecordId` for one team. The embedded
+API above keeps its string-based entry points. Both paths use the same aggregate.
+[See the typed example](docs/architecture.md#aggregate-and-identity-boundaries).
+
+The sports example also distinguishes `TeamId`, `ChampionshipId` and `PlayerId`.
+When the corpus loads, a player's team name must resolve to exactly one team.
+The [roster](src/Sports/Roster) keeps that team ID, so a player cannot accidentally become
+the target of a team identity match.
+
 ## Browse the solution
 
 | Directory under [src](src) | Responsibility |
 | --- | --- |
-| [SealVector](src/SealVector) | Network-free collections, indexes, snapshots, math and evaluation |
+| [SealVector](src/SealVector) | Embedded API, catalog and compatibility with earlier 1.x clients |
+| [SealVector.Models](src/SealVector.Models) | Vector index aggregate, collection keys, scoring and ranking |
+| [SealVector.Abstractions](src/SealVector.Abstractions) | Typed application and storage interfaces |
+| [SealVector.Logic](src/SealVector.Logic) | Import, search and interactive analysis workflows |
+| [SealVector.Persistence](src/SealVector.Persistence) | File snapshots and IVF and HNSW cache codecs |
 | [SealVector.Embeddings](src/SealVector.Embeddings) | HTTP transport and indexed OpenAI response validation |
 | [SealVector.Client](src/SealVector.Client) | Typed SDK for the HTTP API |
 | [SealVector.Transport](src/SealVector.Transport) | Wire records shared by the SDK and server |

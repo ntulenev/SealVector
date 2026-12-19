@@ -1,15 +1,25 @@
 <Solution>
-  <Project Path="Rules/Rules.csproj" />
-  <Project Path="SealVector/SealVector.csproj" />
-  <Project Path="SealVector.Tests/SealVector.Tests.csproj" />
-  <Project Path="SealVector.Embeddings/SealVector.Embeddings.csproj" />
-  <Project Path="Sports/Sports.csproj" />
-  <Project Path="Playground/Playground.csproj" />
-  <Project Path="SealVector.Client/SealVector.Client.csproj" />
-  <Project Path="Benchmarks/Benchmarks.csproj" />
-  <Project Path="SealVector.Transport/SealVector.Transport.csproj" />
-  <Project Path="SealVector.Models/SealVector.Models.csproj" />
-  <Project Path="SealVector.Abstractions/SealVector.Abstractions.csproj" />
-  <Project Path="SealVector.Logic/SealVector.Logic.csproj" />
-  <Project Path="SealVector.Persistence/SealVector.Persistence.csproj" />
+  <Folder Name="/Domain/">
+    <Project Path="SealVector.Models/SealVector.Models.csproj" />
+    <Project Path="SealVector.Abstractions/SealVector.Abstractions.csproj" />
+  </Folder>
+  <Folder Name="/Application/">
+    <Project Path="SealVector.Logic/SealVector.Logic.csproj" />
+    <Project Path="SealVector/SealVector.csproj" />
+  </Folder>
+  <Folder Name="/Adapters/">
+    <Project Path="SealVector.Persistence/SealVector.Persistence.csproj" />
+    <Project Path="SealVector.Embeddings/SealVector.Embeddings.csproj" />
+    <Project Path="SealVector.Transport/SealVector.Transport.csproj" />
+    <Project Path="SealVector.Client/SealVector.Client.csproj" />
+  </Folder>
+  <Folder Name="/Hosts/">
+    <Project Path="Playground/Playground.csproj" />
+    <Project Path="Sports/Sports.csproj" />
+  </Folder>
+  <Folder Name="/Verification/">
+    <Project Path="SealVector.Tests/SealVector.Tests.csproj" />
+    <Project Path="Benchmarks/Benchmarks.csproj" />
+    <Project Path="Rules/Rules.csproj" />
+  </Folder>
 </Solution>
