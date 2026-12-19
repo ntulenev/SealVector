@@ -55,7 +55,10 @@ public sealed class SearchService : ISearchService
         {
             hits = HybridRanking.Rank(query.Text!, hits, collection.Spec.Metric, query.TopK, token);
         }
-        return new SearchResult([.. hits], embedding, Stopwatch.GetElapsedTime(start), batch?.InputTokens ?? 0);
+        return new SearchResult([.. hits], embedding, Stopwatch.GetElapsedTime(start), batch?.InputTokens ?? 0)
+        {
+            CacheHit = batch is { CacheHit: true }
+        };
     }
 
     private const int SHORTLIST_SIZE = 50;

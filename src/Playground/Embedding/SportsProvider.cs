@@ -60,7 +60,7 @@ internal sealed class SportsProvider : IEmbeddingProvider
         {
             result[positions[i]] = batch.Vectors[i];
         }
-        return new EmbeddingBatch(result, batch.InputTokens);
+        return new EmbeddingBatch(result, batch.InputTokens) { CacheHit = batch.CacheHit };
     }
 
     internal const string HOSTED = "hosted";

@@ -371,6 +371,14 @@ The web catalog starts from the fixtures each time and keeps edits in memory.
 The embedded snapshot API provides explicit persistence. There is no authentication,
 write-ahead log, replication, or multi-user durability guarantee.
 
+### Search telemetry
+
+Structured search logs report timings, tokens, cache hits and result counts.
+To export spans and metrics to a trusted OTLP collector, set
+`OTEL_EXPORTER_OTLP_ENDPOINT` and start the Playground with `--EnableTelemetry=true`.
+Export is off by default. See the [signal list](docs/architecture.md#dependency-injection-and-service-lifetimes)
+for the metric names and units.
+
 ## Playground screenshots
 
 ### Collections

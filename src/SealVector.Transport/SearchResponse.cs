@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace SealVector.Client;
 
 /// <summary>Ranked hits and separate timing measurements.</summary>
@@ -9,4 +11,9 @@ public sealed record SearchResponse(
     Hit[] Hits,
     double EmbeddingMs,
     double SearchMs,
-    int Tokens);
+    int Tokens)
+{
+    /// <summary>Gets whether the live query vector was served from memory.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CacheHit { get; init; }
+}

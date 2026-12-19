@@ -58,7 +58,10 @@ internal static class CollectionRoutes
         { Hybrid = request.Hybrid };
         var result = await service.SearchAsync(new CollectionName(name), query, token);
         return new SearchResponse(result.Hits.ToArray(), result.Embedding.TotalMilliseconds,
-            result.Search.TotalMilliseconds, result.Tokens);
+            result.Search.TotalMilliseconds, result.Tokens)
+        {
+            CacheHit = result.CacheHit
+        };
     }
 
     private const int MAX_WIDTH = 8192;

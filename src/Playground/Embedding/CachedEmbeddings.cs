@@ -48,7 +48,8 @@ internal sealed class CachedEmbeddings : IEmbeddingProvider, IDisposable
                     Remember((space, missing[i]), batch.Vectors[i]);
                 }
             }
-            return new EmbeddingBatch(texts.Select(label => resolved[label].ToArray()).ToArray(), tokens);
+            var ordered = texts.Select(label => resolved[label].ToArray()).ToArray();
+            return new EmbeddingBatch(ordered, tokens) { CacheHit = missing.Count == 0 };
         }
         finally
         {

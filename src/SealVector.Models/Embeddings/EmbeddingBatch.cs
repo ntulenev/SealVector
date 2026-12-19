@@ -5,6 +5,9 @@ namespace SealVector;
 /// <param name="InputTokens">Total prompt tokens charged for this batch.</param>
 public sealed record EmbeddingBatch(float[][] Vectors, int InputTokens)
 {
+    /// <summary>Gets whether the live provider reused every requested label from memory.</summary>
+    public bool CacheHit { get; init; }
+
     /// <summary>Rejects missing, nonfinite or incorrectly sized provider results.</summary>
     /// <param name="space">Requested vector space.</param>
     /// <param name="count">Number of submitted labels.</param>
