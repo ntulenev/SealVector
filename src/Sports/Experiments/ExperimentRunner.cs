@@ -59,7 +59,7 @@ internal sealed class ExperimentRunner : IExperimentRunner
             }
             if (space == ExperimentPlan.Primary && _reviewer is not null)
             {
-                await Review.RunAsync(_reviewer, corpus.Queries, teams, queries, token);
+                await Review.RunAsync(_reviewer, corpus.Queries, teams, queries, Console.Out, token);
             }
             token.ThrowIfCancellationRequested();
             Evaluation.ShowRankings(corpus.Queries, teams, queries);

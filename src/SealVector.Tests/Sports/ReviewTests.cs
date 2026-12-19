@@ -78,6 +78,43 @@ public sealed class ReviewTests
         Assert.Equal(new ReviewDecision(new TeamId("mun"), true, 0, 0), decision);
     }
 
+    [Fact]
+    public async Task ReviewReportsOnlySubmittedLabelsAndCountsAbstentionsAsync()
+    {
+        var answers = new Queue<string>(["mun", "NONE"]);
+        await using var container = Build(_ => answers.Dequeue());
+        var reviewer = container.GetRequiredService<ITeamReviewer>();
+        Example[] cases =
+        [
+            new(new("Man Utd", _squad), new("mun")),
+            new(new("Manchester Red", _squad), new("mun")),
+            new(new("Harbor", _squad), null)
+        ];
+        VectorRecord[] clubs = [new("mun", "Manchester United", [1, 0], _squad.Attributes())];
+        using var report = new StringWriter();
+        await Review.RunAsync(reviewer, cases, clubs, [[1, 0], [1, 0], [1, 0]], report, default);
+        Assert.DoesNotContain("Man Utd", report.ToString());
+        Assert.Contains("Manchester Red -> mun", report.ToString());
+        Assert.Contains("Harbor -> defer", report.ToString());
+        Assert.Contains("46 in, 4 out", report.ToString());
+        Assert.Contains("Rules with review: correct 2/2, deferred 1", report.ToString());
+    }
+
+    [Fact]
+    public async Task CancellationDuringReviewDiscardsTheAnswerAsync()
+    {
+        using var source = new CancellationTokenSource();
+        await using var container = Build(_ =>
+        {
+            source.Cancel();
+            return "mun";
+        });
+        var reviewer = container.GetRequiredService<ITeamReviewer>();
+        Hit[] ranking = [new("mun", "Manchester United", _squad.Attributes(), 1)];
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            Review.DecideAsync(reviewer, new("United FC", _squad), ranking, source.Token));
+    }
+
     private static ServiceProvider Build(Func<IReadOnlyList<ChatMessage>, string> reply, bool reportUsage = true)
     {
         var services = new ServiceCollection();

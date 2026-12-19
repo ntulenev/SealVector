@@ -20,7 +20,34 @@ public sealed class ProviderRequestTests
         var provider = container.GetRequiredService<IEmbeddingProvider>();
         var space = new VectorSpace(OpenAiOptions.SMALL, 256);
         await Assert.ThrowsAsync<ArgumentException>(() => provider.GenerateBatchAsync(space, [], default));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => provider.GenerateAsync(space, "Leeds", default));
+        var missing = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            provider.GenerateAsync(space, "Leeds", default));
+        Assert.Contains(OpenAiOptions.KEY, missing.Message);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            provider.GenerateAsync(space, "Leeds", new CancellationToken(true)));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => provider.GenerateBatchAsync(null!, ["Leeds"], default));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => provider.GenerateBatchAsync(space, null!, default));
+        var mixed = await Assert.ThrowsAsync<ArgumentException>(() =>
+            provider.GenerateBatchAsync(space, ["Leeds", " "], default));
+        Assert.Contains("non-empty", mixed.Message);
+        var unsupported = await Assert.ThrowsAsync<ArgumentException>(() =>
+            provider.GenerateAsync(new("local", 2), "Leeds", default));
+        Assert.Contains("supported", unsupported.Message);
+    }
+
+    [Fact]
+    public async Task TransportStatusTakesPrecedenceOverPlausibleVectorsAsync()
+    {
+        await using var container = Build((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden)
+        {
+            Content = new StringContent("""
+                {"data":[{"index":0,"embedding":[1,0]}],"usage":{"prompt_tokens":0}}
+                """)
+        }));
+        var provider = container.GetRequiredService<IEmbeddingProvider>();
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            provider.GenerateAsync(new(OpenAiOptions.SMALL, 2), "Leeds", default));
+        Assert.Equal(HttpStatusCode.Forbidden, error.StatusCode);
     }
 
     [Fact]

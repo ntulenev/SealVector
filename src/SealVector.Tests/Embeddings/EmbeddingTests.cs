@@ -17,6 +17,26 @@ public sealed class EmbeddingTests
         Assert.Throws<InvalidDataException>(() => (batch with { Vectors = [[1]] }).Validate(space, 1));
     }
 
+    [Fact]
+    public async Task ZeroCostResponsesStillRequireEveryCoordinateToBeFiniteAsync()
+    {
+        using var host = TestHost.Build();
+        var decoder = host.Services.GetRequiredService<IEmbeddingDecoder>();
+        using var valid = new StringContent("""
+            {"data":[{"index":0,"embedding":[1,0]}],"usage":{"prompt_tokens":0}}
+            """);
+        Assert.Equal(0, (await decoder.DecodeAsync(valid, 1, 2, default)).InputTokens);
+        await Assert.ThrowsAsync<ArgumentNullException>(() => decoder.DecodeAsync(null!, 1, 2, default));
+        using var overflow = new StringContent("""
+            {"data":[{"index":0,"embedding":[1,1e100]}],"usage":{"prompt_tokens":0}}
+            """);
+        var bad = await Assert.ThrowsAsync<InvalidDataException>(() => decoder.DecodeAsync(overflow, 1, 2, default));
+        Assert.Contains("vector", bad.Message);
+        using var empty = new StringContent("{}");
+        var absent = await Assert.ThrowsAsync<InvalidDataException>(() => decoder.DecodeAsync(empty, 1, 2, default));
+        Assert.Contains("count", absent.Message);
+    }
+
     [Theory]
     [InlineData("null")]
     [InlineData("{}")]
