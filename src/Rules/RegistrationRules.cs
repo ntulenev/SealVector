@@ -131,6 +131,7 @@ internal static class RegistrationRules
         Include("Playground.SportsSeed", "Playground.ICatalogSeed");
         Include("Playground.SportsProvider", "SealVector.IEmbeddingProvider");
         Include("Sports.ExperimentRunner", "Sports.IExperimentRunner");
+        Include("Sports.SportsStore", "Sports.ISportsStore");
         Include("Sports.ChatTeamReviewer", "Sports.ITeamReviewer");
         Include("SealVector.Embeddings.OpenAiProvider", "SealVector.IEmbeddingProvider");
         Include("SealVector.Embeddings.EmbeddingDecoder", "SealVector.Embeddings.IEmbeddingDecoder");

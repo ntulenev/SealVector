@@ -129,10 +129,12 @@ fixtures. A mismatched cache fails explicitly. Reads verify the model, width, or
 batch shape. Translated labels stay private, so the extra replay checks their count and dimensions.
 Refresh it when translations change. A temporary file protects the previous cache during writes.
 
-[Review](../src/Sports/Matching/Review.cs) first applies deterministic identity rules. It offers
+[Review](../src/Sports/Matching/Review.cs) first applies deterministic identity rules. Its single-case
+decision takes a source label and ranked hits without the evaluation key. It offers
 only compatible candidates from the top five to `ITeamReviewer` for unresolved cases. The chat
 adapter serializes the incoming label, attributes and candidate IDs and names. The expected ID
-stays with evaluation. An unknown ID or abstention leaves the case unresolved.
+stays with evaluation. An unknown ID or abstention leaves the case unresolved. Token usage still
+counts when a reviewer abstains or returns an invalid ID.
 
 ## Ranking and comparison
 
@@ -170,7 +172,7 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 | SV014 | Narrow mutable collection contracts and protect retained storage |
 | SV015 | Name repeated JSON fields and shared protocol values |
 | SV016 | Allow partial types with a generated companion |
-| SV017 | Construct registered services in composition or factories, including cross-project services |
+| SV017 | Construct registered services in composition or factories, including the sports replay store in tests |
 | SV018 | Keep I/O and binary codecs out of the facade, Models, Abstractions and Transport |
 | SV019 | Name application diagnostic codes |
 | SV020 | Keep infrastructure calls and DI lookups out of Logic and sports workflows |

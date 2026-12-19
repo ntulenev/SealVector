@@ -1,0 +1,52 @@
+using System.Text.Json;
+
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+using Sports;
+
+namespace SealVector.Tests;
+
+[Trait("Category", "Integration")]
+public sealed class ReviewIntegrationTests
+{
+    [Fact]
+    public async Task BundledReplaySendsOnlyCompatibleCandidatesThroughTheHostAsync()
+    {
+        var plan = ExperimentPlan.Parse(["--review"]);
+        var cache = Path.Join(Path.GetTempPath(), Path.GetRandomFileName());
+        var services = new ServiceCollection();
+        Sports.Hosting.Composition.Register(services, plan, "test-key");
+        services.RemoveAll<ISportsStore>();
+        services.AddSingleton(_ => SportsStoreFactory.Create(AppContext.BaseDirectory, cache));
+        services.RemoveAll<IChatClient>();
+        var messages = new List<string>();
+        services.AddSingleton<IChatClient>(_ => new ReviewChatClient(prompt =>
+        {
+            messages.Add(prompt.Single(message => message.Role == ChatRole.User).Text);
+            return "NONE";
+        }));
+        await using var container = services.BuildServiceProvider();
+        Assert.Empty(container.GetServices<IEmbeddingProvider>());
+        var runner = container.GetRequiredService<IExperimentRunner>();
+        await runner.RunAsync(plan, default);
+        var corpus = await container.GetRequiredService<ISportsStore>().LoadCorpusAsync(default);
+        Assert.NotEmpty(messages);
+        foreach (var payload in messages)
+        {
+            using var document = JsonDocument.Parse(payload);
+            var prompt = document.RootElement;
+            var squad = Squad.From(prompt.GetProperty("Metadata").Deserialize<Dictionary<string, string>>()!);
+            Assert.True(squad.Complete);
+            var candidates = prompt.GetProperty("candidates");
+            Assert.InRange(candidates.GetArrayLength(), 1, Evaluation.K);
+            foreach (var candidate in candidates.EnumerateArray())
+            {
+                var id = candidate.GetProperty("Id").GetString();
+                Assert.Equal(squad, corpus.Teams.Single(team => team.Id.Value == id).Squad);
+            }
+        }
+        Assert.False(Directory.Exists(cache));
+    }
+}
