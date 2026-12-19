@@ -18,16 +18,15 @@ internal sealed class ChatTeamReviewer : ITeamReviewer
     }
 
     /// <inheritdoc/>
-    public async Task<ReviewAnswer> ReviewAsync(string source, IReadOnlyDictionary<string, string> attributes,
+    public async Task<ReviewAnswer> ReviewAsync(TeamLabel source,
         IReadOnlyList<Hit> candidates, CancellationToken token)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(source);
-        ArgumentNullException.ThrowIfNull(attributes);
+        ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(candidates);
         var payload = JsonSerializer.Serialize(new
         {
-            Text = source,
-            Metadata = attributes,
+            source.Text,
+            Metadata = source.Squad.Attributes(),
             candidates = candidates.Select(h => new { h.Id, h.Text })
         });
         var response = await _chat.GetResponseAsync(

@@ -8,16 +8,16 @@ internal static class IdentityRules
     internal static string Normalize(string value) =>
         new(value.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
 
-    internal static bool Compatible(Example source, Hit target) =>
-        _required.All(key => source.Metadata.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value)
-            && target.Metadata.TryGetValue(key, out var candidate) && candidate == value);
+    internal static bool Compatible(TeamLabel source, Hit target) =>
+        source.Squad.Complete && source.Squad == Squad.From(target.Metadata);
 
-    internal static string? Confirm(Example source, IReadOnlyList<Hit> candidates)
+    internal static TeamId? Confirm(TeamLabel source, IReadOnlyList<Hit> candidates)
     {
         var key = Normalize(source.Text);
+        var alias = _confirmed.GetValueOrDefault(key);
         var matches = candidates.Where(h => Compatible(source, h)
-            && (Normalize(h.Text) == key || _confirmed.GetValueOrDefault(key) == h.Id)).ToArray();
-        return matches.Length == 1 ? matches[0].Id : null;
+            && (Normalize(h.Text) == key || alias?.Value == h.Id)).ToArray();
+        return matches.Length == 1 ? new TeamId(matches[0].Id) : null;
     }
 
     internal static double Lexical(string a, string b)
@@ -40,12 +40,11 @@ internal static class IdentityRules
         return 1 - costs[^1] / (double)Math.Max(1, Math.Max(a.Length, b.Length));
     }
 
-    private static readonly string[] _required = ["sport", "country", "age", "gender"];
-    private static readonly Dictionary<string, string> _confirmed = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, TeamId> _confirmed = new(StringComparer.Ordinal)
     {
-        ["MANUTD"] = "mun",
-        ["MANCHESTERUTDFC"] = "mun",
-        ["LEEDSUTD"] = "lee",
-        ["MANCITY"] = "mci"
+        ["MANUTD"] = new("mun"),
+        ["MANCHESTERUTDFC"] = new("mun"),
+        ["LEEDSUTD"] = new("lee"),
+        ["MANCITY"] = new("mci")
     };
 }

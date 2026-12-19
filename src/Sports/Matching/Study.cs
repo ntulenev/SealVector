@@ -8,8 +8,8 @@ internal static class Study
     internal static async Task ExtrasAsync(ISportsStore store, IEmbeddingProvider provider, Corpus corpus,
         VectorSpace space, IReadOnlyList<VectorRecord> teams, bool refresh, CancellationToken token)
     {
-        var inputs = corpus.Teams.Select(t => Describe(t.Text, t.Metadata))
-            .Concat(corpus.Queries.Select(q => Describe(q.Text, q.Metadata))).ToArray();
+        var inputs = corpus.Teams.Select(t => Describe(t.Text, t.Squad.Attributes()))
+            .Concat(corpus.Queries.Select(q => Describe(q.Text, q.Source.Squad.Attributes()))).ToArray();
         EmbeddingBatch batch;
         if (refresh)
         {
@@ -31,7 +31,7 @@ internal static class Study
         Evaluation.Ranks("With context", corpus.Queries, vectors[teams.Count..inputs.Length]
             .Select(q => FlatIndex.Search(contextual, q, Evaluation.K)).ToArray());
         var other = teams.Select((t, i) => new VectorRecord(t.Id, t.Text, vectors[i + inputs.Length])).ToArray();
-        var expected = corpus.Teams.Select(t => new Example(t.Text, t.Id, t.Metadata)).ToArray();
+        var expected = corpus.Teams.Select(t => new Example(new TeamLabel(t.Text, t.Squad), t.Id)).ToArray();
         Evaluation.Ranks("English to translated", expected,
             teams.Select(t => FlatIndex.Search(other, t.Vector.AsSpan(), Evaluation.K)).ToArray());
         Evaluation.Ranks("Translated to English", expected,

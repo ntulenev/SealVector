@@ -33,6 +33,32 @@ function Test-Rule([string]$Project, [string[]]$Sources, [string[]]$Expected, [s
 
 Push-Location "$PSScriptRoot/../src"
 try {
+    $identity = @'
+namespace Sports;
+
+/// <summary>Verifies that squad and roster keys are not interchangeable.</summary>
+internal static class TeamLookup
+{
+    internal static bool Matches(Team team, Player player) => team.Id == player.Team;
+
+    internal static TeamId Select(Player player) => Copy(player.Team);
+
+    private static TeamId Copy(TeamId id) => id;
+}
+'@
+    Test-Rule Sports $identity @()
+    Test-Rule Sports ($identity.Replace('player.Team', 'player.Id')) @('CS0019', 'CS1503')
+    $record = @'
+namespace SealVector;
+
+/// <summary>Uses the document key for record access.</summary>
+internal static class IndexLookup
+{
+    internal static VectorRecord? Read(VectorIndex index, RecordId id) => index.Get(id);
+}
+'@
+    Test-Rule SealVector.Models $record @()
+    Test-Rule SealVector.Models ($record.Replace('RecordId id', 'CollectionName id')) @('CS1503')
     $bare = 'internal sealed class Team { public void Add() { } }'
     Test-Rule SealVector $bare @('SV001')
     Test-Rule SealVector.Tests $bare @()
@@ -61,6 +87,7 @@ internal static class TeamSource
     Test-Rule SealVector.Transport ($read.Replace('System.IO.File.ReadAllText(path)',
         'System.Text.Json.JsonSerializer.Serialize(path)')) @('SV018')
     Test-Rule Sports $read @('SV020') 'Matching'
+    Test-Rule Sports $read @('SV020') 'Roster'
     Test-Rule Sports $read @() 'Storage'
     Test-Rule SealVector.Logic ($read.Replace('System.IO.File.ReadAllText(path)',
         'new System.Net.Http.HttpClient().ToString()!')) @('SV020') 'Search'

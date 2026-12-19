@@ -16,10 +16,10 @@ public sealed class IdentityTests
             ["gender"] = "Men",
             ["age"] = "Senior"
         }.ToImmutableDictionary();
-        var source = new Example("Man. Utd", "mun", attributes);
+        var source = new TeamLabel("Man. Utd", Squad.From(attributes));
         var target = new Hit("mun", "Manchester United", attributes, 1);
-        Assert.Equal("mun", IdentityRules.Confirm(source, [target]));
-        Assert.Null(IdentityRules.Confirm(source with { Metadata = attributes.Remove("sport") }, [target]));
+        Assert.Equal(new TeamId("mun"), IdentityRules.Confirm(source, [target]));
+        Assert.Null(IdentityRules.Confirm(source with { Squad = source.Squad with { Sport = null } }, [target]));
         Assert.Null(IdentityRules.Confirm(source, [target with { Metadata = attributes.SetItem("age", "U19") }]));
         Assert.Null(IdentityRules.Confirm(source, [target with { Metadata = attributes.SetItem("gender", "Women") }]));
         Assert.Equal(1, IdentityRules.Lexical("Man. Utd", "man utd"));

@@ -46,7 +46,7 @@ public sealed class ReplayTests : IDisposable
     public void ReviewAcceptsOnlyAnExactShortlistedId(string? proposal, string? expected)
     {
         Hit[] compatible = [new("mun", "Manchester United", ImmutableDictionary<string, string>.Empty, 0.9)];
-        Assert.Equal(expected, Review.AcceptedId(compatible, new ReviewAnswer(proposal, 1, 1)));
+        Assert.Equal(expected, Review.AcceptedId(compatible, new ReviewAnswer(proposal, 1, 1))?.Value);
     }
 
     public void Dispose() => _folder.Delete(recursive: true);
