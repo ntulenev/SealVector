@@ -7,13 +7,33 @@ namespace Sports;
 /// <summary>Scores ranking independently of automatic identity decisions.</summary>
 internal static class Evaluation
 {
+    internal static void ShowIdentities(Corpus corpus)
+    {
+        var players = corpus.Players.Count(p =>
+            IdentityRules.ConfirmPlayer(p.Text, p.Team, p.Position, corpus.Players) == p.Id);
+        var competitions = corpus.Championships.Count(c =>
+            IdentityRules.ConfirmChampionship(c.Text, c.Sport, c.Format, corpus.Championships) == c.Id);
+        Console.WriteLine($"Unique roster keys: players {players}/{corpus.Players.Length}, " +
+            $"championships {competitions}/{corpus.Championships.Length}");
+    }
+
     internal static void ShowRankings(IReadOnlyList<Example> cases, IReadOnlyList<VectorRecord> teams,
-        float[][] queries)
+        float[][] queries, bool hybrid)
     {
         for (var i = 0; i < cases.Count; i++)
         {
             var query = cases[i];
-            var hits = FlatIndex.Search(teams, queries[i], K);
+            var hits = FlatIndex.Search(teams, queries[i], hybrid ? teams.Count : K);
+            if (hybrid)
+            {
+                hits = HybridRanking.Rank(query.Text, hits.Where(h => IdentityRules.Compatible(query.Source, h)),
+                    DistanceMetric.Cosine, K);
+                if (hits.Length == 0)
+                {
+                    Console.WriteLine($"{query.Text,-25} manual review required");
+                    continue;
+                }
+            }
             var rank = Array.FindIndex(hits, h => h.Id == query.Expected?.Value) + 1;
             Console.WriteLine($"{query.Text,-25} expected={query.Expected?.Value,-7} rank={rank} " +
                 $"nearest={hits[0].Text}");
@@ -50,6 +70,9 @@ internal static class Evaluation
         Ranks("Embeddings", cases, cosine);
         Ranks("Levenshtein", cases, Rerank(cases, cosine, false));
         Ranks("Hybrid", cases, Rerank(cases, cosine, true));
+        var reranked = cases.Zip(cosine).Select(pair =>
+            HybridRanking.Rank(pair.First.Text, pair.Second, DistanceMetric.Cosine, K)).ToArray();
+        Ranks("Hybrid (normalized)", cases, reranked);
         var decisions = cases.Zip(cosine)
             .Select(pair => IdentityRules.Confirm(pair.First.Source, pair.Second)).ToArray();
         Decisions("Rules", cases, decisions, Console.Out);

@@ -11,10 +11,13 @@ namespace SealVector.Tests;
 [Trait("Category", "Integration")]
 public sealed class ReviewIntegrationTests
 {
-    [Fact]
-    public async Task BundledReplaySendsOnlyCompatibleCandidatesThroughTheHostAsync()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task BundledReplaySendsOnlyCompatibleCandidatesThroughTheHostAsync(bool hybrid)
     {
-        var plan = ExperimentPlan.Parse(["--review"]);
+        var plan = ExperimentPlan.Parse(hybrid ? ["--review", "--hybrid"] : ["--review"]);
+        Assert.Equal(hybrid, plan.Hybrid);
         var cache = Path.Join(Path.GetTempPath(), Path.GetRandomFileName());
         var services = new ServiceCollection();
         Sports.Hosting.Composition.Register(services, plan, "test-key");

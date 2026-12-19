@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Net;
+using System.Text.Json;
 
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -35,6 +36,30 @@ public sealed class HybridSearchTests
         Assert.Throws<ArgumentOutOfRangeException>(() => HybridRanking.Rank("York", hits, (DistanceMetric)99, 1));
         Assert.Equal(0, HybridRanking.Lexical("York", new string('a', 257)));
         Assert.Equal(0, HybridRanking.Lexical(new string('a', 257), "York"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task FixtureResolutionSeparatesReturnLegsAndCupGamesAsync()
+    {
+        await using var application = new WebApplicationFactory<PlaygroundHost>();
+        using var http = application.CreateClient();
+        var client = new VectorClient(http);
+        await client.CreateAsync("events", new(new(TrigramProvider.MODEL, 64)));
+        var json = await File.ReadAllTextAsync(Path.Join(AppContext.BaseDirectory, "events.json"));
+        var fixtures = JsonSerializer.Deserialize<Document[]>(json, JsonSerializerOptions.Web)!;
+        await client.UpsertAsync("events", fixtures);
+        var attributes = new Dictionary<string, string>
+        {
+            ["home"] = "york",
+            ["away"] = "harbor",
+            ["competition"] = "cup",
+            ["kickoff"] = "2027-03-09T19:00Z"
+        };
+        var query = new SearchRequest("York v Harbor", Filter: attributes) { Hybrid = true };
+        Assert.Equal("cup-1", Assert.Single((await client.SearchAsync("events", query)).Hits).Id);
+        attributes["competition"] = "league";
+        Assert.Empty((await client.SearchAsync("events", query)).Hits);
     }
 
     [Theory]

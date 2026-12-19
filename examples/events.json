@@ -1,0 +1,17 @@
+[
+  {
+    "id": "league-1",
+    "text": "York City v Harbor Athletic",
+    "metadata": { "home": "york", "away": "harbor", "competition": "league", "kickoff": "2027-03-06T15:00Z" }
+  },
+  {
+    "id": "cup-1",
+    "text": "York City v Harbor Athletic",
+    "metadata": { "home": "york", "away": "harbor", "competition": "cup", "kickoff": "2027-03-09T19:00Z" }
+  },
+  {
+    "id": "league-2",
+    "text": "Harbor Athletic v York City",
+    "metadata": { "home": "harbor", "away": "york", "competition": "league", "kickoff": "2027-05-03T15:00Z" }
+  }
+]

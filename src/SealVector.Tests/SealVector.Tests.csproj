@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Include="../../examples/events.json" Link="events.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
