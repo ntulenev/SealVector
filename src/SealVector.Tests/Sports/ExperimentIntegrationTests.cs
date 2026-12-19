@@ -13,6 +13,16 @@ namespace SealVector.Tests;
 public sealed class ExperimentIntegrationTests : IDisposable
 {
     [Fact]
+    public async Task LiveHostCannotSilentlyChangeToAnOfflinePlanAsync()
+    {
+        await using var container = Build(ExperimentPlan.Parse(["--live"]), out var provider);
+        var runner = container.GetRequiredService<IExperimentRunner>();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => runner.RunAsync(ExperimentPlan.Parse([]), default));
+        Assert.Null(provider.Last);
+        Assert.Empty(_folder.GetFiles());
+    }
+
+    [Fact]
     public async Task LiveComparisonPersistsEachSpaceWithTheOriginalRosterOrderAsync()
     {
         var plan = ExperimentPlan.Parse(["--live", "--compare"]);
