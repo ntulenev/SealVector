@@ -1,6 +1,3 @@
-using System.IO.Compression;
-using System.Text.Json;
-
 using SealVector;
 
 namespace Sports;
@@ -8,43 +5,30 @@ namespace Sports;
 /// <summary>Replays context, translation, projection and index experiments independently of model training.</summary>
 internal static class Study
 {
-    internal static async Task ExtrasAsync(IEmbeddingProvider provider, Corpus corpus, VectorSpace space,
-        VectorRecord[] teams, bool refresh)
+    internal static async Task ExtrasAsync(ISportsStore store, IEmbeddingProvider provider, Corpus corpus,
+        VectorSpace space, IReadOnlyList<VectorRecord> teams, bool refresh, CancellationToken token)
     {
-        const string TRANSLATIONS = "translations.json";
-        const string EXTRA = "additional.json";
-        const string CACHE = ".sealvector";
-        var file = Path.Combine(CACHE, EXTRA);
         var inputs = corpus.Teams.Select(t => Describe(t.Text, t.Metadata))
             .Concat(corpus.Queries.Select(q => Describe(q.Text, q.Metadata))).ToArray();
-        Replay replay;
+        EmbeddingBatch batch;
         if (refresh)
         {
-            var translated = JsonSerializer.Deserialize<string[]>(File.ReadAllText(Path.Combine(CACHE, TRANSLATIONS)))!;
-            if (translated.Length != teams.Length)
+            var translated = await store.LoadTranslationsAsync(token);
+            if (translated.Length != teams.Count)
             {
                 throw new InvalidDataException("One translated name per team is required.");
             }
-            var batch = await provider.GenerateBatchAsync(space, [.. inputs, .. translated], default);
-            replay = new Replay(space, inputs, batch);
-            File.WriteAllText(file, JsonSerializer.Serialize(replay));
+            batch = await provider.GenerateBatchAsync(space, [.. inputs, .. translated], token);
+            await store.SaveAsync(new Replay(space, inputs, batch), teams.Count, token);
         }
         else
         {
-            const string REPLAY = "replay/additional.json.gz";
-            var fallback = Path.Combine(AppContext.BaseDirectory, REPLAY);
-            using Stream stream = File.Exists(file) ? File.OpenRead(file)
-                : new GZipStream(File.OpenRead(fallback), CompressionMode.Decompress);
-            replay = JsonSerializer.Deserialize<Replay>(stream)!;
+            batch = await store.ReadAsync(space, inputs, teams.Count, token);
         }
-        if (replay.Space != space || !replay.Labels.SequenceEqual(inputs))
-        {
-            throw new InvalidDataException("Refresh additional embeddings for this dataset.");
-        }
-        Console.WriteLine($"Context and translation tokens {replay.Batch.InputTokens}");
-        var vectors = replay.Batch.Vectors;
+        Console.WriteLine($"Context and translation tokens {batch.InputTokens}");
+        var vectors = batch.Vectors;
         var contextual = teams.Select((t, i) => new VectorRecord(t.Id, t.Text, vectors[i])).ToArray();
-        Evaluation.Ranks("With context", corpus.Queries, vectors[teams.Length..inputs.Length]
+        Evaluation.Ranks("With context", corpus.Queries, vectors[teams.Count..inputs.Length]
             .Select(q => FlatIndex.Search(contextual, q, Evaluation.K)).ToArray());
         var other = teams.Select((t, i) => new VectorRecord(t.Id, t.Text, vectors[i + inputs.Length])).ToArray();
         var expected = corpus.Teams.Select(t => new Example(t.Text, t.Id, t.Metadata)).ToArray();

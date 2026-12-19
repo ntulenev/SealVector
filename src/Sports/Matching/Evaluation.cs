@@ -39,12 +39,12 @@ internal static class Evaluation
         }
     }
 
-    internal static void Decisions(string name, Example[] cases, string?[] predicted)
+    internal static void Decisions(string name, IReadOnlyList<Example> cases, IReadOnlyList<string?> predicted)
     {
         var accepted = predicted.Count(x => !string.IsNullOrWhiteSpace(x));
         var correct = cases.Zip(predicted).Count(p => p.First.Expected.Length > 0 && p.First.Expected == p.Second);
         var falseLinks = cases.Zip(predicted).Count(p => p.First.Expected.Length == 0 && p.Second is { Length: > 0 });
-        Console.WriteLine($"{name}: correct {correct}/{accepted}, deferred {cases.Length - accepted}, " +
+        Console.WriteLine($"{name}: correct {correct}/{accepted}, deferred {cases.Count - accepted}, " +
             $"false links on absent {falseLinks}");
     }
 
