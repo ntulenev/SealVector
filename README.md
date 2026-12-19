@@ -261,12 +261,6 @@ come from one run and will vary by machine.
 
 ![Index recall, latency, build time and memory measurements](docs/benchmarks.png)
 
-### Mobile search
-
-Tap a ranked result to inspect the squad. **Back to results** returns focus to that row.
-
-<img src="docs/mobile.png" width="360" alt="Mobile team search and Manchester United squad details">
-
 ## Domain boundaries
 
 A collection name and a record ID are different types. The typed catalog opens the `teams`
