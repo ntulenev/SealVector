@@ -1,0 +1,4 @@
+variant,readers,reads,writes,elapsedMs,operationsPerSecond
+Flat,4,400,20,564.06,744.60
+Ivf,4,400,20,916.39,458.32
+Hnsw,4,400,20,214.09,1961.75

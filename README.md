@@ -343,6 +343,24 @@ come from one run and will vary by machine.
 
 ![Index recall, latency, build time and memory measurements](docs/benchmarks.png)
 
+## Reliability and performance
+
+On 100,000 synthetic players with 1,536 features, packed Int8 recovered 495 of the
+500 exact neighbors and used about one quarter of the Float32 vector bytes. Unpacking
+made it slower than Flat on this machine. A narrow HNSW graph was fast but recovered
+none of those neighbors. Always compare recall before choosing a latency target.
+
+```mermaid
+xychart-beta
+    title "Recall at five on 100,000 synthetic players"
+    x-axis ["Flat", "IVF", "HNSW", "Float32", "Half", "Int8"]
+    y-axis "Recall (%)" 0 --> 100
+    bar [100, 30, 0, 100, 100, 99]
+```
+
+The [reliability report](docs/reliability.md) includes raw measurements, mutation
+testing, concurrency results and instructions for reproducing each run.
+
 ## Domain boundaries
 
 A collection name and a record ID are different types. The typed catalog opens the `teams`
