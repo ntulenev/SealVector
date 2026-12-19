@@ -10,6 +10,9 @@ bounded heap, Flat, IVF, HNSW, packed scans, PCA and binary storage in C#.
 dotnet run --project src/Playground -- --urls http://127.0.0.1:5274
 ```
 
+For Docker, run `docker compose up --build` instead. This starts the same offline catalog
+with [Grafana](http://127.0.0.1:3000). See [running the demo](docs/compose.md) for live mode and cleanup.
+
 Open [Sports search](http://127.0.0.1:5274). Start with **Man Utd** in **Teams** and select
 **Manchester United Women**. Compare the squad attributes, then choose **Men** and **Senior**
 in the filters. On a phone, tap **Filters** to expand them. **Reset** clears all filters.
@@ -380,6 +383,11 @@ To export spans and metrics to a trusted OTLP collector, set
 `OTEL_EXPORTER_OTLP_ENDPOINT` and start the Playground with `--EnableTelemetry=true`.
 Export is off by default. See the [signal list](docs/architecture.md#dependency-injection-and-service-lifetimes)
 for the metric names and units.
+
+The [Compose demo](docs/compose.md) includes an OpenTelemetry Collector, Prometheus
+and a provisioned Grafana dashboard. This offline run includes a rejected uncaptured label.
+
+![Search volume, embedding tokens, failures and mean times per search mode](docs/telemetry.png)
 
 ## Playground screenshots
 

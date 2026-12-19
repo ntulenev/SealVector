@@ -3,6 +3,25 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --build
+      - run: pwsh -File build/verify-compose.ps1
+      - name: Check that the collector received search spans
+        run: |
+          for attempt in {1..10}
+          do
+            if docker compose logs collector | grep -E '"spans"\s*:\s*[1-9]'; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - if: failure()
+        run: docker compose logs --tail 50
+      - if: always()
+        run: docker compose down -v
   verify:
     runs-on: ubuntu-latest
     steps:
