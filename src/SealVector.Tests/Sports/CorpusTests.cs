@@ -82,7 +82,7 @@ public sealed class CorpusTests
 
     private static CorpusFile CreateFile()
     {
-        var squad = new Squad("Football", "England", "Men", "Senior");
+        var squad = Squad.FromFields("Football", "England", "Men", "Senior");
         var team = new CorpusRow("Manchester United", squad.Attributes(), "mun");
         var roster = new Dictionary<string, string> { ["team"] = team.Text, ["position"] = "Forward" };
         var player = new CorpusRow("Alex Ward", roster, "player-1");

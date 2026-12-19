@@ -6,10 +6,7 @@ namespace Sports;
 /// <param name="Id">
 /// Proposed record identifier, or null on abstention.
 /// </param>
-/// <param name="InputTokens">
-/// Prompt tokens.
+/// <param name="Usage">
+/// Prompt and completion counts, including abstentions.
 /// </param>
-/// <param name="OutputTokens">
-/// Completion tokens.
-/// </param>
-internal sealed record ReviewAnswer(string? Id, long InputTokens, long OutputTokens);
+internal sealed record ReviewAnswer(string? Id, ReviewUsage Usage);

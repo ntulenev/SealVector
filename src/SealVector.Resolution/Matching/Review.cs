@@ -33,21 +33,21 @@ internal static class Review
         token.ThrowIfCancellationRequested();
         if (!source.Text.Any(char.IsLetterOrDigit))
         {
-            return new ReviewDecision(null, false, 0, 0);
+            return new ReviewDecision(null, false, default);
         }
         var confirmed = IdentityRules.Confirm(source, ranked);
         if (confirmed is not null)
         {
-            return new ReviewDecision(confirmed, false, 0, 0);
+            return new ReviewDecision(confirmed, false, default);
         }
         var shortlist = ranked.Take(SHORTLIST).Where(h => IdentityRules.Compatible(source, h)).ToImmutableArray();
         if (shortlist.IsEmpty)
         {
-            return new ReviewDecision(null, false, 0, 0);
+            return new ReviewDecision(null, false, default);
         }
         var response = await reviewer.ReviewAsync(source, shortlist, token);
         token.ThrowIfCancellationRequested();
-        return new ReviewDecision(AcceptedId(shortlist, response), true, response.InputTokens, response.OutputTokens);
+        return new ReviewDecision(AcceptedId(shortlist, response), true, response.Usage);
     }
 
     /// <summary>

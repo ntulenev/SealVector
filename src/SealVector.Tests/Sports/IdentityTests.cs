@@ -10,10 +10,11 @@ public sealed class IdentityTests
     public void PlayerIdentityRequiresTheTeamPositionAndUniqueName()
     {
         var team = new TeamId("mun");
-        var player = new Player(new("ward"), "Alex Ward", team, "Goalkeeper");
+        var player = new Player(new("ward"), "Alex Ward", team, new("Goalkeeper"));
         PlayerId? Resolve(string name, TeamId club, string role, params Player[] players)
         {
-            return IdentityRules.ConfirmPlayer(name, club, role, players);
+            return IdentityRules.ConfirmPlayer(name, club,
+                string.IsNullOrWhiteSpace(role) ? null : new PlayerPosition(role), players);
         }
 
         Assert.Equal(player.Id, Resolve("alex-ward", team, "Goalkeeper", player));
@@ -23,17 +24,19 @@ public sealed class IdentityTests
         Assert.Null(Resolve("Alex Park", team, "Goalkeeper", player));
         Assert.Null(Resolve("---", team, "Goalkeeper", player));
         Assert.Null(Resolve("---", team, "Goalkeeper", player with { Text = "?" }));
-        Assert.Null(Resolve("Alex Ward", team, "", player with { Position = "" }));
+        Assert.Throws<ArgumentException>(() => new PlayerPosition(""));
         Assert.Null(Resolve("Alex Ward", team, "Goalkeeper", player, player with { Id = new("other") }));
     }
 
     [Fact]
     public void ChampionshipsWithSharedNamesRemainSeparate()
     {
-        var league = new Championship(new("epl"), "Premier League", "Football", "League");
+        var league = new Championship(new("epl"), "Premier League", new("Football"), new("League"));
         ChampionshipId? Resolve(string name, string sport, string format, params Championship[] cups)
         {
-            return IdentityRules.ConfirmChampionship(name, sport, format, cups);
+            return IdentityRules.ConfirmChampionship(name,
+                string.IsNullOrWhiteSpace(sport) ? null : new SportName(sport),
+                string.IsNullOrWhiteSpace(format) ? null : new CompetitionFormat(format), cups);
         }
 
         Assert.Equal(league.Id, Resolve("PREMIER-LEAGUE", "Football", "League", league));
@@ -44,8 +47,8 @@ public sealed class IdentityTests
         Assert.Null(Resolve("Championship", "Football", "League", league));
         Assert.Null(Resolve("---", "Football", "League", league));
         Assert.Null(Resolve("---", "Football", "League", league with { Text = "?" }));
-        Assert.Null(Resolve("Premier League", "", "League", league with { Sport = "" }));
-        Assert.Null(Resolve("Premier League", "Football", "", league with { Format = "" }));
+        Assert.Throws<ArgumentException>(() => new SportName(""));
+        Assert.Throws<ArgumentException>(() => new CompetitionFormat(""));
         Assert.Null(Resolve("Premier League", "Football", "League", league, league with { Id = new("other") }));
     }
 
@@ -55,7 +58,7 @@ public sealed class IdentityTests
     [InlineData("Leeds Utd", "lee", "Leeds United")]
     public void RegisteredAliasesRequireTheirSpecificTarget(string label, string id, string club)
     {
-        var squad = new Squad("Football", "England", "Men", "Senior");
+        var squad = Squad.FromFields("Football", "England", "Men", "Senior");
         var source = new TeamLabel(label, squad);
         var target = new Hit(id, club, squad.Attributes(), 1);
         Assert.Equal(new TeamId(id), IdentityRules.Confirm(source, [target]));
@@ -73,7 +76,7 @@ public sealed class IdentityTests
     [Fact]
     public void EmptyNormalizedNamesAreNotEvidenceOfIdentity()
     {
-        var squad = new Squad("Football", "England", "Men", "Senior");
+        var squad = Squad.FromFields("Football", "England", "Men", "Senior");
         var target = new Hit("mun", "---", squad.Attributes(), 1);
         Assert.Null(IdentityRules.Confirm(new TeamLabel("?!", squad), [target]));
         Assert.Equal(0, HybridRanking.Lexical("?!", "---"));
@@ -83,7 +86,7 @@ public sealed class IdentityTests
     [Fact]
     public void ExactNameRequiresAnUnambiguousSquad()
     {
-        var squad = new Squad("Football", "England", "Men", "Senior");
+        var squad = Squad.FromFields("Football", "England", "Men", "Senior");
         var label = new TeamLabel("Leeds United", squad);
         var target = new Hit("lee", "LEEDS-UNITED", squad.Attributes(), 1);
         Assert.Equal(new TeamId("lee"), IdentityRules.Confirm(label, [target]));

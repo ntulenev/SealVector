@@ -38,7 +38,7 @@ internal static class ReviewReport
         float[][] queries, IExperimentReport report, CancellationToken token, bool hybrid = false)
     {
         var decisions = new TeamId?[queries.Length];
-        long input = 0, output = 0;
+        var usage = new ReviewUsage();
         var timer = Stopwatch.StartNew();
         for (var i = 0; i < cases.Count; i++)
         {
@@ -54,12 +54,11 @@ internal static class ReviewReport
             decisions[i] = decision.Team;
             if (decision.Requested)
             {
-                input += decision.InputTokens;
-                output += decision.OutputTokens;
+                usage = usage.Add(decision.Usage);
                 report.Review(source, decision.Team);
             }
         }
-        report.Usage(input, output, timer.Elapsed);
+        report.Usage(usage, timer.Elapsed);
         Evaluation.Decisions("Rules with review", cases, decisions, report);
     }
 }

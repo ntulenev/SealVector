@@ -30,7 +30,8 @@ internal static class GraphStudy
         };
         var rows = players.Select((vector, i) => new VectorRecord($"player-{i}", $"Player {i}", vector)).ToArray();
         var space = new VectorSpace(dataset, players[0].Length);
-        var truth = queries.Select(q => FlatIndex.Rank(rows, q, K, DistanceMetric.Cosine)
+        var limit = new ResultLimit(K);
+        var truth = queries.Select(q => FlatIndex.Rank(rows, q, limit, DistanceMetric.Cosine)
             .Select(h => h.Id).ToHashSet()).ToArray();
         if (dataset != "stress")
         {
@@ -51,19 +52,20 @@ internal static class GraphStudy
             var spec = new CollectionSpec(space, Index: IndexType.Hnsw, M: degree, EfConstruction: construction);
             var graph = new HnswIndex(spec, rows);
             var build = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-            var reachable = graph.Probe(queries[0], rows.Length).Count();
+            var reachable = graph.Probe(queries[0], new SearchWidth(rows.Length)).Count();
             foreach (var width in _widths)
             {
+                var frontier = new SearchWidth(width);
                 var times = new double[queries.Length];
                 var matches = 0;
                 foreach (var query in queries.Take(WARMUP))
                 {
-                    _ = graph.Probe(query, width);
+                    _ = graph.Probe(query, frontier);
                 }
                 for (var i = 0; i < queries.Length; i++)
                 {
                     start = Stopwatch.GetTimestamp();
-                    var hits = graph.Probe(queries[i], width).Take(K).ToArray();
+                    var hits = graph.Probe(queries[i], frontier).Take(K).ToArray();
                     times[i] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
                     matches += hits.Count(hit => truth[i].Contains(hit.Id));
                 }

@@ -37,7 +37,7 @@ public sealed class ExperimentIntegrationTests : IDisposable
         Assert.Equal(expected.Length, _folder.GetFiles().Length);
         foreach (var space in expected)
         {
-            var batch = await store.ReadAsync(space, labels, 0, default);
+            var batch = await store.ReadAsync(space, labels, default, default);
             Assert.Equal(3, batch.InputTokens);
             Assert.Equal(labels.Select(label => (float)label.Length), batch.Vectors.Select(vector => vector[^1]));
         }
@@ -57,7 +57,7 @@ public sealed class ExperimentIntegrationTests : IDisposable
         Assert.Equal(context.Concat(translations), provider.Inputs);
         var space = new VectorSpace(OpenAiOptions.SMALL, 256);
         Assert.Equal(space, provider.Last);
-        var extra = await store.ReadAsync(space, context, translations.Length, default);
+        var extra = await store.ReadAsync(space, context, new TranslationCount(translations.Length), default);
         Assert.Equal(provider.Inputs.Length, extra.Vectors.Length);
         Assert.Equal(3, extra.InputTokens);
         Assert.Equal(["additional.json", "translations.json"], _folder.GetFiles().Select(file => file.Name).Order());

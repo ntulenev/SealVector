@@ -55,10 +55,11 @@ public sealed class SearchService : ISearchService
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(query);
         token.ThrowIfCancellationRequested();
-        if (query.Hybrid && (query.Text is null || query.TopK > MAX_HYBRID_RESULTS))
+        if (query.Hybrid && query.Text is null)
         {
-            throw new ArgumentException("Hybrid search requires text and at most 100 results.");
+            throw new ArgumentException("Hybrid search requires text.");
         }
+        var limits = query.Hybrid ? query.GetLimits().ForHybrid() : query.GetLimits();
         var start = Stopwatch.GetTimestamp();
         var batch = query.Text is null ? null
             : await provider.GenerateAsync(collection.Spec.Space, query.Text, token);
@@ -67,8 +68,7 @@ public sealed class SearchService : ISearchService
         batch?.Validate(collection.Spec.Space, 1);
         start = Stopwatch.GetTimestamp();
         var vector = batch is null ? query.Vector!.Value.AsSpan() : batch.Vectors[0].AsSpan();
-        var count = query.Hybrid ? Math.Max(query.TopK, SHORTLIST_SIZE) : query.TopK;
-        var hits = collection.SearchVector(vector, count, query.Filter, query.Probes, query.EfSearch);
+        var hits = collection.Search(vector, limits, query.Filter);
         var traversal = Stopwatch.GetElapsedTime(start);
         if (query.Hybrid)
         {
@@ -84,8 +84,6 @@ public sealed class SearchService : ISearchService
         };
     }
 
-    private const int SHORTLIST_SIZE = 50;
-    private const int MAX_HYBRID_RESULTS = 100;
     private readonly IIndexLookup _db;
     private readonly IEmbeddingProvider _provider;
 }

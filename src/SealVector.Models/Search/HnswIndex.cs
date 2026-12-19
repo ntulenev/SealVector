@@ -218,7 +218,7 @@ internal sealed class HnswIndex
     /// <param name="width">
     /// Size of the candidate set retained during graph search.
     /// </param>
-    internal IEnumerable<VectorRecord> Probe(ReadOnlySpan<float> query, int width)
+    internal IEnumerable<VectorRecord> Probe(ReadOnlySpan<float> query, SearchWidth width)
     {
         var current = _entry;
         if (current is null || _active.Count == 0)
@@ -229,7 +229,7 @@ internal sealed class HnswIndex
         {
             current = Greedy(query, current, layer);
         }
-        var results = Walk(query, current, 0, width, liveOnly: true);
+        var results = Walk(query, current, 0, width.Value, liveOnly: true);
         return results.Select(n => n.Row);
     }
 

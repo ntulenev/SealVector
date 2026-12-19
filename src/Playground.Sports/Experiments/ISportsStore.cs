@@ -38,8 +38,8 @@ internal interface ISportsStore
     /// <param name="token">
     /// Cancels file access.
     /// </param>
-    Task<EmbeddingBatch> ReadAsync(VectorSpace space, IReadOnlyList<string> labels, int translations,
-        CancellationToken token);
+    Task<EmbeddingBatch> ReadAsync(VectorSpace space, IReadOnlyList<string> labels,
+        TranslationCount translations, CancellationToken token);
 
     /// <summary>
     /// Publishes a complete batch after validating its shape.
@@ -59,6 +59,6 @@ internal interface ISportsStore
     /// <param name="token">
     /// Cancels the pending write.
     /// </param>
-    Task SaveAsync(VectorSpace space, IReadOnlyList<string> labels, EmbeddingBatch batch, int translations,
-        CancellationToken token);
+    Task SaveAsync(VectorSpace space, IReadOnlyList<string> labels, EmbeddingBatch batch,
+        TranslationCount translations, CancellationToken token);
 }

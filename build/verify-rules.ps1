@@ -78,6 +78,28 @@ internal static class TeamLookup
 '@
     Test-Rule Playground.Sports $identity @()
     Test-Rule Playground.Sports ($identity.Replace('player.Team', 'player.Id')) @('CS0019', 'CS1503')
+    $limits = @'
+namespace SealVector;
+
+/// <summary>
+/// Verifies that independently valid exploration budgets cannot be reversed.
+/// </summary>
+internal static class BudgetProbe
+{
+    /// <summary>
+    /// Keeps IVF and HNSW overrides in their proper slots.
+    /// </summary>
+    /// <param name="probes">
+    /// Number of partitions.
+    /// </param>
+    /// <param name="width">
+    /// Graph frontier size.
+    /// </param>
+    internal static SearchLimits Create(ProbeCount probes, SearchWidth width) => new(new(1), probes, width);
+}
+'@
+    Test-Rule SealVector.Models $limits @()
+    Test-Rule SealVector.Models ($limits.Replace('probes, width);', 'width, probes);')) @('CS1503')
     $record = @'
 namespace SealVector;
 

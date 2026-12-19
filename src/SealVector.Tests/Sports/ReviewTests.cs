@@ -19,7 +19,7 @@ public sealed class ReviewTests
     public async Task ReviewChecksTheOriginalShortlistAndCountsRejectedRequestsAsync(string reply, string? expected)
     {
         var label = new TeamLabel("Man United AFC", _squad);
-        var women = _squad with { Gender = "Women" };
+        var women = _squad with { Gender = new("Women") };
         Hit[] ranking =
         [
             new("mun-w", "Manchester United Women", women.Attributes(), 1),
@@ -46,8 +46,8 @@ public sealed class ReviewTests
         var decision = await Review.DecideAsync(reviewer, label, ranking, default);
         Assert.True(decision.Requested);
         Assert.Equal(expected, decision.Team?.Value);
-        Assert.Equal(23, decision.InputTokens);
-        Assert.Equal(2, decision.OutputTokens);
+        Assert.Equal(23, decision.Usage.Input);
+        Assert.Equal(2, decision.Usage.Output);
     }
 
     [Fact]
@@ -58,11 +58,11 @@ public sealed class ReviewTests
         var source = new TeamLabel("Man Utd", _squad);
         Hit[] ranking = [new("mun", "Manchester United", _squad.Attributes(), 1)];
         var match = await Review.DecideAsync(reviewer, source, ranking, default);
-        Assert.Equal(new ReviewDecision(new TeamId("mun"), false, 0, 0), match);
+        Assert.Equal(new ReviewDecision(new TeamId("mun"), false, default), match);
         var incomplete = source with { Squad = _squad with { Age = null } };
-        Assert.Equal(new ReviewDecision(null, false, 0, 0),
+        Assert.Equal(new ReviewDecision(null, false, default),
             await Review.DecideAsync(reviewer, source with { Text = "---" }, ranking, default));
-        Assert.Equal(new ReviewDecision(null, false, 0, 0),
+        Assert.Equal(new ReviewDecision(null, false, default),
             await Review.DecideAsync(reviewer, incomplete, ranking, default));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             Review.DecideAsync(reviewer, source, ranking, new CancellationToken(true)));
@@ -75,7 +75,7 @@ public sealed class ReviewTests
         var reviewer = container.GetRequiredService<ITeamReviewer>();
         Hit[] ranking = [new("mun", "Manchester United", _squad.Attributes(), 1)];
         var decision = await Review.DecideAsync(reviewer, new("United FC", _squad), ranking, default);
-        Assert.Equal(new ReviewDecision(new TeamId("mun"), true, 0, 0), decision);
+        Assert.Equal(new ReviewDecision(new TeamId("mun"), true, default), decision);
     }
 
     [Fact]
@@ -148,5 +148,5 @@ public sealed class ReviewTests
         return services.BuildServiceProvider();
     }
 
-    private static readonly Squad _squad = new("Football", "England", "Men", "Senior");
+    private static readonly Squad _squad = Squad.FromFields("Football", "England", "Men", "Senior");
 }

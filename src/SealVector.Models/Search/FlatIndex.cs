@@ -25,7 +25,7 @@ public static class FlatIndex
     {
         ArgumentNullException.ThrowIfNull(rows);
         VectorMath.Validate(query, query.Length, metric);
-        return Rank(rows, query, topK, metric, validate: true);
+        return Rank(rows, query, new ResultLimit(topK), metric, validate: true);
     }
 
     /// <summary>
@@ -46,7 +46,7 @@ public static class FlatIndex
     /// <param name="validate">
     /// Whether to validate each candidate vector before scoring.
     /// </param>
-    internal static Hit[] Rank(IEnumerable<VectorRecord> rows, ReadOnlySpan<float> query, int topK,
+    internal static Hit[] Rank(IEnumerable<VectorRecord> rows, ReadOnlySpan<float> query, ResultLimit topK,
         DistanceMetric metric, bool validate = false)
     {
         var heap = new TopK(topK);

@@ -65,21 +65,22 @@ internal sealed class TextExperimentReport : IExperimentReport
         _writer.WriteLine($"{metric} p95 {microseconds:F2} us");
 
     /// <inheritdoc/>
-    public void Decisions(string name, int correct, int accepted, int deferred, int falseLinks)
+    public void Decisions(string name, DecisionTotals totals)
     {
         ArgumentNullException.ThrowIfNull(name);
-        _writer.WriteLine($"{name}: correct {correct}/{accepted}, deferred {deferred}, " +
-            $"false links on absent {falseLinks}");
+        ArgumentNullException.ThrowIfNull(totals);
+        _writer.WriteLine($"{name}: correct {totals.Correct}/{totals.Accepted}, " +
+            $"deferred {totals.Deferred}, false links on absent {totals.FalseLinks}");
     }
 
     /// <inheritdoc/>
-    public void Ranks(string name, int first, int top, int total,
-        IEnumerable<(Example Case, Hit Nearest)> mistakes)
+    public void Ranks(string name, RankingTotals totals)
     {
         ArgumentNullException.ThrowIfNull(name);
-        ArgumentNullException.ThrowIfNull(mistakes);
-        _writer.WriteLine($"{name}: Top-1 {first}/{total}, Top-5 {top}/{total}");
-        var details = mistakes.Select(m => $"{m.Case.Text} (expected {m.Case.Expected!.Value}) -> {m.Nearest.Text}");
+        ArgumentNullException.ThrowIfNull(totals);
+        _writer.WriteLine($"{name}: Top-1 {totals.First}/{totals.Total}, Top-5 {totals.Top}/{totals.Total}");
+        var details = totals.Mistakes
+            .Select(m => $"{m.Case.Text} (expected {m.Case.Expected!.Value}) -> {m.Nearest.Text}");
         _writer.WriteLine(string.Join(", ", details));
     }
 
@@ -117,8 +118,9 @@ internal sealed class TextExperimentReport : IExperimentReport
     }
 
     /// <inheritdoc/>
-    public void Usage(long input, long output, TimeSpan elapsed) =>
-        _writer.WriteLine($"Review tokens {input} in, {output} out. Wall time {elapsed.TotalSeconds:F2} s");
+    public void Usage(ReviewUsage usage, TimeSpan elapsed) =>
+        _writer.WriteLine($"Review tokens {usage.Input} in, {usage.Output} out. " +
+            $"Wall time {elapsed.TotalSeconds:F2} s");
 
     private readonly TextWriter _writer;
 }

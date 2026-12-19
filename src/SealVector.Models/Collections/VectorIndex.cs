@@ -16,7 +16,7 @@ public sealed class VectorIndex
     public VectorIndex(CollectionSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
-        spec.Validate();
+        (_probes, _width) = spec.Validate();
         Spec = spec;
     }
 
@@ -168,23 +168,37 @@ public sealed class VectorIndex
     /// </param>
     public Hit[] SearchVector(ReadOnlySpan<float> query, int topK,
         IReadOnlyDictionary<string, string>? filter = null, int? probes = null, int? efSearch = null)
+        => Search(query, SearchLimits.From(new ResultLimit(topK), probes, efSearch), filter);
+
+    /// <summary>
+    /// Searches with typed result and exploration limits, applying collection defaults for omitted values.
+    /// </summary>
+    /// <param name="query">
+    /// Coordinates in this collection’s vector space.
+    /// </param>
+    /// <param name="limits">
+    /// Validated result and exploration budgets.
+    /// </param>
+    /// <param name="filter">
+    /// Required metadata values.
+    /// </param>
+    public Hit[] Search(ReadOnlySpan<float> query, SearchLimits limits,
+        IReadOnlyDictionary<string, string>? filter = null)
     {
+        ArgumentNullException.ThrowIfNull(limits);
         ValidateVector(query);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(topK);
+        var topK = limits.Results;
         lock (_gate)
         {
-            var nprobe = probes ?? Spec.NProbe;
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(nprobe);
-            var width = efSearch ?? Spec.EfSearch;
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
             IEnumerable<VectorRecord> rows = Spec.Index switch
             {
-                IndexType.Ivf => Ivf.Probe(query, nprobe),
-                IndexType.Hnsw => (_graph ??= new HnswIndex(Spec, _rows.Values)).Probe(query, Math.Max(width, topK)),
+                IndexType.Ivf => Ivf.Probe(query, limits.Probes ?? _probes),
+                IndexType.Hnsw => (_graph ??= new HnswIndex(Spec, _rows.Values))
+                    .Probe(query, (limits.Width ?? _width).ForResults(topK)),
                 _ => _rows.Values
             };
             var hits = FlatIndex.Rank(ApplyFilter(rows, filter), query, topK, Spec.Metric);
-            if (Spec.Index == IndexType.Hnsw && hits.Length < Math.Min(topK, _rows.Count))
+            if (Spec.Index == IndexType.Hnsw && hits.Length < Math.Min(topK.Value, _rows.Count))
             {
                 // A narrow frontier can be exhausted by tombstones or filter conflicts.
                 return FlatIndex.Rank(ApplyFilter(_rows.Values, filter), query, topK, Spec.Metric);
@@ -219,6 +233,8 @@ public sealed class VectorIndex
 
     private IvfIndex Ivf => _ivf ??= new IvfIndex(_rows.Values, Spec.Clusters);
 
+    private readonly ProbeCount _probes;
+    private readonly SearchWidth _width;
     private HnswIndex? _graph;
     private IvfIndex? _ivf;
     private readonly Lock _gate = new();

@@ -31,7 +31,7 @@ public sealed class VectorQuery
     public VectorQuery(string? text, float[]? vector, int topK, IReadOnlyDictionary<string, string>? filter = null,
         int? probes = null, int? efSearch = null)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(topK);
+        var results = new ResultLimit(topK);
         if ((text is null) == (vector is null))
         {
             throw new ArgumentException("Supply exactly one of text or vector.");
@@ -40,17 +40,23 @@ public sealed class VectorQuery
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(text);
         }
-        if (probes <= 0 || efSearch <= 0)
+        try
         {
-            throw new ArgumentException("Search widths must be positive.");
+            _limits = SearchLimits.From(results, probes, efSearch);
+        }
+        catch (ArgumentOutOfRangeException error)
+        {
+            throw new ArgumentException("Search widths must be positive.", error);
         }
         Text = text;
         Vector = vector?.ToImmutableArray();
-        TopK = topK;
         Filter = filter?.ToImmutableDictionary(StringComparer.Ordinal);
-        Probes = probes;
-        EfSearch = efSearch;
     }
+
+    /// <summary>
+    /// Returns the validated search budgets without copying the query payload.
+    /// </summary>
+    public SearchLimits GetLimits() => _limits;
 
     /// <summary>
     /// Requests a copy of the scored vector and separate phase timings.
@@ -75,7 +81,7 @@ public sealed class VectorQuery
     /// <summary>
     /// Gets the result limit.
     /// </summary>
-    public int TopK { get; }
+    public int TopK => _limits.Results.Value;
 
     /// <summary>
     /// Gets the required attributes.
@@ -85,10 +91,12 @@ public sealed class VectorQuery
     /// <summary>
     /// Gets the IVF probe count.
     /// </summary>
-    public int? Probes { get; }
+    public int? Probes => _limits.Probes?.Value;
 
     /// <summary>
     /// Gets the graph frontier width.
     /// </summary>
-    public int? EfSearch { get; }
+    public int? EfSearch => _limits.Width?.Value;
+
+    private readonly SearchLimits _limits;
 }

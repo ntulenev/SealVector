@@ -102,19 +102,10 @@ internal interface IExperimentReport
     /// <param name="name">
     /// Matching strategy being evaluated.
     /// </param>
-    /// <param name="correct">
-    /// Accepted matches with the expected identity.
+    /// <param name="totals">
+    /// Validated outcomes for the complete set of cases.
     /// </param>
-    /// <param name="accepted">
-    /// Cases assigned to a team.
-    /// </param>
-    /// <param name="deferred">
-    /// Cases without an assignment.
-    /// </param>
-    /// <param name="falseLinks">
-    /// Assignments for absent teams.
-    /// </param>
-    void Decisions(string name, int correct, int accepted, int deferred, int falseLinks);
+    void Decisions(string name, DecisionTotals totals);
 
     /// <summary>
     /// Reports ranking accuracy and first-place mismatches.
@@ -122,20 +113,10 @@ internal interface IExperimentReport
     /// <param name="name">
     /// Matching strategy being evaluated.
     /// </param>
-    /// <param name="first">
-    /// Queries with the correct team ranked first.
+    /// <param name="totals">
+    /// Measured accuracy and first-place mismatches.
     /// </param>
-    /// <param name="top">
-    /// Queries with the correct team on the shortlist.
-    /// </param>
-    /// <param name="total">
-    /// Queries with a known target.
-    /// </param>
-    /// <param name="mistakes">
-    /// Labels and first-place mismatches.
-    /// </param>
-    void Ranks(string name, int first, int top, int total,
-        IEnumerable<(Example Case, Hit Nearest)> mistakes);
+    void Ranks(string name, RankingTotals totals);
 
     /// <summary>
     /// Shows the cost of the contextual and translation batch.
@@ -192,14 +173,11 @@ internal interface IExperimentReport
     /// <summary>
     /// Reports review token counts and elapsed time.
     /// </summary>
-    /// <param name="input">
-    /// Tokens sent to the reviewer.
-    /// </param>
-    /// <param name="output">
-    /// Tokens returned by the reviewer.
+    /// <param name="usage">
+    /// Total prompt and completion tokens consumed.
     /// </param>
     /// <param name="elapsed">
     /// Elapsed time for all reviewed cases.
     /// </param>
-    void Usage(long input, long output, TimeSpan elapsed);
+    void Usage(ReviewUsage usage, TimeSpan elapsed);
 }

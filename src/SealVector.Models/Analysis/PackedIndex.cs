@@ -66,7 +66,7 @@ public sealed class PackedIndex
     public Hit[] Search(ReadOnlySpan<float> query, int topK)
     {
         VectorMath.Validate(query, _width, _metric);
-        var heap = new TopK(topK);
+        var heap = new TopK(new ResultLimit(topK));
         var buffer = new float[_width];
         for (var i = 0; i < _ids.Length; i++)
         {

@@ -39,8 +39,8 @@ internal sealed class SportsStore : ISportsStore
         ReadFileAsync<string[]>(Path.Combine(_cache, TRANSLATIONS), token);
 
     /// <inheritdoc/>
-    public async Task<EmbeddingBatch> ReadAsync(VectorSpace space, IReadOnlyList<string> labels, int translations,
-        CancellationToken token)
+    public async Task<EmbeddingBatch> ReadAsync(VectorSpace space, IReadOnlyList<string> labels,
+        TranslationCount translations, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(space);
         ArgumentNullException.ThrowIfNull(labels);
@@ -56,20 +56,20 @@ internal sealed class SportsStore : ISportsStore
         {
             throw new InvalidDataException("Replay inputs or model changed. Refresh the matching batch.");
         }
-        replay.Batch.Validate(space, checked(labels.Count + translations));
+        replay.Batch.Validate(space, translations.TotalFor(labels));
         return replay.Batch;
     }
 
     /// <inheritdoc/>
-    public async Task SaveAsync(VectorSpace space, IReadOnlyList<string> labels, EmbeddingBatch batch, int translations,
-        CancellationToken token)
+    public async Task SaveAsync(VectorSpace space, IReadOnlyList<string> labels, EmbeddingBatch batch,
+        TranslationCount translations, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(space);
         ArgumentNullException.ThrowIfNull(labels);
         ArgumentNullException.ThrowIfNull(batch);
         token.ThrowIfCancellationRequested();
         var file = Path.Combine(_cache, Name(space, translations));
-        batch.Validate(space, checked(labels.Count + translations));
+        batch.Validate(space, translations.TotalFor(labels));
         var replay = new Replay(space, [.. labels], batch with
         {
             Vectors = batch.Vectors.Select(vector => vector.ToArray()).ToArray()
@@ -81,7 +81,7 @@ internal sealed class SportsStore : ISportsStore
             await using (var stream = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None,
                 bufferSize: BUFFER_SIZE, useAsync: true))
             {
-                var format = translations == 0 ? JsonSerializerOptions.Web : JsonSerializerOptions.Default;
+                var format = translations.IsBase ? JsonSerializerOptions.Web : JsonSerializerOptions.Default;
                 await JsonSerializer.SerializeAsync(stream, replay, format, token);
             }
             token.ThrowIfCancellationRequested();
@@ -101,14 +101,13 @@ internal sealed class SportsStore : ISportsStore
             ?? throw new InvalidDataException("Empty sports dataset.");
     }
 
-    private static string Name(VectorSpace space, int translations)
+    private static string Name(VectorSpace space, TranslationCount translations)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(translations);
         if (space.Model.Any(c => !char.IsAsciiLetterOrDigit(c) && !MODEL_SEPARATORS.Contains(c)))
         {
             throw new ArgumentException("Expected a file-safe model identifier.");
         }
-        return translations == 0 ? $"{space.Model}-{space.Dimensions}.json" : EXTRA;
+        return translations.IsBase ? $"{space.Model}-{space.Dimensions}.json" : EXTRA;
     }
 
     private const int BUFFER_SIZE = 4096;
