@@ -53,9 +53,10 @@ public static class Comparison
                 Churn(index, active, queries, topK, truth, measurements, payload);
             }
         }
+        var supportsHalf = active.All(row => FitsHalf(row, spec.Metric));
         foreach (var precision in Enum.GetValues<Precision>())
         {
-            if (precision == Precision.Half && active.Any(row => !FitsHalf(row, spec.Metric)))
+            if (precision == Precision.Half && !supportsHalf)
             {
                 continue;
             }
