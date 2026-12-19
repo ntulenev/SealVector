@@ -3,6 +3,8 @@
     <Description>Shared SealVector HTTP request and response contracts.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="SealVector.Client" />
+    <InternalsVisibleTo Include="Playground.Routing" />
     <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
   </ItemGroup>
 </Project>

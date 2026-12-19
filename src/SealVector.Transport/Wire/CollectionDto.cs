@@ -1,4 +1,4 @@
-namespace Playground.Routing.Transport;
+namespace SealVector.Transport.Wire;
 
 /// <summary>
 /// Collection settings in the HTTP contract.

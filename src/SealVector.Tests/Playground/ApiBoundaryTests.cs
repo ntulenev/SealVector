@@ -43,6 +43,26 @@ public sealed class ApiBoundaryTests
     }
 
     [Fact]
+    public async Task SdkPreservesNonDefaultSettingsAndWireResponsesOmitOptionalEvidenceAsync()
+    {
+        await using var application = new WebApplicationFactory<PlaygroundHost>();
+        using var http = application.CreateClient();
+        var client = new VectorClient(http);
+        var spec = new CollectionSpec(new("football", 2), DistanceMetric.DotProduct, IndexType.Hnsw,
+            Clusters: 5, NProbe: 3, M: 7, EfConstruction: 31, EfSearch: 17);
+        await client.CreateAsync("clubs", spec);
+        Assert.Equal(spec, (await client.ListAsync()).Single(c => c.Name == "clubs").Spec);
+        await client.UpsertAsync("clubs", [new("lee", "Leeds", Vector: [1, 0])]);
+        using var response = await http.PostAsJsonAsync("/api/collections/clubs/search",
+            new { vector = new[] { 1, 0 } });
+        response.EnsureSuccessStatusCode();
+        var body = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        Assert.False(body.TryGetProperty("cacheHit", out _));
+        Assert.False(body.TryGetProperty("explanation", out _));
+        Assert.False(body.GetProperty("hits")[0].TryGetProperty("hybrid", out _));
+    }
+
+    [Fact]
     public async Task SdkRejectsNullSuccessPayloadsAsync()
     {
         using var http = new HttpClient(new EmbeddingHandler((_, _) =>

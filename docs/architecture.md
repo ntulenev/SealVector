@@ -104,7 +104,7 @@ All production libraries keep their existing public namespaces.
 | Abstractions | Models | Typed catalog, search, import, provider, analysis and snapshot contracts |
 | Logic | Models, Abstractions | Import, query execution and bounded analysis |
 | Persistence | Models, Abstractions | File generations, manifests, binary cache codecs |
-| Transport | Models | Wire records shared by server and SDK |
+| Transport | Models | Shared wire records, collection mapping and original SDK result types |
 | SealVector | Models, Abstractions, Logic, Persistence | Embedded API, in-memory catalog and type forwards |
 | Client | Models, Transport, SealVector¹ | Typed HTTP operations |
 | Embeddings | Models, Abstractions, SealVector¹ | OpenAI transport and indexed response decoding |
@@ -122,6 +122,19 @@ All production libraries keep their existing public namespaces.
 Existing applications can resolve types originally compiled against `SealVector.dll`. Tests reject compiled calls
 from either adapter into the facade. NuGet installs the additional assemblies transitively. Applications that copy
 individual DLLs must deploy the full resolved runtime set.
+
+### HTTP and SDK compatibility
+
+The HTTP client and server exchange the records in [Wire](../src/SealVector.Transport/Wire).
+Only the server uses [Playground-specific payloads](../src/Playground.Routing/Transport).
+`CollectionMapping` converts collection settings in either direction. Search responses carry
+primitive fields and nested wire records. The SDK maps them to immutable metadata and query
+coordinates after deserialization. JSON attributes belong on transport types.
+
+[CollectionInfo and SearchResponse](../src/SealVector.Transport/Results) retain their original
+assembly, namespaces, constructors and domain-valued properties for compiled SDK consumers.
+They are client results and never used as HTTP payloads. Direct JSON serialization of a domain
+`Hit` now follows the caller's null handling settings. The HTTP API still omits absent hybrid scores.
 
 ## Aggregate and identity boundaries
 

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Playground.Routing.Transport;
+namespace SealVector.Transport.Wire;
 
 /// <summary>
 /// Results and usage returned to the browser and SDK.

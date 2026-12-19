@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Playground.Routing.Transport;
+namespace SealVector.Transport.Wire;
 
 /// <summary>
 /// A ranked record in a search or team shortlist.
