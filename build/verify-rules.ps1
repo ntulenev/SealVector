@@ -81,6 +81,16 @@ internal static class SearchConsumer
 '@
     Test-Rule SealVector.Tests $manual @('SV017')
     Test-Rule SealVector.Tests ($manual.Replace('SearchConsumer', 'SearchFactory')) @()
+    $store = @'
+using Sports;
+
+internal static class ReplayConsumer
+{
+    internal static ISportsStore Create(string assets, string cache) => new SportsStore(assets, cache);
+}
+'@
+    Test-Rule SealVector.Tests $store @('SV017')
+    Test-Rule SealVector.Tests ($store.Replace('ReplayConsumer', 'ReplayFactory')) @()
     $bare = 'internal sealed class Team { public void Add() { } }'
     Test-Rule SealVector $bare @('SV001')
     Test-Rule SealVector.Tests $bare @()

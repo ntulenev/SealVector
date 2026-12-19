@@ -1,3 +1,4 @@
+; 1.4.6 extends SV017 to the sports replay store in consumer assemblies.
 ; 1.2.0 extends SV017 to cross-project services and SV020 to service lookup inside workflows.
 ; 1.2.0 extends SV018 to binary codecs and domain assemblies and SV020 to application and sports workflows.
 

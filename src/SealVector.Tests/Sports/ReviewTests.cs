@@ -1,0 +1,78 @@
+using System.Text.Json;
+
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
+
+using Sports;
+
+namespace SealVector.Tests;
+
+public sealed class ReviewTests
+{
+    [Theory]
+    [InlineData("  mun  ", "mun")]
+    [InlineData("NONE", null)]
+    [InlineData("MUN", null)]
+    [InlineData("mun-w", null)]
+    [InlineData("sixth", null)]
+    [InlineData("mun plus commentary", null)]
+    public async Task ReviewChecksTheOriginalShortlistAndCountsRejectedRequestsAsync(string reply, string? expected)
+    {
+        var label = new TeamLabel("Man United AFC", _squad);
+        var women = _squad with { Gender = "Women" };
+        Hit[] ranking =
+        [
+            new("mun-w", "Manchester United Women", women.Attributes(), 1),
+            new("mun", "Manchester United", _squad.Attributes(), 0.9),
+            new("mun-2", "United Women II", women.Attributes(), 0.8),
+            new("mun-3", "United Women III", women.Attributes(), 0.7),
+            new("mun-4", "United Women IV", women.Attributes(), 0.6),
+            new("sixth", "FC United of Manchester", _squad.Attributes(), 0.5)
+        ];
+        await using var container = Build(messages =>
+        {
+            Assert.Equal([ChatRole.System, ChatRole.User], messages.Select(message => message.Role));
+            using var document = JsonDocument.Parse(messages[1].Text);
+            var prompt = document.RootElement;
+            Assert.Equal(["Metadata", "Text", "candidates"],
+                prompt.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
+            Assert.Equal(label.Text, prompt.GetProperty("Text").GetString());
+            var candidate = Assert.Single(prompt.GetProperty("candidates").EnumerateArray());
+            Assert.Equal("mun", candidate.GetProperty("Id").GetString());
+            Assert.Equal(["Id", "Text"], candidate.EnumerateObject().Select(p => p.Name));
+            return reply;
+        });
+        var reviewer = container.GetRequiredService<ITeamReviewer>();
+        var decision = await Review.DecideAsync(reviewer, label, ranking, default);
+        Assert.True(decision.Requested);
+        Assert.Equal(expected, decision.Team?.Value);
+        Assert.Equal(23, decision.InputTokens);
+        Assert.Equal(2, decision.OutputTokens);
+    }
+
+    [Fact]
+    public async Task ConfirmedMissingAndCanceledCasesNeverContactChatAsync()
+    {
+        await using var container = Build(_ => throw new InvalidOperationException("Unexpected chat request."));
+        var reviewer = container.GetRequiredService<ITeamReviewer>();
+        var source = new TeamLabel("Man Utd", _squad);
+        Hit[] ranking = [new("mun", "Manchester United", _squad.Attributes(), 1)];
+        var match = await Review.DecideAsync(reviewer, source, ranking, default);
+        Assert.Equal(new ReviewDecision(new TeamId("mun"), false, 0, 0), match);
+        var incomplete = source with { Squad = _squad with { Age = null } };
+        Assert.Equal(new ReviewDecision(null, false, 0, 0),
+            await Review.DecideAsync(reviewer, incomplete, ranking, default));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            Review.DecideAsync(reviewer, source, ranking, new CancellationToken(true)));
+    }
+
+    private static ServiceProvider Build(Func<IReadOnlyList<ChatMessage>, string> reply)
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IChatClient>(_ => new ReviewChatClient(reply));
+        services.AddSingleton<ITeamReviewer, ChatTeamReviewer>();
+        return services.BuildServiceProvider();
+    }
+
+    private static readonly Squad _squad = new("Football", "England", "Men", "Senior");
+}

@@ -9,7 +9,7 @@ public sealed class ReplayTests : IDisposable
     [Fact]
     public async Task CachedBatchRequiresTheSameLabelOrderAndShapeAsync()
     {
-        ISportsStore store = new SportsStore(_folder.FullName, _folder.FullName);
+        var store = SportsStoreFactory.Create(_folder.FullName, _folder.FullName);
         string[] labels = ["United", "City"];
         var replay = new Replay(Space, labels, new EmbeddingBatch([[1, 0], [0, 1]], 3));
         await store.SaveAsync(replay, 0, default);
@@ -29,7 +29,7 @@ public sealed class ReplayTests : IDisposable
     [Fact]
     public async Task AdditionalReplayRequiresMatchingModelAndTranslationCountAsync()
     {
-        ISportsStore store = new SportsStore(_folder.FullName, _folder.FullName);
+        var store = SportsStoreFactory.Create(_folder.FullName, _folder.FullName);
         string[] labels = ["United | senior"];
         await store.SaveAsync(new Replay(Space, labels, new([[1, 0], [0, 1]], 3)), 1, default);
         var batch = await store.ReadAsync(Space, labels, 1, default);
