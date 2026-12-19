@@ -1,7 +1,5 @@
 using System.Text.Json;
 
-using SealVector.Client;
-
 namespace Playground;
 
 /// <summary>
@@ -17,9 +15,9 @@ namespace Playground;
 /// Fictional players.
 /// </param>
 internal sealed record SportsData(
-    Document[] Teams,
-    Document[] Championships,
-    Document[] Players)
+    SeedRecord[] Teams,
+    SeedRecord[] Championships,
+    SeedRecord[] Players)
 {
     internal static SportsData Read(Stream stream)
     {

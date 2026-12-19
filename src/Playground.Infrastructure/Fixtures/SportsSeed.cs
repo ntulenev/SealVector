@@ -1,5 +1,4 @@
 using SealVector;
-using SealVector.Client;
 
 namespace Playground;
 
@@ -41,7 +40,7 @@ internal sealed class SportsSeed : ICatalogSeed
         index.UpsertBatch(rows);
     }
 
-    private VectorRecord ToRecord(Document row)
+    private VectorRecord ToRecord(SeedRecord row)
     {
         if (!_fixtures.TryGet(_fixtures.Space, row.Text, out var vector))
         {

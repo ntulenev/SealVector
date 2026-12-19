@@ -1,12 +1,12 @@
-using Playground;
 using Playground.Hosting;
+using Playground.Routing;
 
 var builder = WebApplication.CreateBuilder(args);
-var openAiEnabled = Composition.Register(builder);
+Composition.Register(builder);
 var app = builder.Build();
 app.Use(ApiErrors.HandleAsync);
 app.UseDefaultFiles();
 app.UseStaticFiles();
-app.MapCollections(openAiEnabled);
+app.MapCollections();
 app.MapResolution();
 app.Run();

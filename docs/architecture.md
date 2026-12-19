@@ -26,7 +26,9 @@ flowchart TD
     Engine --> Provider
     Provider --> Local[Captured labels or local trigrams]
     Provider -->|Live enabled| API[OpenAI embeddings]
-    Import --> Catalog[In-memory catalog]
+    HTTP --> Services[Collection, record, analysis and embedding info services]
+    Services --> Catalog[In-memory catalog]
+    Import --> Catalog
     Engine --> Catalog
     Embedded[Embedded .NET caller] --> Catalog
     Catalog --> Index[VectorIndex aggregate]
@@ -34,6 +36,13 @@ flowchart TD
     Embedded -->|Explicit save or load| Store[Snapshot store]
     Store --> Disk[Generation files]
 ```
+
+A record read starts in [RecordRoutes](../src/Playground.Routing/Routes/RecordRoutes.cs).
+The route converts path and query text to a `CollectionName` and a `RecordId`.
+[RecordService](../src/SealVector.Logic/Collections/RecordService.cs) implements `IRecordService`,
+opens the collection through `IIndexLookup` and returns a domain record. The route builds a
+`Document` for the HTTP client. A single record includes its vector. The list omits vectors.
+The seed adapter reads its own file format. Snapshot layouts stay in persistence.
 
 Every host owns its own catalog or study inputs. The Playground populates the catalog
 from the sports replay on startup. The embedded caller controls when a snapshot is saved.
@@ -99,9 +108,12 @@ All production libraries keep their existing public namespaces.
 | SealVector | Models, Abstractions, Logic, Persistence | Embedded API, in-memory catalog and type forwards |
 | Client | Models, Transport, SealVector¹ | Typed HTTP operations |
 | Embeddings | Models, Abstractions, SealVector¹ | OpenAI transport and indexed response decoding |
-| Resolution | Models, Abstractions, Embeddings | Sports identities, eligibility, resolution and chat adapter |
-| Playground | SealVector, Models, Abstractions, Logic, Transport, Embeddings, Resolution | Web composition, routes, fixture adapters and UI |
-| Sports | Models, Abstractions, Embeddings, Resolution | Corpus, evaluation and replay studies |
+| Resolution.Contracts | Models | Team identity, resolution inputs, decisions and service interface |
+| Resolution | Models, Abstractions, Embeddings, Resolution.Contracts | Eligibility, matching, roster and chat adapter |
+| Playground.Routing | Models, Abstractions, Transport, Resolution.Contracts | HTTP endpoints and payload mapping |
+| Playground.Infrastructure | Models, Abstractions, Embeddings | Seed data, replay and provider adapters |
+| Playground | SealVector, Models, Abstractions, Logic, Playground.Routing, Playground.Infrastructure, Embeddings, Resolution, Resolution.Contracts | Web composition, telemetry and UI |
+| Sports | Models, Abstractions, Embeddings, Resolution, Resolution.Contracts | Corpus, evaluation and replay studies |
 | Benchmarks | Models | BenchmarkDotNet harness |
 | Rules | None | Private compiler analyzer attached through shared build targets |
 | SealVector.Tests | All except Rules and Benchmarks | Unit, integration and architecture tests |
@@ -189,12 +201,12 @@ reuse the web application's service registrations with a recording provider and 
 
 ## How a team reaches the index
 
-1. [CollectionRoutes](../src/Playground/Routing/CollectionRoutes.cs) converts each wire document to
+1. [RecordRoutes](../src/Playground.Routing/Routes/RecordRoutes.cs) converts each wire document to
    a `VectorInput`. The route validates the collection name. Record IDs compare ordinally.
    The input takes a snapshot of coordinates and metadata before the first asynchronous call.
 2. [VectorImport](../src/SealVector.Logic/Collections/VectorImport.cs) validates the full batch against
    the collection's space and metric. Only rows without coordinates require embedding.
-3. [SportsProvider](../src/Playground/Embedding/SportsProvider.cs) routes local trigrams separately.
+3. [SportsProvider](../src/Playground.Infrastructure/Embedding/SportsProvider.cs) routes local trigrams separately.
    For a hosted model, it copies captured vectors, requests just the missing labels and places each
    answer back at the original position. Offline mode refuses misses. The HTTP adapter freezes
    the submitted labels before serialization and uses that snapshot to validate the response size.
@@ -288,6 +300,7 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 | SV019 | Name application diagnostic codes |
 | SV020 | Keep infrastructure calls and DI lookups out of Logic, Resolution and sports workflows |
 | SV021 | Cancel a supported asynchronous text read directly |
+| SV022 | Route Playground requests through application services and keep storage and provider interfaces out of HTTP handlers |
 
 SV014 keeps the published array signatures for `IVectorDatabase.Names()`, `EmbeddingBatch.Vectors`,
 `Measurement.Lists`, `Document.Vector`, `SearchRequest.Vector` and `SearchResponse.Hits`.

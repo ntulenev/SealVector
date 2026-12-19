@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Options;
+
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
@@ -14,7 +16,7 @@ namespace Playground.Hosting;
 /// </summary>
 internal static class Composition
 {
-    internal static bool Register(WebApplicationBuilder builder)
+    internal static void Register(WebApplicationBuilder builder)
     {
         var services = builder.Services;
         var configuration = builder.Configuration;
@@ -52,6 +54,9 @@ internal static class Composition
         services.AddSingleton<IEmbeddingProvider, SportsProvider>();
         services.AddSingleton<ICapturedEmbeddings, CapturedEmbeddings>();
         services.AddSingleton<ICatalogSeed, SportsSeed>();
+        services.AddSingleton(Options.Create(new EmbeddingSettings(enabled)));
+        services.AddSingleton<IEmbeddingDirectory, EmbeddingDirectory>();
+        services.AddSingleton<IEmbeddingInfoService, EmbeddingInfoService>();
         RegisterOperations(services);
         services.AddSingleton<IVectorCatalog>(sp =>
         {
@@ -59,7 +64,6 @@ internal static class Composition
             sp.GetRequiredService<ICatalogSeed>().Populate(catalog);
             return catalog;
         });
-        return enabled;
     }
 
     internal static void RegisterOperations(IServiceCollection services)
@@ -68,6 +72,9 @@ internal static class Composition
         services.AddSingleton<IImportService, ImportService>();
         services.AddKeyedSingleton<ISearchService, SearchService>(MeasuredSearch.ENGINE);
         services.AddSingleton<ISearchService, MeasuredSearch>();
-        services.AddSingleton<ICollectionAnalysis, CollectionAnalysis>();
+        services.AddSingleton<ICollectionService, CollectionService>();
+        services.AddSingleton<IRecordService, RecordService>();
+        services.AddSingleton<IInteractiveAnalysis, CollectionAnalysis>();
+        services.AddSingleton<ICollectionAnalysis>(sp => sp.GetRequiredService<IInteractiveAnalysis>());
     }
 }

@@ -31,7 +31,9 @@ public sealed class DomainTests
             var parameters = method.GetParameters();
             if (method.DeclaringType != typeof(IEmbeddingProvider) && parameters.Length > 0)
             {
-                Assert.Equal(typeof(CollectionName), parameters[0].ParameterType);
+                var key = method.DeclaringType == typeof(IEmbeddingDirectory)
+                    ? typeof(VectorSpace) : typeof(CollectionName);
+                Assert.Equal(key, parameters[0].ParameterType);
             }
             Assert.DoesNotContain(parameters, p => p.ParameterType == typeof(string)
                 && method.DeclaringType != typeof(IEmbeddingProvider));

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +12,22 @@ namespace SealVector.Tests;
 
 public sealed class ImportTests
 {
+    [Fact]
+    public async Task MinimalCollectionRequestsKeepIndexDefaultsAndEnforceWidthBeforeCreationAsync()
+    {
+        await using var application = new WebApplicationFactory<PlaygroundHost>();
+        using var http = application.CreateClient();
+        using var valid = await http.PutAsJsonAsync("/api/collections/clubs",
+            new { space = new { model = "team", dimensions = 8192 } });
+        Assert.Equal(HttpStatusCode.NoContent, valid.StatusCode);
+        using var invalid = await http.PutAsJsonAsync("/api/collections/goalkeepers",
+            new { space = new { model = "team", dimensions = 8193 } });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        var collections = await new VectorClient(http).ListAsync();
+        Assert.Equal(new CollectionSpec(new("team", 8192)), collections.Single(c => c.Name == "clubs").Spec);
+        Assert.DoesNotContain(collections, c => c.Name == "goalkeepers");
+    }
+
     [Fact]
     public async Task ValidatesTheWholeRequestBeforeContactingAProviderAsync()
     {
@@ -33,6 +50,10 @@ public sealed class ImportTests
             [new("a", "Leeds"), new("b", "City", Vector: [0, 1]), new("c", "United")]);
         Assert.Equal(3, tokens);
         Assert.Equal(["Leeds", "United"], recorder.Inputs);
+        var listed = await http.GetFromJsonAsync<Document[]>("/api/collections/clubs/records");
+        Assert.NotNull(listed);
+        Assert.Equal(["a", "b", "c"], listed.Select(d => d.Id).Order());
+        Assert.All(listed, document => Assert.Null(document.Vector));
         var first = await client.GetAsync("clubs", "a");
         var second = await client.GetAsync("clubs", "b");
         var third = await client.GetAsync("clubs", "c");

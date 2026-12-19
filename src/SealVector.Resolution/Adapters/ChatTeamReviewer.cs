@@ -35,9 +35,17 @@ internal sealed class ChatTeamReviewer : ITeamReviewer
             Metadata = source.Squad.Attributes(),
             candidates = candidates.Select(h => new { h.Id, h.Text })
         });
-        var response = await _chat.GetResponseAsync(
-            [new ChatMessage(ChatRole.System, INSTRUCTIONS), new ChatMessage(ChatRole.User, payload)],
-            new ChatOptions { Temperature = 0, MaxOutputTokens = MAX_TOKENS }, token);
+        ChatResponse response;
+        try
+        {
+            response = await _chat.GetResponseAsync(
+                [new ChatMessage(ChatRole.System, INSTRUCTIONS), new ChatMessage(ChatRole.User, payload)],
+                new ChatOptions { Temperature = 0, MaxOutputTokens = MAX_TOKENS }, token);
+        }
+        catch (System.ClientModel.ClientResultException ex)
+        {
+            throw new HttpRequestException("Team review request failed.", ex);
+        }
         var answer = response.Text.Trim();
         return new ReviewAnswer(answer == ABSTAIN ? null : answer, response.Usage?.InputTokenCount ?? 0,
             response.Usage?.OutputTokenCount ?? 0);

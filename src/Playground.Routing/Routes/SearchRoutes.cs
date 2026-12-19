@@ -1,0 +1,29 @@
+using Playground.Routing.Transport;
+
+using SealVector;
+using SealVector.Client;
+namespace Playground.Routing;
+
+/// <summary>
+/// Translates HTTP search requests and ranked hits at the API boundary.
+/// </summary>
+internal static class SearchRoutes
+{
+    internal static void MapSearch(this RouteGroupBuilder api) => api.MapPost("/{name}/search", SearchAsync);
+
+    internal static HitResponse ToResponse(Hit hit) =>
+        new(hit.Id, hit.Text, hit.Metadata, hit.Score, hit.Hybrid is { } evidence
+            ? new HybridResponse(evidence.Vector, evidence.Lexical, evidence.Combined) : null);
+
+    private static async Task<RankingResponse> SearchAsync(string name, SearchRequest request, ISearchService service,
+        CancellationToken token)
+    {
+        var query = new VectorQuery(request.Text, request.Vector, request.TopK, request.Filter,
+            request.Probes, request.EfSearch)
+        { Hybrid = request.Hybrid, Explain = request.Explain };
+        var result = await service.SearchAsync(new CollectionName(name), query, token);
+        return new RankingResponse(result.Hits.Select(ToResponse).ToArray(), result.Embedding.TotalMilliseconds,
+            result.Search.TotalMilliseconds, result.Tokens, result.Explanation is { } trace
+                ? new ExplanationResponse(trace.Query, trace.VectorMs, trace.HybridMs) : null, result.CacheHit);
+    }
+}
