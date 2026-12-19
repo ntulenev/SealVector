@@ -2,6 +2,17 @@ namespace SealVector.Tests;
 
 public sealed class FlatTests
 {
+    [Theory]
+    [InlineData(DistanceMetric.Cosine)]
+    [InlineData(DistanceMetric.DotProduct)]
+    [InlineData(DistanceMetric.Euclidean)]
+    public void EmptyVectorsAreInvalidEvenWithMatchingWidthsAndNoClubs(DistanceMetric metric)
+    {
+        Assert.Throws<ArgumentException>(() => VectorMath.Score([], [], metric));
+        Assert.Throws<ArgumentException>(() => SimdMath.Score([], [], metric));
+        Assert.Throws<ArgumentException>(() => FlatIndex.Search([], [], 1, metric));
+    }
+
     [Fact]
     public void KnownAnglesAndLengths()
     {
