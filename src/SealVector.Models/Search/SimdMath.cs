@@ -2,13 +2,23 @@ using System.Numerics;
 
 namespace SealVector;
 
-/// <summary>Widened SIMD arithmetic with a scalar tail for arbitrary vector widths.</summary>
+/// <summary>
+/// Widened SIMD arithmetic with a scalar tail for arbitrary vector widths.
+/// </summary>
 public static class SimdMath
 {
-    /// <summary>Computes a validated score with hardware acceleration when available.</summary>
-    /// <param name="a">First vector.</param>
-    /// <param name="b">Second vector.</param>
-    /// <param name="metric">Ranking function.</param>
+    /// <summary>
+    /// Computes a validated score with hardware acceleration when available.
+    /// </summary>
+    /// <param name="a">
+    /// First vector.
+    /// </param>
+    /// <param name="b">
+    /// Second vector.
+    /// </param>
+    /// <param name="metric">
+    /// Ranking function.
+    /// </param>
     public static double Score(ReadOnlySpan<float> a, ReadOnlySpan<float> b, DistanceMetric metric)
     {
         VectorMath.Validate(a, b.Length, metric);

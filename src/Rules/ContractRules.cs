@@ -6,7 +6,9 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace SealVector.Build;
 
-/// <summary>Checks method names, injected services, collection contracts and JSON field names.</summary>
+/// <summary>
+/// Checks method names, injected services, collection contracts and JSON field names.
+/// </summary>
 internal static class ContractRules
 {
     internal static void Register(CompilationStartAnalysisContext start, bool tests)

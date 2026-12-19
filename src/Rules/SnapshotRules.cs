@@ -5,7 +5,9 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace SealVector.Build;
 
-/// <summary>Checks whether collection getters share mutable storage with their callers.</summary>
+/// <summary>
+/// Checks whether collection getters share mutable storage with their callers.
+/// </summary>
 internal static class SnapshotRules
 {
     internal static bool ExposesStorage(SyntaxNodeAnalysisContext context, PropertyDeclarationSyntax property,

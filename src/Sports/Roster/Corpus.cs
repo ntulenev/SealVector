@@ -2,7 +2,9 @@ using System.Collections.Immutable;
 
 namespace Sports;
 
-/// <summary>A frozen dataset with checked squad assignments and evaluation keys.</summary>
+/// <summary>
+/// A frozen dataset with checked squad assignments and evaluation keys.
+/// </summary>
 internal sealed class Corpus
 {
     internal Corpus(IEnumerable<Team> teams, IEnumerable<Championship> championships, IEnumerable<Player> players,

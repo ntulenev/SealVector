@@ -1,6 +1,8 @@
 namespace Sports;
 
-/// <summary>Ordinal player identity within the sports corpus.</summary>
+/// <summary>
+/// Ordinal player identity within the sports corpus.
+/// </summary>
 internal sealed record PlayerId
 {
     internal PlayerId(string value)

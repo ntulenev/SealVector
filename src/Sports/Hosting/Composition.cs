@@ -8,7 +8,9 @@ using SealVector.Resolution.Hosting;
 
 namespace Sports.Hosting;
 
-/// <summary>Configures only the live capabilities requested by this experiment.</summary>
+/// <summary>
+/// Configures only the live capabilities requested by this experiment.
+/// </summary>
 internal static class Composition
 {
     internal static IHost Build(ExperimentPlan plan)

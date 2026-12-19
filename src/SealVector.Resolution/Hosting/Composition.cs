@@ -8,7 +8,9 @@ using Sports;
 
 namespace SealVector.Resolution.Hosting;
 
-/// <summary>Shares the optional team reviewer across the web and console hosts.</summary>
+/// <summary>
+/// Shares the optional team reviewer across the web and console hosts.
+/// </summary>
 internal static class Composition
 {
     internal static void AddTeamReview(this IServiceCollection services)

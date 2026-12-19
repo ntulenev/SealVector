@@ -6,7 +6,9 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace SealVector.Build;
 
-/// <summary>Follows paths on which a required argument can still reach a member access without a guard.</summary>
+/// <summary>
+/// Follows paths on which a required argument can still reach a member access without a guard.
+/// </summary>
 internal static class ParameterFlow
 {
     internal static bool UnsafeAccess(SyntaxNodeAnalysisContext context, BaseMethodDeclarationSyntax method,

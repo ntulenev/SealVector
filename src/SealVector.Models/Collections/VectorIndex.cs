@@ -2,11 +2,17 @@ using System.Collections.Immutable;
 
 namespace SealVector;
 
-/// <summary>Owns one vector space and serializes access to its mutable index.</summary>
+/// <summary>
+/// Owns one vector space and serializes access to its mutable index.
+/// </summary>
 public sealed class VectorIndex
 {
-    /// <summary>Creates an empty collection.</summary>
-    /// <param name="spec">Fixed vector space and search settings.</param>
+    /// <summary>
+    /// Creates an empty collection.
+    /// </summary>
+    /// <param name="spec">
+    /// Fixed vector space and search settings.
+    /// </param>
     public VectorIndex(CollectionSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
@@ -14,10 +20,14 @@ public sealed class VectorIndex
         Spec = spec;
     }
 
-    /// <summary>Gets immutable collection settings.</summary>
+    /// <summary>
+    /// Gets immutable collection settings.
+    /// </summary>
     public CollectionSpec Spec { get; }
 
-    /// <summary>Gets the number of active records.</summary>
+    /// <summary>
+    /// Gets the number of active records.
+    /// </summary>
     public int Count
     {
         get
@@ -29,7 +39,9 @@ public sealed class VectorIndex
         }
     }
 
-    /// <summary>Returns a stable snapshot of all active records.</summary>
+    /// <summary>
+    /// Returns a stable snapshot of all active records.
+    /// </summary>
     public ImmutableArray<VectorRecord> Snapshot()
     {
         lock (_gate)
@@ -38,8 +50,12 @@ public sealed class VectorIndex
         }
     }
 
-    /// <summary>Looks up a document by its ordinal key.</summary>
-    /// <param name="id">Document identifier.</param>
+    /// <summary>
+    /// Looks up a document by its ordinal key.
+    /// </summary>
+    /// <param name="id">
+    /// Document identifier.
+    /// </param>
     public VectorRecord? Get(RecordId id)
     {
         ArgumentNullException.ThrowIfNull(id);
@@ -49,17 +65,29 @@ public sealed class VectorIndex
         }
     }
 
-    /// <summary>Checks coordinates against this index without changing its state.</summary>
-    /// <param name="vector">Coordinates supplied by the caller.</param>
+    /// <summary>
+    /// Checks coordinates against this index without changing its state.
+    /// </summary>
+    /// <param name="vector">
+    /// Coordinates supplied by the caller.
+    /// </param>
     public void ValidateVector(ReadOnlySpan<float> vector) =>
         VectorMath.Validate(vector, Spec.Space.Dimensions, Spec.Metric);
 
-    /// <summary>Replaces the complete document with this key.</summary>
-    /// <param name="row">Validated document in this collection's vector space.</param>
+    /// <summary>
+    /// Replaces the complete document with this key.
+    /// </summary>
+    /// <param name="row">
+    /// Validated document in this collection's vector space.
+    /// </param>
     public void UpsertVector(VectorRecord row) => UpsertBatch([row]);
 
-    /// <summary>Validates an entire import before applying any changes.</summary>
-    /// <param name="rows">Documents in write order. The last duplicate wins.</param>
+    /// <summary>
+    /// Validates an entire import before applying any changes.
+    /// </summary>
+    /// <param name="rows">
+    /// Documents in write order. The last duplicate wins.
+    /// </param>
     public void UpsertBatch(IEnumerable<VectorRecord> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
@@ -80,8 +108,12 @@ public sealed class VectorIndex
         }
     }
 
-    /// <summary>Removes an existing record and reports whether it existed.</summary>
-    /// <param name="id">Document key.</param>
+    /// <summary>
+    /// Removes an existing record and reports whether it existed.
+    /// </summary>
+    /// <param name="id">
+    /// Document key.
+    /// </param>
     public bool Delete(RecordId id)
     {
         ArgumentNullException.ThrowIfNull(id);
@@ -93,7 +125,9 @@ public sealed class VectorIndex
         }
     }
 
-    /// <summary>Builds or rebuilds derived search data from current records.</summary>
+    /// <summary>
+    /// Builds or rebuilds derived search data from current records.
+    /// </summary>
     public void Rebuild()
     {
         lock (_gate)
@@ -103,7 +137,9 @@ public sealed class VectorIndex
         }
     }
 
-    /// <summary>Returns observed sizes of the trained inverted lists.</summary>
+    /// <summary>
+    /// Returns observed sizes of the trained inverted lists.
+    /// </summary>
     public int[] ClusterSizes()
     {
         lock (_gate)
@@ -112,12 +148,24 @@ public sealed class VectorIndex
         }
     }
 
-    /// <summary>Searches by vector without calling an embedding provider.</summary>
-    /// <param name="query">Coordinates in this collection's space.</param>
-    /// <param name="topK">Maximum hits.</param>
-    /// <param name="filter">All pairs must be present and equal.</param>
-    /// <param name="probes">Optional number of nearest IVF partitions to search.</param>
-    /// <param name="efSearch">Optional width of the HNSW candidate set.</param>
+    /// <summary>
+    /// Searches by vector without calling an embedding provider.
+    /// </summary>
+    /// <param name="query">
+    /// Coordinates in this collection's space.
+    /// </param>
+    /// <param name="topK">
+    /// Maximum hits.
+    /// </param>
+    /// <param name="filter">
+    /// All pairs must be present and equal.
+    /// </param>
+    /// <param name="probes">
+    /// Optional number of nearest IVF partitions to search.
+    /// </param>
+    /// <param name="efSearch">
+    /// Optional width of the HNSW candidate set.
+    /// </param>
     public Hit[] SearchVector(ReadOnlySpan<float> query, int topK,
         IReadOnlyDictionary<string, string>? filter = null, int? probes = null, int? efSearch = null)
     {

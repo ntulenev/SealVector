@@ -3,11 +3,17 @@ using SealVector.Client;
 
 namespace Playground;
 
-/// <summary>Pairs the sports corpus with captured vectors during catalog creation.</summary>
+/// <summary>
+/// Pairs the sports corpus with captured vectors during catalog creation.
+/// </summary>
 internal sealed class SportsSeed : ICatalogSeed
 {
-    /// <summary>Uses the same replay as the provider router.</summary>
-    /// <param name="fixtures">Read-only embeddings.</param>
+    /// <summary>
+    /// Uses the same replay as the provider router.
+    /// </summary>
+    /// <param name="fixtures">
+    /// Read-only embeddings.
+    /// </param>
     public SportsSeed(ICapturedEmbeddings fixtures)
     {
         ArgumentNullException.ThrowIfNull(fixtures);

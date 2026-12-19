@@ -2,7 +2,9 @@ using System.Collections.Immutable;
 
 namespace SealVector;
 
-/// <summary>Encodes the optional version-one graph and partition cache in snapshot row order.</summary>
+/// <summary>
+/// Encodes the optional version-one graph and partition cache in snapshot row order.
+/// </summary>
 internal static class IndexCache
 {
     internal static void Write(BinaryWriter writer, CollectionSpec spec, IReadOnlyList<VectorRecord> rows)

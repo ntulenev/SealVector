@@ -1,10 +1,20 @@
 namespace Sports;
 
-/// <summary>Original sports fixture row before identity resolution.</summary>
-/// <param name="Text">Display name.</param>
-/// <param name="Metadata">Section-specific attributes.</param>
-/// <param name="Id">Document identifier for a canonical row.</param>
-/// <param name="Expected">Expected identifier for a query.</param>
+/// <summary>
+/// Original sports fixture row before identity resolution.
+/// </summary>
+/// <param name="Text">
+/// Display name.
+/// </param>
+/// <param name="Metadata">
+/// Section-specific attributes.
+/// </param>
+/// <param name="Id">
+/// Document identifier for a canonical row.
+/// </param>
+/// <param name="Expected">
+/// Expected identifier for a query.
+/// </param>
 internal sealed record CorpusRow(string Text, IReadOnlyDictionary<string, string> Metadata,
     string? Id = null, string? Expected = null)
 {

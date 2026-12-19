@@ -269,7 +269,7 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 | --- | --- |
 | SV001 | Meaningful summary or inherited documentation on required declarations |
 | SV002 | Each parameter documented once by its actual name |
-| SV003 | Aligned XML comments, multiline tag placement and XML width |
+| SV003 | Align XML comments, respect the configured width and isolate every opening and closing tag |
 | SV004 | Raw settings confined to host composition, required options and startup validation |
 | SV005 | Required, guarded loggers and no null logger implementations |
 | SV006 | Fields and constants after properties, constructors and methods |
@@ -299,3 +299,29 @@ async naming, member order, line width and named deadlines. The
 [probe script](../build/verify-rules.ps1) compiles temporary good and bad inputs with the actual
 project imports and checks the diagnostic IDs. Run it separately from other builds in the same
 checkout. See [verification](api.md#verification) for the full sequence.
+
+### XML documentation layout
+
+The [Visual Studio template](https://learn.microsoft.com/en-us/visualstudio/ide/reference/generate-xml-documentation-comments?view=visualstudio)
+splits a summary across lines and shows short parameters and returns inline.
+SealVector applies the expanded layout to **every paired element**, including nested tags.
+SV003 requires the opening tag and closing tag each to occupy a line of their own.
+Align each `///` with the declaration and stay within the 120-character limit.
+Self-closing references such as `<paramref/>` can appear in the text.
+
+```csharp
+/// <summary>
+/// Finds a team by its provider label.
+/// </summary>
+/// <param name="label">
+/// The incoming team name.
+/// </param>
+/// <returns>
+/// The team matching <paramref name="label"/> or null if the name is ambiguous.
+/// </returns>
+Team? Find(string label);
+```
+
+Use `/// <inheritdoc/>` for inherited contracts. The
+[documentation analyzer](../src/Rules/DocumentationRules.cs) checks layout independently of
+whether the declaration requires a summary. This includes properties, fields and events.

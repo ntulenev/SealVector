@@ -5,13 +5,23 @@ using Microsoft.Extensions.Options;
 
 namespace SealVector.Embeddings;
 
-/// <summary>Submits float embedding requests to the OpenAI API.</summary>
+/// <summary>
+/// Submits float embedding requests to the OpenAI API.
+/// </summary>
 public sealed class OpenAiProvider : IEmbeddingProvider
 {
-    /// <summary>Uses the supplied HTTP transport and host-bound credentials.</summary>
-    /// <param name="clients">Transport factory.</param>
-    /// <param name="settings">Validated provider settings.</param>
-    /// <param name="decoder">Protocol decoder.</param>
+    /// <summary>
+    /// Uses the supplied HTTP transport and host-bound credentials.
+    /// </summary>
+    /// <param name="clients">
+    /// Transport factory.
+    /// </param>
+    /// <param name="settings">
+    /// Validated provider settings.
+    /// </param>
+    /// <param name="decoder">
+    /// Protocol decoder.
+    /// </param>
     public OpenAiProvider(IHttpClientFactory clients, IOptions<OpenAiOptions> settings, IEmbeddingDecoder decoder)
     {
         ArgumentNullException.ThrowIfNull(settings);

@@ -4,12 +4,20 @@ using SealVector;
 
 namespace Sports;
 
-/// <summary>Coordinates hybrid retrieval, hard squad checks and opt-in shortlist review.</summary>
+/// <summary>
+/// Coordinates hybrid retrieval, hard squad checks and opt-in shortlist review.
+/// </summary>
 internal sealed class TeamResolver : ITeamResolution
 {
-    /// <summary>Connects the host's search workflow and explicitly enabled reviewer.</summary>
-    /// <param name="search">Catalog search service.</param>
-    /// <param name="reviewers">Empty offline or one configured team reviewer.</param>
+    /// <summary>
+    /// Connects the host's search workflow and explicitly enabled reviewer.
+    /// </summary>
+    /// <param name="search">
+    /// Catalog search service.
+    /// </param>
+    /// <param name="reviewers">
+    /// Empty offline or one configured team reviewer.
+    /// </param>
     public TeamResolver(ISearchService search, IEnumerable<ITeamReviewer> reviewers)
     {
         ArgumentNullException.ThrowIfNull(search);

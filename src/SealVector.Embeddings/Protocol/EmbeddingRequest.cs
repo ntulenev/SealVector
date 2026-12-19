@@ -3,7 +3,9 @@ using System.Text.Json.Serialization;
 
 namespace SealVector.Embeddings;
 
-/// <summary>Freezes the provider payload before HTTP serialization and response validation.</summary>
+/// <summary>
+/// Freezes the provider payload before HTTP serialization and response validation.
+/// </summary>
 internal sealed record EmbeddingRequest
 {
     internal EmbeddingRequest(VectorSpace space, IReadOnlyList<string> labels)

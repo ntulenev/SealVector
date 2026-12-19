@@ -8,7 +8,9 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace SealVector.Build;
 
-/// <summary>Correlates registrations with service consumers and startup validation across source files.</summary>
+/// <summary>
+/// Correlates registrations with service consumers and startup validation across source files.
+/// </summary>
 internal static class RegistrationRules
 {
     internal static void Register(CompilationStartAnalysisContext start, bool tests)

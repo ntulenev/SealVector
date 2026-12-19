@@ -1,3 +1,4 @@
+; 1.12.3 extends SV003 to every paired XML documentation tag, including short summaries and parameters.
 ; 1.10.0 extends SV017 and SV020 to shared team resolution and roster workflows.
 ; 1.4.6 extends SV017 to the sports replay store in consumer assemblies.
 ; 1.2.0 extends SV017 to cross-project services and SV020 to service lookup inside workflows.

@@ -2,13 +2,23 @@ using System.Runtime.InteropServices;
 
 namespace SealVector;
 
-/// <summary>Compact exhaustive index with one reusable decode buffer per search.</summary>
+/// <summary>
+/// Compact exhaustive index with one reusable decode buffer per search.
+/// </summary>
 public sealed class PackedIndex
 {
-    /// <summary>Encodes coordinates and retains only identifiers and packed data.</summary>
-    /// <param name="rows">Source documents.</param>
-    /// <param name="precision">Storage representation.</param>
-    /// <param name="metric">Ranking function.</param>
+    /// <summary>
+    /// Encodes coordinates and retains only identifiers and packed data.
+    /// </summary>
+    /// <param name="rows">
+    /// Source documents.
+    /// </param>
+    /// <param name="precision">
+    /// Storage representation.
+    /// </param>
+    /// <param name="metric">
+    /// Ranking function.
+    /// </param>
     public PackedIndex(IReadOnlyList<VectorRecord> rows, Precision precision, DistanceMetric metric)
     {
         ArgumentNullException.ThrowIfNull(rows);
@@ -39,12 +49,20 @@ public sealed class PackedIndex
         }
     }
 
-    /// <summary>Gets the exact vector payload size including per-row scale factors.</summary>
+    /// <summary>
+    /// Gets the exact vector payload size including per-row scale factors.
+    /// </summary>
     public int PayloadBytes => _bytes.Length;
 
-    /// <summary>Searches packed rows using a full-precision query.</summary>
-    /// <param name="query">Uncompressed query.</param>
-    /// <param name="topK">Maximum matches.</param>
+    /// <summary>
+    /// Searches packed rows using a full-precision query.
+    /// </summary>
+    /// <param name="query">
+    /// Uncompressed query.
+    /// </param>
+    /// <param name="topK">
+    /// Maximum matches.
+    /// </param>
     public Hit[] Search(ReadOnlySpan<float> query, int topK)
     {
         VectorMath.Validate(query, _width, _metric);

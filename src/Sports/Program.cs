@@ -5,7 +5,9 @@ using Sports.Hosting;
 
 namespace Sports;
 
-/// <summary>Runs a single command and shuts down the sports host on completion or cancellation.</summary>
+/// <summary>
+/// Runs a single command and shuts down the sports host on completion or cancellation.
+/// </summary>
 internal static class Program
 {
     internal static async Task Main(string[] args)

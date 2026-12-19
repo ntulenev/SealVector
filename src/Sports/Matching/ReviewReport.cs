@@ -4,7 +4,9 @@ using SealVector;
 
 namespace Sports;
 
-/// <summary>Reports accepted and deferred team links and the cost of the experiment.</summary>
+/// <summary>
+/// Reports accepted and deferred team links and the cost of the experiment.
+/// </summary>
 internal static class ReviewReport
 {
     internal static async Task RunAsync(ITeamReviewer reviewer, IReadOnlyList<Example> cases,

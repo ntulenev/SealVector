@@ -7,11 +7,15 @@ using SealVector;
 
 namespace Benchmarks;
 
-/// <summary>Compares full cosine scans of the same deterministic input using a checksum.</summary>
+/// <summary>
+/// Compares full cosine scans of the same deterministic input using a checksum.
+/// </summary>
 [MemoryDiagnoser]
 public class ScanBenchmarks
 {
-    /// <summary>Generates the corpus once outside the timed interval.</summary>
+    /// <summary>
+    /// Generates the corpus once outside the timed interval.
+    /// </summary>
     [GlobalSetup]
     public void Setup()
     {
@@ -29,7 +33,9 @@ public class ScanBenchmarks
         _view = _mapping.CreateViewAccessor();
     }
 
-    /// <summary>Releases the mapped temporary file.</summary>
+    /// <summary>
+    /// Releases the mapped temporary file.
+    /// </summary>
     [GlobalCleanup]
     public void Cleanup()
     {
@@ -38,7 +44,9 @@ public class ScanBenchmarks
         File.Delete(_file);
     }
 
-    /// <summary>Scores individual row arrays using the scalar reference.</summary>
+    /// <summary>
+    /// Scores individual row arrays using the scalar reference.
+    /// </summary>
     [Benchmark(Baseline = true)]
     public double Scalar()
     {
@@ -50,15 +58,21 @@ public class ScanBenchmarks
         return sum;
     }
 
-    /// <summary>Scans contiguous scalar spans.</summary>
+    /// <summary>
+    /// Scans contiguous scalar spans.
+    /// </summary>
     [Benchmark]
     public double Contiguous() => Scan(_data, false);
 
-    /// <summary>Scans contiguous spans with SIMD.</summary>
+    /// <summary>
+    /// Scans contiguous spans with SIMD.
+    /// </summary>
     [Benchmark]
     public double Simd() => Scan(_data, true);
 
-    /// <summary>Reads the mapped file into a rented array before scanning.</summary>
+    /// <summary>
+    /// Reads the mapped file into a rented array before scanning.
+    /// </summary>
     [Benchmark]
     public double Mapped()
     {
@@ -74,7 +88,9 @@ public class ScanBenchmarks
         }
     }
 
-    /// <summary>Distributes disjoint output slots across workers.</summary>
+    /// <summary>
+    /// Distributes disjoint output slots across workers.
+    /// </summary>
     [Benchmark]
     public double ParallelSimd()
     {

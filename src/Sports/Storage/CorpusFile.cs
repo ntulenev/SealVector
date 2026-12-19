@@ -1,10 +1,20 @@
 namespace Sports;
 
-/// <summary>Maps the original JSON document to typed identities before matching.</summary>
-/// <param name="Teams">Candidate squads.</param>
-/// <param name="Championships">Competitions.</param>
-/// <param name="Players">Rosters with team display names.</param>
-/// <param name="Queries">Labeled test cases.</param>
+/// <summary>
+/// Maps the original JSON document to typed identities before matching.
+/// </summary>
+/// <param name="Teams">
+/// Candidate squads.
+/// </param>
+/// <param name="Championships">
+/// Competitions.
+/// </param>
+/// <param name="Players">
+/// Rosters with team display names.
+/// </param>
+/// <param name="Queries">
+/// Labeled test cases.
+/// </param>
 internal sealed record CorpusFile(CorpusRow[] Teams, CorpusRow[] Championships, CorpusRow[] Players,
     CorpusRow[] Queries)
 {

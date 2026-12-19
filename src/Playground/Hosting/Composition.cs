@@ -9,7 +9,9 @@ using Sports;
 
 namespace Playground.Hosting;
 
-/// <summary>Composes the loopback playground and optional live provider.</summary>
+/// <summary>
+/// Composes the loopback playground and optional live provider.
+/// </summary>
 internal static class Composition
 {
     internal static bool Register(WebApplicationBuilder builder)

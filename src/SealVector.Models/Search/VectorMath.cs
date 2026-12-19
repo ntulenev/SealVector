@@ -1,12 +1,22 @@
 namespace SealVector;
 
-/// <summary>Reference arithmetic for dense vectors with double precision accumulation.</summary>
+/// <summary>
+/// Reference arithmetic for dense vectors with double precision accumulation.
+/// </summary>
 public static class VectorMath
 {
-    /// <summary>Returns the original score, including positive Euclidean distances.</summary>
-    /// <param name="a">First vector.</param>
-    /// <param name="b">Second vector of matching width.</param>
-    /// <param name="metric">Comparison function.</param>
+    /// <summary>
+    /// Returns the original score, including positive Euclidean distances.
+    /// </summary>
+    /// <param name="a">
+    /// First vector.
+    /// </param>
+    /// <param name="b">
+    /// Second vector of matching width.
+    /// </param>
+    /// <param name="metric">
+    /// Comparison function.
+    /// </param>
     public static double Score(ReadOnlySpan<float> a, ReadOnlySpan<float> b, DistanceMetric metric)
     {
         Validate(a, b.Length, metric);

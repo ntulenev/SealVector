@@ -1,11 +1,19 @@
 namespace SealVector;
 
-/// <summary>Opens a named collection and delegates to the shared import workflow.</summary>
+/// <summary>
+/// Opens a named collection and delegates to the shared import workflow.
+/// </summary>
 public sealed class ImportService : IImportService
 {
-    /// <summary>Uses the catalog and provider selected by the host.</summary>
-    /// <param name="reader">Collection lookup.</param>
-    /// <param name="provider">Text vectorizer.</param>
+    /// <summary>
+    /// Uses the catalog and provider selected by the host.
+    /// </summary>
+    /// <param name="reader">
+    /// Collection lookup.
+    /// </param>
+    /// <param name="provider">
+    /// Text vectorizer.
+    /// </param>
     public ImportService(IIndexLookup reader, IEmbeddingProvider provider)
     {
         ArgumentNullException.ThrowIfNull(reader);

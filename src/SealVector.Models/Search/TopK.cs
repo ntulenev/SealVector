@@ -1,6 +1,8 @@
 namespace SealVector;
 
-/// <summary>Maintains the worst retained candidate at the root.</summary>
+/// <summary>
+/// Maintains the worst retained candidate at the root.
+/// </summary>
 internal sealed class TopK
 {
     internal TopK(int capacity)

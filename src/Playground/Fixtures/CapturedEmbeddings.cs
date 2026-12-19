@@ -5,10 +5,14 @@ using SealVector;
 
 namespace Playground;
 
-/// <summary>Loads one immutable replay per host and exposes read-only vector views.</summary>
+/// <summary>
+/// Loads one immutable replay per host and exposes read-only vector views.
+/// </summary>
 internal sealed class CapturedEmbeddings : ICapturedEmbeddings
 {
-    /// <summary>Reads and validates the bundled model output once.</summary>
+    /// <summary>
+    /// Reads and validates the bundled model output once.
+    /// </summary>
     public CapturedEmbeddings()
     {
         var data = Load();

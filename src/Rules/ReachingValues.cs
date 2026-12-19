@@ -6,7 +6,9 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace SealVector.Build;
 
-/// <summary>Finds the last local assignment on each path leading to an observed use.</summary>
+/// <summary>
+/// Finds the last local assignment on each path leading to an observed use.
+/// </summary>
 internal static class ReachingValues
 {
     internal static IEnumerable<IOperation> Alternatives(OperationAnalysisContext context, IOperation value)

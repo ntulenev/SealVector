@@ -2,7 +2,9 @@ using SealVector;
 
 namespace Sports;
 
-/// <summary>Replays context, translation, projection and index experiments independently of model training.</summary>
+/// <summary>
+/// Replays context, translation, projection and index experiments independently of model training.
+/// </summary>
 internal static class Study
 {
     internal static string[] ContextLabels(Corpus corpus) =>

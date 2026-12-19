@@ -4,7 +4,9 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace SealVector.Build;
 
-/// <summary>Protects stable diagnostic identifiers while leaving display messages and ordinary data alone.</summary>
+/// <summary>
+/// Protects stable diagnostic identifiers while leaving display messages and ordinary data alone.
+/// </summary>
 internal static class DiagnosticCodeRules
 {
     internal static void Check(OperationAnalysisContext context)

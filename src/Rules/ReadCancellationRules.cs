@@ -6,7 +6,9 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace SealVector.Build;
 
-/// <summary>Detects abandoned reader operations when the read itself supports cancellation.</summary>
+/// <summary>
+/// Detects abandoned reader operations when the read itself supports cancellation.
+/// </summary>
 internal static class ReadCancellationRules
 {
     internal static void Check(OperationAnalysisContext context)

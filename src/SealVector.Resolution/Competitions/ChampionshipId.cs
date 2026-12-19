@@ -1,6 +1,8 @@
 namespace Sports;
 
-/// <summary>Ordinal championship identity within the sports corpus.</summary>
+/// <summary>
+/// Ordinal championship identity within the sports corpus.
+/// </summary>
 internal sealed record ChampionshipId
 {
     internal ChampionshipId(string value)

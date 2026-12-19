@@ -2,11 +2,17 @@ using SealVector;
 
 namespace Playground;
 
-/// <summary>Shares validated live vectors within one host and returns caller-owned copies.</summary>
+/// <summary>
+/// Shares validated live vectors within one host and returns caller-owned copies.
+/// </summary>
 internal sealed class CachedEmbeddings : IEmbeddingProvider, IDisposable
 {
-    /// <summary>Wraps the live transport before replay results are merged.</summary>
-    /// <param name="provider">Uncached provider for missing labels.</param>
+    /// <summary>
+    /// Wraps the live transport before replay results are merged.
+    /// </summary>
+    /// <param name="provider">
+    /// Uncached provider for missing labels.
+    /// </param>
     public CachedEmbeddings([FromKeyedServices(RAW)] IEmbeddingProvider provider)
     {
         ArgumentNullException.ThrowIfNull(provider);

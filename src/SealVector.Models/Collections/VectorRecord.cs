@@ -2,14 +2,26 @@ using System.Collections.Immutable;
 
 namespace SealVector;
 
-/// <summary>Immutable document with its coordinates and searchable attributes.</summary>
+/// <summary>
+/// Immutable document with its coordinates and searchable attributes.
+/// </summary>
 public sealed class VectorRecord
 {
-    /// <summary>Copies the caller's coordinates and metadata.</summary>
-    /// <param name="id">Unique key within one collection.</param>
-    /// <param name="text">Original label.</param>
-    /// <param name="vector">Coordinates supplied by the collection model.</param>
-    /// <param name="metadata">Case-sensitive attributes.</param>
+    /// <summary>
+    /// Copies the caller's coordinates and metadata.
+    /// </summary>
+    /// <param name="id">
+    /// Unique key within one collection.
+    /// </param>
+    /// <param name="text">
+    /// Original label.
+    /// </param>
+    /// <param name="vector">
+    /// Coordinates supplied by the collection model.
+    /// </param>
+    /// <param name="metadata">
+    /// Case-sensitive attributes.
+    /// </param>
     public VectorRecord(string id, string text, ReadOnlySpan<float> vector,
         IReadOnlyDictionary<string, string>? metadata = null)
     {
@@ -39,18 +51,28 @@ public sealed class VectorRecord
         return copy;
     }
 
-    /// <summary>Gets the document key.</summary>
+    /// <summary>
+    /// Gets the document key.
+    /// </summary>
     public string Id => Key.Value;
 
-    /// <summary>Gets the validated key used for domain operations.</summary>
+    /// <summary>
+    /// Gets the validated key used for domain operations.
+    /// </summary>
     public RecordId Key { get; }
 
-    /// <summary>Gets the original label.</summary>
+    /// <summary>
+    /// Gets the original label.
+    /// </summary>
     public string Text { get; }
 
-    /// <summary>Gets stored coordinates.</summary>
+    /// <summary>
+    /// Gets stored coordinates.
+    /// </summary>
     public ImmutableArray<float> Vector { get; }
 
-    /// <summary>Gets filter attributes.</summary>
+    /// <summary>
+    /// Gets filter attributes.
+    /// </summary>
     public ImmutableDictionary<string, string> Metadata { get; }
 }

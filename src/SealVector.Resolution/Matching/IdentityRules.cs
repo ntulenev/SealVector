@@ -2,7 +2,9 @@ using SealVector;
 
 namespace Sports;
 
-/// <summary>Separates known identities and hard attributes from candidate similarity.</summary>
+/// <summary>
+/// Separates known identities and hard attributes from candidate similarity.
+/// </summary>
 internal static class IdentityRules
 {
     internal static string Normalize(string value) =>

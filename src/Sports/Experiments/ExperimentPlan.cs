@@ -3,12 +3,24 @@ using SealVector.Embeddings;
 
 namespace Sports;
 
-/// <summary>Explicit experiment modes selected at the CLI boundary.</summary>
-/// <param name="Live">Submit the base labels to the provider.</param>
-/// <param name="Compare">Compare every configured space.</param>
-/// <param name="Study">Run evaluation and index experiments.</param>
-/// <param name="Review">Request a second opinion on unresolved candidates.</param>
-/// <param name="Refresh">Refresh the context and translation batch.</param>
+/// <summary>
+/// Explicit experiment modes selected at the CLI boundary.
+/// </summary>
+/// <param name="Live">
+/// Submit the base labels to the provider.
+/// </param>
+/// <param name="Compare">
+/// Compare every configured space.
+/// </param>
+/// <param name="Study">
+/// Run evaluation and index experiments.
+/// </param>
+/// <param name="Review">
+/// Request a second opinion on unresolved candidates.
+/// </param>
+/// <param name="Refresh">
+/// Refresh the context and translation batch.
+/// </param>
 internal sealed record ExperimentPlan(bool Live, bool Compare, bool Study, bool Review, bool Refresh)
 {
     internal static ExperimentPlan Parse(IReadOnlyCollection<string> args) =>
