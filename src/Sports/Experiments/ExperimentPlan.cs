@@ -13,7 +13,10 @@ internal sealed record ExperimentPlan(bool Live, bool Compare, bool Study, bool 
 {
     internal static ExperimentPlan Parse(IReadOnlyCollection<string> args) =>
         new(args.Contains(LIVE), args.Contains(COMPARE), args.Contains(STUDY), args.Contains(REVIEW),
-            args.Contains(REFRESH));
+            args.Contains(REFRESH))
+        { Hybrid = args.Contains(HYBRID) };
+
+    internal bool Hybrid { get; init; }
 
     internal bool RequiresEmbeddings => Live || Refresh;
 
@@ -32,6 +35,7 @@ internal sealed record ExperimentPlan(bool Live, bool Compare, bool Study, bool 
 
     private const int COMPACT = 256;
     private const int MEDIUM = 512;
+    private const string HYBRID = "--hybrid";
     private const string LIVE = "--live";
     private const string COMPARE = "--compare";
     private const string STUDY = "--study";

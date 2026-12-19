@@ -35,6 +35,10 @@ internal sealed class ExperimentRunner : IExperimentRunner
         var extra = plan.Study && refresh is not null
             ? new TranslationRefresh(refresh, await LoadTranslationsAsync(corpus.Teams.Length, token))
             : null;
+        if (plan.Hybrid)
+        {
+            Evaluation.ShowIdentities(corpus);
+        }
         var labels = corpus.Labels();
         foreach (var space in plan.Spaces())
         {
@@ -59,10 +63,11 @@ internal sealed class ExperimentRunner : IExperimentRunner
             }
             if (space == ExperimentPlan.Primary && _reviewer is not null)
             {
-                await Review.RunAsync(_reviewer, corpus.Queries, teams, queries, Console.Out, token);
+                await Review.RunAsync(_reviewer, corpus.Queries, teams, queries, Console.Out, token,
+                    plan.Hybrid);
             }
             token.ThrowIfCancellationRequested();
-            Evaluation.ShowRankings(corpus.Queries, teams, queries);
+            Evaluation.ShowRankings(corpus.Queries, teams, queries, plan.Hybrid);
         }
     }
 

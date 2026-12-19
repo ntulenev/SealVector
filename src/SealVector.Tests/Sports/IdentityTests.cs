@@ -6,6 +6,44 @@ namespace SealVector.Tests;
 
 public sealed class IdentityTests
 {
+    [Fact]
+    public void PlayerIdentityRequiresTheTeamPositionAndUniqueName()
+    {
+        var team = new TeamId("mun");
+        var player = new Player(new("ward"), "Alex Ward", team, "Goalkeeper");
+        PlayerId? Resolve(string name, TeamId club, string role, params Player[] players)
+        {
+            return IdentityRules.ConfirmPlayer(name, club, role, players);
+        }
+
+        Assert.Equal(player.Id, Resolve("alex-ward", team, "Goalkeeper", player));
+        Assert.Null(Resolve("Alex Ward", new("lee"), "Goalkeeper", player));
+        Assert.Null(Resolve("Alex Ward", team, "Forward", player));
+        Assert.Null(Resolve("Alex Ward", team, "", player));
+        Assert.Null(Resolve("Alex Park", team, "Goalkeeper", player));
+        Assert.Null(Resolve("---", team, "Goalkeeper", player));
+        Assert.Null(Resolve("Alex Ward", team, "Goalkeeper", player, player with { Id = new("other") }));
+    }
+
+    [Fact]
+    public void ChampionshipsWithSharedNamesRemainSeparate()
+    {
+        var league = new Championship(new("epl"), "Premier League", "Football", "League");
+        ChampionshipId? Resolve(string name, string sport, string format, params Championship[] cups)
+        {
+            return IdentityRules.ConfirmChampionship(name, sport, format, cups);
+        }
+
+        Assert.Equal(league.Id, Resolve("PREMIER-LEAGUE", "Football", "League", league));
+        Assert.Null(Resolve("Premier League", "Rugby", "League", league));
+        Assert.Null(Resolve("Premier League", "Football", "Cup", league));
+        Assert.Null(Resolve("Premier League", "Football", "", league));
+        Assert.Null(Resolve("Premier League", "", "League", league));
+        Assert.Null(Resolve("Championship", "Football", "League", league));
+        Assert.Null(Resolve("---", "Football", "League", league));
+        Assert.Null(Resolve("Premier League", "Football", "League", league, league with { Id = new("other") }));
+    }
+
     [Theory]
     [InlineData("Man City", "mci", "Manchester City")]
     [InlineData("Manchester Utd FC", "mun", "Manchester United")]

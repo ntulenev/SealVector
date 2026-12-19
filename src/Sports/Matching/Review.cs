@@ -36,7 +36,7 @@ internal static class Review
 
     internal static async Task RunAsync(ITeamReviewer reviewer, IReadOnlyList<Example> cases,
         IReadOnlyList<VectorRecord> teams,
-        float[][] queries, TextWriter report, CancellationToken token)
+        float[][] queries, TextWriter report, CancellationToken token, bool hybrid = false)
     {
         var decisions = new TeamId?[queries.Length];
         long input = 0, output = 0;
@@ -46,6 +46,11 @@ internal static class Review
             token.ThrowIfCancellationRequested();
             var source = cases[i].Source;
             var ranked = FlatIndex.Search(teams, queries[i], teams.Count);
+            if (hybrid)
+            {
+                var compatible = ranked.Where(hit => IdentityRules.Compatible(source, hit));
+                ranked = HybridRanking.Rank(source.Text, compatible, DistanceMetric.Cosine, teams.Count, token);
+            }
             var decision = await DecideAsync(reviewer, source, ranked, token);
             decisions[i] = decision.Team;
             if (decision.Requested)

@@ -24,6 +24,25 @@ internal static class IdentityRules
         return matches.Length == 1 ? new TeamId(matches[0].Id) : null;
     }
 
+    internal static PlayerId? ConfirmPlayer(string name, TeamId team, string position, IEnumerable<Player> players)
+    {
+        var key = Normalize(name);
+        var matches = players.Where(p => p.Team == team && p.Position == position && Normalize(p.Text) == key)
+            .Take(AMBIGUOUS).ToArray();
+        return key.Length > 0 && !string.IsNullOrWhiteSpace(position) && matches.Length == 1 ? matches[0].Id : null;
+    }
+
+    internal static ChampionshipId? ConfirmChampionship(string name, string sport, string format,
+        IEnumerable<Championship> championships)
+    {
+        var key = Normalize(name);
+        var matches = championships.Where(c => c.Sport == sport && c.Format == format && Normalize(c.Text) == key)
+            .Take(AMBIGUOUS).ToArray();
+        return key.Length > 0 && !string.IsNullOrWhiteSpace(sport) && !string.IsNullOrWhiteSpace(format)
+            && matches.Length == 1 ? matches[0].Id : null;
+    }
+
+    private const int AMBIGUOUS = 2;
     private static readonly Dictionary<string, TeamId> _confirmed = new(StringComparer.Ordinal)
     {
         ["MANUTD"] = new("mun"),
