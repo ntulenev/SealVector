@@ -5,8 +5,12 @@ namespace SealVector.Client;
 /// <param name="Vector">Raw query coordinates.</param>
 /// <param name="TopK">Maximum hits.</param>
 /// <param name="Filter">Required attributes.</param>
+/// <param name="Probes">IVF partitions to probe.</param>
+/// <param name="EfSearch">Graph search width.</param>
 public sealed record SearchRequest(
     string? Text = null,
     float[]? Vector = null,
     int TopK = 5,
-    IReadOnlyDictionary<string, string>? Filter = null);
+    IReadOnlyDictionary<string, string>? Filter = null,
+    int? Probes = null,
+    int? EfSearch = null);

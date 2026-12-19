@@ -69,7 +69,7 @@ internal static class CollectionRoutes
         var embedding = batch is null ? 0 : timer.Elapsed.TotalMilliseconds;
         var query = batch?.Vectors.Single() ?? request.Vector!;
         timer.Restart();
-        var hits = collection.SearchVector(query, request.TopK, request.Filter);
+        var hits = collection.SearchVector(query, request.TopK, request.Filter, request.Probes, request.EfSearch);
         return new SearchResponse(hits, embedding, timer.Elapsed.TotalMilliseconds, batch?.InputTokens ?? 0);
     }
 

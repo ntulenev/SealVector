@@ -68,6 +68,7 @@ public sealed class VectorCollection
             foreach (var row in batch)
             {
                 _ivf = null;
+                _graph?.Insert(row);
                 _rows[row.Id] = row;
             }
         }
@@ -96,6 +97,7 @@ public sealed class VectorCollection
         lock (_gate)
         {
             _ivf = null;
+            _graph?.Delete(id);
             return _rows.Remove(id);
         }
     }
@@ -120,6 +122,7 @@ public sealed class VectorCollection
     {
         lock (_gate)
         {
+            _graph = Spec.Index == IndexType.Hnsw ? new HnswIndex(Spec, _rows.Values) : null;
             _ivf = Spec.Index == IndexType.Ivf ? new IvfIndex(_rows.Values, Spec.Clusters) : null;
         }
     }
@@ -138,8 +141,9 @@ public sealed class VectorCollection
     /// <param name="topK">Maximum hits.</param>
     /// <param name="filter">All pairs must be present and equal.</param>
     /// <param name="probes">Optional number of nearest IVF partitions to search.</param>
+    /// <param name="efSearch">Optional width of the HNSW candidate set.</param>
     public Hit[] SearchVector(ReadOnlySpan<float> query, int topK,
-        IReadOnlyDictionary<string, string>? filter = null, int? probes = null)
+        IReadOnlyDictionary<string, string>? filter = null, int? probes = null, int? efSearch = null)
     {
         VectorMath.Validate(query, Spec.Space.Dimensions, Spec.Metric);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(topK);
@@ -147,7 +151,14 @@ public sealed class VectorCollection
         {
             var nprobe = probes ?? Spec.NProbe;
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(nprobe);
-            IEnumerable<VectorRecord> rows = Spec.Index == IndexType.Ivf ? Ivf.Probe(query, nprobe) : _rows.Values;
+            var width = efSearch ?? Spec.EfSearch;
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+            IEnumerable<VectorRecord> rows = Spec.Index switch
+            {
+                IndexType.Ivf => Ivf.Probe(query, nprobe),
+                IndexType.Hnsw => (_graph ??= new HnswIndex(Spec, _rows.Values)).Probe(query, Math.Max(width, topK)),
+                _ => _rows.Values
+            };
             if (filter is { Count: > 0 })
             {
                 rows = rows.Where(r => filter.All(p => r.Metadata.TryGetValue(p.Key, out var value)
@@ -159,6 +170,7 @@ public sealed class VectorCollection
 
     private IvfIndex Ivf => _ivf ??= new IvfIndex(_rows.Values, Spec.Clusters);
 
+    private HnswIndex? _graph;
     private IvfIndex? _ivf;
     private readonly Lock _gate = new();
     private readonly Dictionary<string, VectorRecord> _rows = new(StringComparer.Ordinal);
