@@ -1,0 +1,12 @@
+namespace SealVector.Client;
+
+/// <summary>Search by exactly one of text or vector.</summary>
+/// <param name="Text">Label to embed.</param>
+/// <param name="Vector">Raw query coordinates.</param>
+/// <param name="TopK">Maximum hits.</param>
+/// <param name="Filter">Required attributes.</param>
+public sealed record SearchRequest(
+    string? Text = null,
+    float[]? Vector = null,
+    int TopK = 5,
+    IReadOnlyDictionary<string, string>? Filter = null);

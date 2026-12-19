@@ -8,9 +8,11 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../SealVector/SealVector.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <ProjectReference Include="../SealVector.Embeddings/SealVector.Embeddings.csproj" />
+    <ProjectReference Include="../Playground/Playground.csproj" />
   </ItemGroup>
 </Project>
