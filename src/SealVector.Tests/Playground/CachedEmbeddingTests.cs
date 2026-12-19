@@ -1,0 +1,45 @@
+using Playground;
+
+namespace SealVector.Tests;
+
+public sealed class CachedEmbeddingTests
+{
+    [Fact]
+    public async Task ReusesOnlyExactLabelsInTheSameSpaceAndReturnsOwnedBuffersAsync()
+    {
+        var provider = new StubProvider();
+        using var cache = new CachedEmbeddings(provider);
+        var space = new VectorSpace("football", 2);
+        var first = await cache.GenerateBatchAsync(space, ["Leeds", "Leeds", "LEEDS"], default);
+        Assert.Equal(["Leeds", "LEEDS"], provider.Inputs);
+        first.Vectors[0][0] = 9;
+        Assert.Equal(1, first.Vectors[1][0]);
+        var repeat = await cache.GenerateBatchAsync(new VectorSpace("football", 2), ["Leeds"], default);
+        Assert.Equal(0, repeat.InputTokens);
+        Assert.Equal(1, repeat.Vectors[0][0]);
+        var mixed = await cache.GenerateBatchAsync(space, ["York", "Leeds"], default);
+        Assert.Equal(["York"], provider.Inputs);
+        Assert.Equal(5, mixed.Vectors[1][1]);
+        var football = await ((IEmbeddingProvider)cache).GenerateAsync(new VectorSpace("football", 3),
+            "Leeds", default);
+        Assert.Equal(3, football.InputTokens);
+        var rugby = await ((IEmbeddingProvider)cache).GenerateAsync(new VectorSpace("rugby", 2),
+            "Leeds", default);
+        Assert.Equal(3, rugby.InputTokens);
+    }
+
+    [Fact]
+    public async Task LargeImportsSurviveEvictionAndSkipLongLabelsAsync()
+    {
+        using var cache = new CachedEmbeddings(new StubProvider());
+        var space = new VectorSpace("football", 2);
+        var players = Enumerable.Range(1, 257).Select(i => $"Player {i}").ToArray();
+        var result = await cache.GenerateBatchAsync(space, players, default);
+        Assert.Equal(players.Length, result.Vectors.Length);
+        Assert.Equal(0, (await ((IEmbeddingProvider)cache).GenerateAsync(space, players[^1], default)).InputTokens);
+        Assert.Equal(3, (await ((IEmbeddingProvider)cache).GenerateAsync(space, players[0], default)).InputTokens);
+        var longName = new string('A', 513);
+        await ((IEmbeddingProvider)cache).GenerateAsync(space, longName, default);
+        Assert.Equal(3, (await ((IEmbeddingProvider)cache).GenerateAsync(space, longName, default)).InputTokens);
+    }
+}

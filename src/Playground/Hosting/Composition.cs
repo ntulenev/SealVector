@@ -17,7 +17,8 @@ internal static class Composition
         {
             services.AddOpenAiAccess(configuration[OpenAiOptions.KEY]);
             services.AddEmbeddingTransport();
-            services.AddKeyedSingleton<IEmbeddingProvider, OpenAiProvider>(SportsProvider.HOSTED);
+            services.AddKeyedSingleton<IEmbeddingProvider, OpenAiProvider>(CachedEmbeddings.RAW);
+            services.AddKeyedSingleton<IEmbeddingProvider, CachedEmbeddings>(SportsProvider.HOSTED);
         }
         else
         {
