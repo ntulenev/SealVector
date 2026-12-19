@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Rules/Rules.csproj" />
+  <Project Path="SealVector/SealVector.csproj" />
+  <Project Path="SealVector.Tests/SealVector.Tests.csproj" />
+</Solution>
