@@ -7,6 +7,9 @@ A collection fixes its model, dimension, metric and index. Use names matching
 Upserts replace the entire record. Imports validate all vectors before committing.
 The final occurrence of a duplicate ID wins. Reads return immutable documents.
 Concurrent reads and mutations take a per-collection lock. Embedding happens outside that lock.
+Dropping a collection closes its existing handles to writes. An in-flight import that loses
+its collection fails with a conflict, even if a new collection now has the same name.
+Previously acquired handles can still read the detached data.
 
 ```csharp
 using SealVector;
