@@ -64,8 +64,8 @@ public sealed class CollectionAnalysis : IInteractiveAnalysis
 
     private static ImmutableArray<VectorRecord> Capture(VectorIndex collection)
     {
-        var rows = collection.Snapshot();
-        if (rows.Length is 0 or > LIMIT)
+        var rows = collection.Snapshot(LIMIT);
+        if (rows.IsEmpty)
         {
             throw new ArgumentException($"Interactive analysis requires 1 to {LIMIT} records.");
         }
