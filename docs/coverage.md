@@ -1,18 +1,62 @@
-# Branch coverage review for v1.4.13
+# Branch coverage review for v1.4.17
 
-The Release test suite covered **812 of 820 branches (99.02%)** across eight libraries,
-the Playground and Sports. All ten assemblies exceeded 95% individually. CI checks the
-aggregate against 95% using the raw counts. The [coverage settings](../build/coverage.runsettings)
-and assembly list stayed the same throughout this review.
+The combined Release report covers **826 of 826 branches and 1,760 of 1,760 lines** in
+eight libraries and two hosts. The [assembly filters](../build/coverage.runsettings) are
+unchanged. The test project, analyzer probes, standalone benchmarks and browser tests stay
+outside that measurement. CI continues to check the overall 95% branch floor using raw counts.
 
-| Local Release suite | v1.4.7 | v1.4.13 |
-| --- | ---: | ---: |
-| .NET tests passed | 104 | 190 |
-| Branches covered | 685 / 780 | 812 / 820 |
-| Reported branch coverage | 87.82% | 99.02% |
-| Reported line coverage | 97.53% | 99.25% |
+| Release suite | v1.4.7 | v1.4.13 | v1.4.17 default | v1.4.17 combined |
+| --- | ---: | ---: | ---: | ---: |
+| Distinct .NET tests passed | 104 | 190 | 198 | 198 |
+| Branches covered | 685 / 780 | 812 / 820 | 825 / 826 | 826 / 826 |
+| Reported branch coverage | 87.82% | 99.02% | 99.87% | 100% |
+| Reported line coverage | 97.53% | 99.25% | 100% | 100% |
 
-## What changed
+## How the eight remaining branches were exercised
+
+**Four index restoration checks.** The binary reader constructs arrays with the expected
+sizes and bounds the degree before the model sees the cache. [IndexRestoreTests](../src/SealVector.Tests/Search/IndexRestoreTests.cs)
+use the internal export and restore operations directly. Each source graph or partition set
+is valid for its original index. A different roster size, graph degree, partition count or
+vector width must cause the destination to reject the export and remain searchable.
+
+**One HNSW promotion limit.** [HnswTests](../src/SealVector.Tests/Search/HnswTests.cs)
+build a player graph with degree two. With the .NET 10 seeded generator, seed 10999232
+gives 35 consecutive promotions after 556 players. The graph stops at level 32. The next
+player reaches level three and has identical neighbors in the original and restored graphs.
+The internal constructors accept a seed for reproducibility. The production seed stays 371.
+
+**Two sports workflow branches.** The [CLI tests](../src/SealVector.Tests/Sports/CommandLineTests.cs)
+run the offline study in an empty directory and verify both directions of the translation
+study. They also request shutdown through the host lifetime and verify that the host stops.
+The [runner](../src/Sports/Experiments/ExperimentRunner.cs) checks for a live provider
+before reading the dataset and passes it explicitly to each refresh. An offline host
+rejects a live plan at that check. The program entry point and shutdown handler now run
+inside the measured suite.
+
+**One SIMD fallback.** The [measurement script](../build/measure-coverage.ps1) runs all tests
+normally, then repeats the flat and SIMD tests with `DOTNET_EnableHWIntrinsic=0`. That second
+process exercises the scalar implementation for full-width vectors. Coverlet merges the
+native JSON results using the same binaries and filters. The script checks the assembly list,
+line and branch totals, and covered counts. It preserves the normal and merged Cobertura
+reports in separate directories. The eight repeated tests count once in the table.
+
+## Reproduce the result
+
+On a SIMD-capable .NET 10 machine, run these commands from the repository root with hardware
+intrinsics enabled by default.
+
+```powershell
+dotnet build src -c Release
+pwsh -File build/measure-coverage.ps1
+pwsh -File build/coverage.ps1 -MinimumBranchCoverage 100
+```
+
+The last command checks the measured result against 100% locally. Different runtime or
+compiler versions can change the number of instrumented branches. Coverage records which
+paths ran. It cannot establish that all combinations of inputs produce correct rankings.
+
+## Earlier regression cases
 
 | Regression case | Expected behavior |
 | --- | --- |
@@ -23,24 +67,4 @@ and assembly list stayed the same throughout this review.
 | [Sports identities](../src/SealVector.Tests/Sports/IdentityTests.cs) | Two punctuation-only labels cannot confirm a team. Blank normalized names carry zero lexical similarity and skip chat. |
 | [Experiment inputs](../src/SealVector.Tests/Sports/CorpusTests.cs) | Reject empty query sets, incomplete squads, duplicate keys and unknown player assignments before running a study. |
 
-## Eight uncovered branches
-
-| Count | Location | Review |
-| ---: | --- | --- |
-| 4 | HNSW and IVF restoration | The binary reader sizes the vertex array, partition array and centroid buffers from the validated snapshot. It also bounds graph degree before passing data to the model. The model repeats these checks to protect other internal callers. |
-| 1 | HNSW level selection | The deterministic test data never reaches the hard limit of 32 consecutive promotions. Invalid persisted levels are tested separately. |
-| 1 | SIMD dispatch | The normal run uses a machine with hardware acceleration. A separate run with intrinsics disabled passed all eight flat and SIMD tests. |
-| 1 | Study replay | The in-process study test refreshes translations using an offline double. The separate CLI run reads the bundled extra batch and exercises the program entry point. |
-| 1 | Live refresh | The runner rejects incompatible plans before starting work. The private refresh method also checks that a provider exists. |
-
-The CLI shutdown handler remains outside the measured tests. Runner cancellation is tested
-directly. The CLI and hardware fallback checks run in separate processes and their hits are
-excluded from the figure above.
-
-Follow the [verification commands](api.md#verification) for the full suite. To repeat the
-scalar check in a fresh PowerShell process after the Release build, run
-
-```powershell
-$env:DOTNET_EnableHWIntrinsic = '0'
-dotnet test src/SealVector.Tests -c Release --no-build --filter "FullyQualifiedName~SimdTests|FullyQualifiedName~FlatTests"
-```
+See the [verification commands](api.md#verification) for the analyzer, publish and browser checks.

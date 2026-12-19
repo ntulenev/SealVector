@@ -161,7 +161,7 @@ the new assemblies. Use NuGet restore or publish the consuming application to re
 
 ```sh
 dotnet build src -c Release
-dotnet test src/SealVector.Tests -c Release --no-build --collect "XPlat Code Coverage" --settings build/coverage.runsettings --results-directory artifacts/coverage
+pwsh -File build/measure-coverage.ps1
 pwsh -File build/coverage.ps1 -MinimumBranchCoverage 95
 dotnet format src/SealVector.slnx whitespace --verify-no-changes --no-restore
 dotnet run -c Release --no-build --project src/Sports -- --compare --study
@@ -173,13 +173,15 @@ npx playwright install chromium
 npm test
 ```
 
-The test project uses Coverlet as a private build dependency. The coverage summary reads the newest
-Cobertura report under `artifacts/coverage`. CI uploads the XML and reports line and branch coverage
-for the eight libraries and two hosts. The build requires at least 95% branch coverage overall,
+The measurement script restores the local Coverlet tool and runs the full suite. It reruns the
+flat and SIMD arithmetic tests in a process with hardware intrinsics disabled. Both runs use
+the same Release assemblies. Coverlet merges the hits using the native coverage file.
+CI uploads the default and combined Cobertura reports under `artifacts/coverage`. The summary
+reads the newest report. The build requires at least 95% branch coverage overall,
 calculated from the covered and total branch counts before rounding. Run the script without
 `-MinimumBranchCoverage` to print the report alone. Browser tests, analyzer probes and the standalone benchmark
 run separately and contribute no hits to these percentages.
-The [v1.4.13 coverage review](coverage.md) describes the regression cases and remaining gaps.
+The [coverage review](coverage.md) explains the eight final branches and how to reproduce the measurements.
 
 Playwright starts the app and refreshes the screenshots under docs. The publish check accepts
 `-Live` to test an uncached name with a configured API key. The rules script also accepts

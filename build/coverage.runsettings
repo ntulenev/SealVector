@@ -3,7 +3,7 @@
     <DataCollectors>
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
-          <Format>cobertura</Format>
+          <Format>json,cobertura</Format>
           <Include>[SealVector]*,[SealVector.*]*,[Playground]*,[Sports]*</Include>
           <Exclude>[SealVector.Tests]*</Exclude>
           <IncludeTestAssembly>false</IncludeTestAssembly>
