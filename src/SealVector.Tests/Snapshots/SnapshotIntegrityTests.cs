@@ -148,6 +148,31 @@ public sealed class SnapshotIntegrityTests : IDisposable
         Assert.Equal("ars", Assert.Single(restored.SearchVector([-1, 0], 1, probes: 1)).Id);
     }
 
+    [Fact]
+    public void UpperLayerEdgesCannotPointToBaseOnlyVertices()
+    {
+        Save(IndexType.Hnsw, degree: 2);
+        // The v1 seed gives the third club an upper layer. The first two only have the base layer.
+        using (var writer = RewriteCache())
+        {
+            int[] levels = [0, 0, 1];
+            int[][] neighbors = [[1, 2], [0, 2], [0, 1], [1]];
+            foreach (var level in levels)
+            {
+                writer.Write(level);
+            }
+            foreach (var layer in neighbors)
+            {
+                writer.Write(layer.Length);
+                foreach (var position in layer)
+                {
+                    writer.Write(position);
+                }
+            }
+        }
+        Assert.Equal("lee", Assert.Single(Load().SearchVector([0, 1], 1)).Id);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -188,9 +213,9 @@ public sealed class SnapshotIntegrityTests : IDisposable
         return new BinaryWriter(stream);
     }
 
-    private void Save(IndexType type)
+    private void Save(IndexType type, int degree = 12)
     {
-        var index = new VectorIndex(new(new("football", 2), Index: type, Clusters: 2));
+        var index = new VectorIndex(new(new("football", 2), Index: type, Clusters: 2, M: degree));
         index.UpsertBatch([new("mun", "Manchester United", [1, 0]), new("lee", "Leeds United", [0, 1]),
             new("ars", "Arsenal", [-1, 0])]);
         Store.Save(Name, index);
