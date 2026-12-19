@@ -16,7 +16,7 @@ in the filters. On a phone, tap **Filters** to expand them. **Reset** clears all
 
 ![Search for Man Utd with five ranked clubs and a squad inspector](docs/search.png)
 
-[Live search demo](#live-search-demo) · [Playground screenshots](#playground-screenshots) · [OpenAI walkthrough](#how-openai-turns-a-team-name-into-a-search-result) · [Worked examples](docs/guide.md) · [Measured results](docs/results.md) · [API and storage](docs/api.md)
+[Live search demo](#live-search-demo) · [Insert flow](#1-insert-or-update-teams) · [Search flow](#2-search-for-a-team) · [Playground screenshots](#playground-screenshots) · [Worked examples](docs/guide.md) · [Measured results](docs/results.md) · [API and storage](docs/api.md)
 
 ## Search the sports catalog
 
@@ -82,19 +82,101 @@ Build packages locally with [the release commands](docs/api.md#packages).
 
 SealVector uses **embeddings** for search. The model turns each label into a list of numbers.
 The engine stores those numbers alongside the original team ID, text and metadata.
-For a query like `Man Utd`, it embeds the query in the same model and dimension, then ranks
-the stored vectors locally. The default index scans every team and sorts by cosine similarity.
+The Playground uses the same model and vector width for writes and queries. The diagrams follow
+the default `teams` collection with live OpenAI access enabled. Only the OpenAI API runs remotely.
 
-```text
-Write    Manchester United, Leeds United  →  one embedding request  →  two 256D vectors
-Query    Man Utd                          →  one embedding request  →  one 256D vector
-Rank     query vector + stored vectors    →  local cosine search    →  ranked team IDs
+### 1. Insert or update teams
+
+Import a CSV or JSON file in **Collections**. The browser sends the rows to
+`POST /api/collections/teams/records`. For example, a batch can contain a supplied vector,
+a captured label like **Manchester United** and a new label like **Harbor Athletic**.
+Only **Harbor Athletic** needs a live embedding.
+
+```mermaid
+sequenceDiagram
+    participant UI as Playground
+    participant Write as ImportService
+    participant Router as SportsProvider
+    participant Provider as OpenAiProvider
+    participant API as OpenAI API
+    participant Index as VectorIndex
+
+    UI->>Write: POST team records
+    Write->>Index: Read the teams vector space
+    Index-->>Write: text-embedding-3-small, 256 dimensions
+    Write->>Write: Validate supplied vectors
+    opt Rows without coordinates
+        Write->>Router: Labels only
+        Router->>Router: Reuse captured vectors
+        opt Uncaptured labels
+            Router->>Provider: Batch missing labels
+            Provider->>API: POST /v1/embeddings
+            API-->>Provider: Vectors and token usage
+            Provider->>Provider: Validate and reorder
+            Provider-->>Router: Decoded batch
+        end
+        Router-->>Write: Ordered vectors and usage
+    end
+    Write->>Write: Attach vectors to records
+    Write->>Index: UpsertBatch with all validated records
+    Index-->>Write: Batch committed in memory
+    Write-->>UI: Input token count
 ```
 
-[VectorImport](src/SealVector.Logic/Collections/VectorImport.cs) collects the labels that need vectors.
-[OpenAiProvider](src/SealVector.Embeddings/OpenAiProvider.cs) sends them to
-`POST https://api.openai.com/v1/embeddings` using an HTTP client from the host. For the two clubs
-above, the request body looks like this.
+[VectorImport](src/SealVector.Logic/Collections/VectorImport.cs) validates the whole batch before writing.
+A row with an existing ID replaces the previous record. If the provider fails, the collection stays unchanged.
+
+### 2. Search for a team
+
+Submit **Man Un** with **Top K** set to **5**. The browser sends the query and any selected
+filters to `POST /api/collections/teams/search`. Only the query needs a vector at search time.
+
+```mermaid
+sequenceDiagram
+    participant UI as Playground
+    participant Search as SearchService
+    participant Router as SportsProvider
+    participant Provider as OpenAiProvider
+    participant API as OpenAI API
+    participant Index as VectorIndex
+
+    UI->>Search: POST search request
+    Search->>Search: Validate query and top K
+    Search->>Index: Read the teams vector space
+    Index-->>Search: text-embedding-3-small, 256 dimensions
+    opt Text query
+        Search->>Router: Embed query text
+        alt Captured label such as Man Utd
+            Router-->>Search: Saved vector, zero tokens
+        else New label such as Man Un
+            Router->>Provider: Embed Man Un
+            Provider->>API: POST /v1/embeddings
+            API-->>Provider: Vector and token usage
+            Provider->>Provider: Validate response
+            Provider-->>Router: Decoded embedding
+            Router-->>Search: Vector and usage
+        end
+    end
+    Search->>Index: SearchVector with vector, filters and top K
+    Index->>Index: Validate vector
+    Index->>Index: Select candidates
+    Index->>Index: Apply filters
+    Index->>Index: Rank by cosine
+    Index-->>Search: Up to five scored teams
+    Search-->>UI: Hits, timings and usage
+    UI->>UI: Show ranked teams
+```
+
+[SearchService](src/SealVector.Logic/Search/SearchService.cs) skips the provider for a supplied vector.
+[VectorIndex](src/SealVector.Models/Collections/VectorIndex.cs) scans all teams by default.
+IVF and HNSW narrow the candidate set before filtering and scoring. Stored teams stay on the server.
+In offline mode, an uncaptured label in this collection returns an error before writing or ranking.
+
+### What goes to OpenAI
+
+[OpenAiProvider](src/SealVector.Embeddings/OpenAiProvider.cs) sends labels to
+`POST https://api.openai.com/v1/embeddings` using an HTTP client from the host. The standalone
+C# example below calls the provider directly for two clubs, bypassing the Playground replay.
 
 ```json
 {
