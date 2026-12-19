@@ -1,4 +1,7 @@
-param([string]$Directory = "$PSScriptRoot/../artifacts/coverage")
+param(
+    [string]$Directory = "$PSScriptRoot/../artifacts/coverage",
+    [ValidateRange(0, 100)][int]$MinimumBranchCoverage = 0
+)
 $ErrorActionPreference = 'Stop'
 $file = Get-ChildItem -LiteralPath $Directory -Filter coverage.cobertura.xml -Recurse -File |
     Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
@@ -20,3 +23,12 @@ foreach ($package in $coverage.packages.package | Sort-Object name) {
     "| $($package.name) | $(Format-CoverageRate $package.'line-rate') | $(Format-CoverageRate $package.'branch-rate') |"
 }
 "| Total | $(Format-CoverageRate $coverage.'line-rate') | $(Format-CoverageRate $coverage.'branch-rate') |"
+
+$covered = [long]$coverage.'branches-covered'
+$total = [long]$coverage.'branches-valid'
+if ($total -le 0 -or $covered -lt 0 -or $covered -gt $total) {
+    throw 'Expected valid branch counts in the Cobertura report.'
+}
+if ($covered * 100 -lt $total * $MinimumBranchCoverage) {
+    throw "Covered $covered of $total branches, below the required $MinimumBranchCoverage%."
+}
