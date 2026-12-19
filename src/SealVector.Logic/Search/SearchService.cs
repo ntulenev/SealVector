@@ -80,6 +80,7 @@ public sealed class SearchService : ISearchService
             Explanation = query.Explain
                 ? new SearchExplanation([.. vector], traversal.TotalMilliseconds, (total - traversal).TotalMilliseconds)
                 : null,
+            Source = batch?.Source ?? EmbeddingSource.Supplied,
             CacheHit = batch is { CacheHit: true }
         };
     }

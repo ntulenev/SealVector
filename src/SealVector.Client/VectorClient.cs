@@ -108,9 +108,11 @@ public sealed class VectorClient
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<RankingResponse>(token)
             ?? throw new InvalidDataException();
+        Enum.TryParse<EmbeddingSource>(result.Source, out var source);
         return new SearchResponse(result.Hits.Select(ToHit).ToArray(), result.EmbeddingMs, result.SearchMs,
             result.Tokens)
         {
+            Source = source,
             CacheHit = result.CacheHit,
             Explanation = result.Explanation is { } trace
                 ? new SearchExplanation([.. trace.Query], trace.VectorMs, trace.HybridMs) : null

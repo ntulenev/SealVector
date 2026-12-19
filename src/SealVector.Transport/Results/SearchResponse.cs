@@ -34,4 +34,9 @@ public sealed record SearchResponse(
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CacheHit { get; init; }
+
+    /// <summary>
+    /// Identifies the provider or stored representation that supplied the vector.
+    /// </summary>
+    public EmbeddingSource Source { get; init; }
 }

@@ -29,4 +29,9 @@ public sealed record SearchResult(ImmutableArray<Hit> Hits, TimeSpan Embedding, 
     /// Gets whether the live query vector was served from memory.
     /// </summary>
     public bool CacheHit { get; init; }
+
+    /// <summary>
+    /// Identifies the provider or stored representation that supplied the vector.
+    /// </summary>
+    public EmbeddingSource Source { get; init; }
 }

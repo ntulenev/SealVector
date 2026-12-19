@@ -46,12 +46,14 @@ internal sealed class CachedEmbeddings : IEmbeddingProvider, IDisposable
                 }
             }
             var tokens = 0;
+            var source = EmbeddingSource.Cache;
             if (missing.Count > 0)
             {
                 var batch = await _provider.GenerateBatchAsync(space, missing, token);
                 batch.Validate(space, missing.Count);
                 token.ThrowIfCancellationRequested();
                 tokens = batch.InputTokens;
+                source = batch.Source;
                 for (var i = 0; i < missing.Count; i++)
                 {
                     var coordinates = batch.Vectors[i].ToImmutableArray();
@@ -60,7 +62,7 @@ internal sealed class CachedEmbeddings : IEmbeddingProvider, IDisposable
                 }
             }
             var ordered = texts.Select(label => resolved[label].ToArray()).ToArray();
-            return new EmbeddingBatch(ordered, tokens) { CacheHit = missing.Count == 0 };
+            return new EmbeddingBatch(ordered, tokens) { CacheHit = missing.Count == 0, Source = source };
         }
         finally
         {

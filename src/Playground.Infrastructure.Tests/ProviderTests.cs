@@ -19,6 +19,9 @@ public sealed class ProviderTests
         Assert.Equal(grams.Vectors[0], grams.Vectors[1]);
         Assert.Equal(1, grams.Vectors[2].Sum());
         var replay = await provider.GenerateAsync(captures.Space, "Bayern München", default);
+        Assert.Equal(EmbeddingSource.Local, grams.Source);
+        Assert.Equal(EmbeddingSource.Replay, replay.Source);
+        Assert.Contains("Bayern München", directory.Labels);
         Assert.Equal(0, replay.InputTokens);
         Assert.False(captures.TryGet(local, "Man Utd", out _));
         await Assert.ThrowsAsync<InvalidOperationException>(() =>

@@ -74,6 +74,11 @@ public sealed class HostedEmbeddingTests
         Assert.Equal(["Harbor AFC"], requests.Last());
         var repeat = await client.SearchAsync("clubs", new("Harbor AFC", TopK: 1));
         Assert.Equal("harbor", Assert.Single(repeat.Hits).Id);
+        Assert.Equal(EmbeddingSource.Replay, cached.Source);
+        Assert.Equal(EmbeddingSource.OpenAI, live.Source);
+        Assert.Equal(EmbeddingSource.Cache, repeat.Source);
+        Assert.Equal(EmbeddingSource.Replay, (await client.SearchAsync("clubs", new("Bayern München"))).Source);
+        Assert.Equal(EmbeddingSource.Supplied, (await client.SearchAsync("clubs", new(Vector: supplied))).Source);
         Assert.False(cached.CacheHit);
         Assert.False(live.CacheHit);
         Assert.True(repeat.CacheHit);

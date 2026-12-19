@@ -19,7 +19,7 @@ internal sealed class TrigramProvider : IEmbeddingProvider
             token.ThrowIfCancellationRequested();
             vectors[i] = Encode(texts[i], space.Dimensions);
         }
-        return Task.FromResult(new EmbeddingBatch(vectors, 0));
+        return Task.FromResult(new EmbeddingBatch(vectors, 0) { Source = EmbeddingSource.Local });
     }
 
     private static float[] Encode(string text, int width)

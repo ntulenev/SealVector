@@ -82,7 +82,14 @@ internal sealed class SportsStore : ISportsStore
                 bufferSize: BUFFER_SIZE, useAsync: true))
             {
                 var format = translations.IsBase ? JsonSerializerOptions.Web : JsonSerializerOptions.Default;
-                await JsonSerializer.SerializeAsync(stream, replay, format, token);
+                // Keep transient provider information outside the v1 replay format.
+                var stored = new
+                {
+                    replay.Space,
+                    replay.Labels,
+                    Batch = new { replay.Batch.Vectors, replay.Batch.InputTokens, replay.Batch.CacheHit }
+                };
+                await JsonSerializer.SerializeAsync(stream, stored, format, token);
             }
             token.ThrowIfCancellationRequested();
             File.Move(pending, file, overwrite: true);

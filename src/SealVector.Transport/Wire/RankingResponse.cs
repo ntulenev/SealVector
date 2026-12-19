@@ -23,10 +23,14 @@ namespace SealVector.Transport.Wire;
 /// <param name="CacheHit">
 /// Whether the host reused a cached live vector.
 /// </param>
+/// <param name="Source">
+/// Origin of the query vector, omitted by earlier hosts.
+/// </param>
 internal sealed record RankingResponse(
     IReadOnlyList<HitResponse> Hits,
     double EmbeddingMs,
     double SearchMs,
     int Tokens,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ExplanationResponse? Explanation,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CacheHit);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CacheHit,
+    string? Source = null);
