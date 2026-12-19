@@ -97,7 +97,9 @@ reuse the web application's service registrations with a recording provider and 
    the collection's space and metric. Only rows without coordinates require embedding.
 3. [SportsProvider](../src/Playground/Embedding/SportsProvider.cs) routes local trigrams separately.
    For a hosted model, it copies captured vectors, requests just the missing labels and places each
-   answer back at the original position. Offline mode refuses misses. The decoder checks provider
+   answer back at the original position. Offline mode refuses misses. The HTTP adapter freezes
+   the submitted labels before serialization and uses that snapshot to validate the response size.
+   The decoder checks provider
    positions, vector count, width and finite values.
 4. The collection validates the assembled records before acquiring its write lock. No provider
    call holds the lock. The last write for a duplicate ID wins. A rejected request or malformed
