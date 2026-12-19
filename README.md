@@ -381,6 +381,13 @@ for the metric names and units.
 
 ## Playground screenshots
 
+### Hybrid ranking
+
+Choose **Hybrid** beside **Top K** to rerank a text query. Select a result to compare
+its vector and label contributions. Switch back to **Vector** for the raw ranking.
+
+![Hybrid search results with the two signals in the record inspector](docs/hybrid.png)
+
 ### Collections
 
 Create a collection, choose a model and index, then import team records from CSV or JSON.

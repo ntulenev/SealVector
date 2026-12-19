@@ -35,7 +35,23 @@
 #filters .applied { border-color: #387e7a; color: var(--accent) }
 #toggle { padding: 0; border: 0; color: var(--muted); background: transparent }
 #reset { color: var(--accent) }
-.top { margin-left: auto; gap: 11px; padding-left: 13px; font-weight: 510 }
+.ranking { display: flex; padding: 3px; border: 1px solid var(--line); background: var(--panel);
+  border-radius: 9px; margin-left: auto }
+.ranking button { font-size: 13px; padding: 6px 12px; color: var(--muted); border: none; background: none;
+  border-radius: 6px }
+.ranking button:hover { color: var(--ink) }
+.ranking [aria-pressed=true] { color: var(--accent); background: #193a40; box-shadow: inset 0 0 0 1px #56e3d12e }
+.evidence { margin: 14px 0 4px; background: #11252e; padding: 12px 14px; border-radius: 10px;
+  color: var(--secondary); font-size: 12px; font-variant-numeric: tabular-nums }
+.evidence div { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 8px }
+.evidence strong { font-size: 14px; color: var(--accent) }
+.evidence div span:first-child { width: 42px }
+.evidence progress { flex: 1 }
+.evidence div:nth-child(3) progress::-webkit-progress-value { background: #91b6ff }
+.evidence div:nth-child(3) progress::-moz-progress-bar { background: #91b6ff }
+.evidence small { color: var(--muted); font-size: 11px }
+#benchmarks progress { width: 64px; margin-right: 12px; vertical-align: middle }
+.top { gap: 11px; padding-left: 13px; font-weight: 510 }
 .top input { padding: 0 6px 0 11px; width: 62px; background: none; border: none; border-left: 1px solid var(--edge);
   border-radius: 0; font-weight: 630; color: var(--ink) }
 
@@ -244,6 +260,11 @@ footer span + span::before, #metric::before { content: ""; height: 12px; border-
   footer { padding: 15px 12px; justify-content: space-between; gap: 5px }
   footer span + span::before { display: none }
   #details { padding-inline: 16px }
+}
+@media (max-width: 450px) {
+  .ranking { order: 5; margin-left: 0 }
+  .top { margin-left: auto }
+  .ranking button { padding: 6px 9px }
 }
 @media (max-width: 380px) {
   #scopes svg, .hit > svg { display: none }

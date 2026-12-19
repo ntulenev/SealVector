@@ -153,6 +153,42 @@ test('animate live requests only and restore the form after an error', async ({p
   await expect(model).toBeHidden()
 })
 
+test('switch ranking modes and inspect both parts of the hybrid score', async ({page}) => {
+  await page.goto('/')
+  const hybrid = page.getByRole('button',{name:'Hybrid',exact:true})
+  const vector = page.getByRole('button',{name:'Vector',exact:true})
+  await expect(vector).toHaveAttribute('aria-pressed','true')
+  await hybrid.click()
+  await expect(page.locator('#score')).toHaveText('Hybrid score')
+  await expect(page.locator('.evidence progress')).toHaveCount(2)
+  await expect(page.locator('.evidence strong').last()).toHaveText(
+    await page.locator('.hit .value span').first().innerText())
+  await page.screenshot({path:'../docs/hybrid.png',animations:'disabled',fullPage:true})
+  await page.getByLabel('Filter by gender').selectOption('Women')
+  await expect(page.locator('.hit')).toHaveCount(1)
+  await expect(page.locator('.evidence')).toBeVisible()
+  await vector.click()
+  await expect(page.locator('#score')).toHaveText('Similarity')
+  await expect(page.locator('.evidence')).toHaveCount(0)
+})
+
+test('identify a live cache hit separately from a zero-token response', async ({page}) => {
+  await page.route('**/teams/embedding', route => route.fulfill({json:{openAiEnabled:true,hasReplay:true}}))
+  await page.goto('/')
+  await expect(page.locator('.hit')).toHaveCount(5)
+  let cacheHit = false
+  await page.route('**/teams/search', route => route.fulfill({
+    json:{hits:[],embeddingMs:1,searchMs:0.1,tokens:0,cacheHit}
+  }))
+  await page.locator('#text').fill('Man Un')
+  await page.locator('#query .primary').click()
+  await expect(page.locator('#timing')).toContainText('OpenAI')
+  cacheHit = true
+  await page.locator('#query .primary').click()
+  await expect(page.locator('#timing')).toContainText('Cached vector')
+  await expect(page.locator('#vectorizing')).toBeHidden()
+})
+
 test('create and import a club list', async ({page}) => {
   await page.goto('/#collections')
   await expect(page.locator('#current')).toContainText('teams')
