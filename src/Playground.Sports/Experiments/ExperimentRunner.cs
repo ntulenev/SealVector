@@ -67,7 +67,7 @@ internal sealed class ExperimentRunner : IExperimentRunner
             token.ThrowIfCancellationRequested();
             var batch = live is not null
                 ? await RefreshAsync(live, space, labels, [], token)
-                : await _store.ReadAsync(space, labels, 0, token);
+                : await _store.ReadAsync(space, labels, default, token);
             token.ThrowIfCancellationRequested();
             _report.Batch(space, batch.InputTokens, plan.Live);
             var vectors = labels.Zip(batch.Vectors).ToDictionary();
@@ -103,7 +103,7 @@ internal sealed class ExperimentRunner : IExperimentRunner
         token.ThrowIfCancellationRequested();
         var inputs = Study.ContextLabels(corpus);
         var extra = refresh is null
-            ? await _store.ReadAsync(space, inputs, teams.Length, token)
+            ? await _store.ReadAsync(space, inputs, new TranslationCount(teams.Length), token)
             : await RefreshAsync(refresh.Provider, space, inputs, refresh.Translations, token);
         token.ThrowIfCancellationRequested();
         Study.Extras(corpus, teams, inputs.Length, extra, _report);
@@ -127,7 +127,7 @@ internal sealed class ExperimentRunner : IExperimentRunner
     {
         var batch = await provider.GenerateBatchAsync(space, [.. labels, .. translations], token);
         token.ThrowIfCancellationRequested();
-        await _store.SaveAsync(space, labels, batch, translations.Length, token);
+        await _store.SaveAsync(space, labels, batch, new TranslationCount(translations.Length), token);
         return batch;
     }
 

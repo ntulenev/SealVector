@@ -33,7 +33,7 @@ public sealed class HnswTests
                 index.Delete(row.Key);
             }
             index.Insert(new VectorRecord("signing", "New signing", query));
-            var hits = index.Probe(query, SIZE).ToArray();
+            var hits = index.Probe(query, new SearchWidth(SIZE)).ToArray();
             Assert.Equal(SIZE / 2 + 1, hits.Length);
             Assert.Contains(hits, hit => hit.Id == "signing");
             Assert.DoesNotContain(hits, hit => hit.Id == "club-0");

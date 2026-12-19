@@ -40,7 +40,7 @@ public sealed record CollectionSpec(
     /// <summary>
     /// Rejects unsupported metrics, index types and invalid IVF or graph tuning values.
     /// </summary>
-    internal void Validate()
+    internal (ProbeCount Probes, SearchWidth Width) Validate()
     {
         ArgumentNullException.ThrowIfNull(Space);
         if (!Enum.IsDefined(Metric) || !Enum.IsDefined(Index))
@@ -48,11 +48,12 @@ public sealed record CollectionSpec(
             throw new ArgumentException("Unknown metric or index.");
         }
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(Clusters);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(NProbe);
+        var probes = new ProbeCount(NProbe);
         const int MAX_DEGREE = 512;
         if (M <= 1 || M > MAX_DEGREE || EfConstruction < M || EfSearch <= 0)
         {
             throw new ArgumentException("Expected 2 to 512 links, construction width at least M and positive search.");
         }
+        return (probes, new SearchWidth(EfSearch));
     }
 }

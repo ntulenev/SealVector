@@ -15,4 +15,4 @@ namespace Sports;
 /// <param name="Position">
 /// Playing role.
 /// </param>
-internal sealed record Player(PlayerId Id, string Text, TeamId Team, string Position);
+internal sealed record Player(PlayerId Id, string Text, TeamId Team, PlayerPosition Position);

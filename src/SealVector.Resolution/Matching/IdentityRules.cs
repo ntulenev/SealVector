@@ -8,15 +8,6 @@ namespace Sports;
 internal static class IdentityRules
 {
     /// <summary>
-    /// Normalizes a label for deterministic identity comparisons.
-    /// </summary>
-    /// <param name="value">
-    /// Original team, player or competition name.
-    /// </param>
-    internal static string Normalize(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
-
-    /// <summary>
     /// Checks a candidate against the squad attributes supplied by the feed.
     /// </summary>
     /// <param name="source">
@@ -39,14 +30,17 @@ internal static class IdentityRules
     /// </param>
     internal static TeamId? Confirm(TeamLabel source, IReadOnlyList<Hit> candidates)
     {
-        var key = Normalize(source.Text);
-        if (key.Length == 0)
+        var key = new NormalizedName(source.Text);
+        if (key.IsEmpty)
         {
             return null;
         }
-        var alias = _confirmed.GetValueOrDefault(key);
-        var matches = candidates.Where(h => Compatible(source, h)
-            && (Normalize(h.Text) == key || alias.Id == h.Id && Normalize(h.Text) == alias.Name)).ToArray();
+        _confirmed.TryGetValue(key, out var alias);
+        var matches = candidates.Where(h => Compatible(source, h)).Where(hit =>
+        {
+            var name = new NormalizedName(hit.Text);
+            return name == key || alias.Id?.Value == hit.Id && name == alias.Name;
+        }).Take(AMBIGUOUS).ToArray();
         return matches.Length == 1 ? new TeamId(matches[0].Id) : null;
     }
 
@@ -65,12 +59,14 @@ internal static class IdentityRules
     /// <param name="players">
     /// Roster to search for the player.
     /// </param>
-    internal static PlayerId? ConfirmPlayer(string name, TeamId team, string position, IEnumerable<Player> players)
+    internal static PlayerId? ConfirmPlayer(string name, TeamId team, PlayerPosition? position,
+        IEnumerable<Player> players)
     {
-        var key = Normalize(name);
-        var matches = players.Where(p => p.Team == team && p.Position == position && Normalize(p.Text) == key)
+        var key = new NormalizedName(name);
+        var matches = players.Where(p => p.Team == team && p.Position == position
+            && new NormalizedName(p.Text) == key)
             .Take(AMBIGUOUS).ToArray();
-        return key.Length > 0 && !string.IsNullOrWhiteSpace(position) && matches.Length == 1 ? matches[0].Id : null;
+        return !key.IsEmpty && position is not null && matches.Length == 1 ? matches[0].Id : null;
     }
 
     /// <summary>
@@ -88,24 +84,25 @@ internal static class IdentityRules
     /// <param name="championships">
     /// Competitions to search for a unique match.
     /// </param>
-    internal static ChampionshipId? ConfirmChampionship(string name, string sport, string format,
+    internal static ChampionshipId? ConfirmChampionship(string name, SportName? sport, CompetitionFormat? format,
         IEnumerable<Championship> championships)
     {
-        var key = Normalize(name);
-        var matches = championships.Where(c => c.Sport == sport && c.Format == format && Normalize(c.Text) == key)
+        var key = new NormalizedName(name);
+        var matches = championships.Where(c => c.Sport == sport && c.Format == format
+            && new NormalizedName(c.Text) == key)
             .Take(AMBIGUOUS).ToArray();
-        return key.Length > 0 && !string.IsNullOrWhiteSpace(sport) && !string.IsNullOrWhiteSpace(format)
+        return !key.IsEmpty && sport is not null && format is not null
             && matches.Length == 1 ? matches[0].Id : null;
     }
 
     private const int AMBIGUOUS = 2;
-    private static readonly Dictionary<string, (string Id, string Name)> _confirmed = new(StringComparer.Ordinal)
+    private static readonly Dictionary<NormalizedName, (TeamId Id, NormalizedName Name)> _confirmed = new()
     {
-        ["MANUTD"] = ("mun", "MANCHESTERUNITED"),
-        ["MANCHESTERUTDFC"] = ("mun", "MANCHESTERUNITED"),
-        ["LEEDSUTD"] = ("lee", "LEEDSUNITED"),
-        ["MANCITY"] = ("mci", "MANCHESTERCITY"),
-        ["BAYERNMÜNCHEN"] = ("bay", "BAYERNMUNICH"),
-        ["BAYERNMUENCHEN"] = ("bay", "BAYERNMUNICH")
+        [new("MANUTD")] = (new("mun"), new("MANCHESTERUNITED")),
+        [new("MANCHESTERUTDFC")] = (new("mun"), new("MANCHESTERUNITED")),
+        [new("LEEDSUTD")] = (new("lee"), new("LEEDSUNITED")),
+        [new("MANCITY")] = (new("mci"), new("MANCHESTERCITY")),
+        [new("BAYERNMÜNCHEN")] = (new("bay"), new("BAYERNMUNICH")),
+        [new("BAYERNMUENCHEN")] = (new("bay"), new("BAYERNMUNICH"))
     };
 }

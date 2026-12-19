@@ -11,9 +11,9 @@ internal sealed class TopK
     /// <param name="capacity">
     /// Maximum number of candidates to retain.
     /// </param>
-    internal TopK(int capacity)
+    internal TopK(ResultLimit capacity)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
+        ArgumentNullException.ThrowIfNull(capacity);
         _capacity = capacity;
     }
 
@@ -35,7 +35,7 @@ internal sealed class TopK
     /// </param>
     internal void Offer(Neighbor item)
     {
-        if (Count < _capacity)
+        if (Count < _capacity.Value)
         {
             var position = Count;
             _heap.Add(item);
@@ -100,6 +100,6 @@ internal sealed class TopK
     }
 
     private const int CHILDREN = 2;
-    private readonly int _capacity;
+    private readonly ResultLimit _capacity;
     private readonly List<Neighbor> _heap = [];
 }

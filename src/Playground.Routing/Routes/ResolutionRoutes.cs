@@ -21,13 +21,13 @@ internal static class ResolutionRoutes
     {
         ArgumentNullException.ThrowIfNull(input.Squad);
         var squad = input.Squad;
-        var source = new TeamLabel(input.Text, new Squad(squad.Sport, squad.Country, squad.Gender, squad.Age));
+        var source = new TeamLabel(input.Text, Squad.FromFields(squad.Sport, squad.Country, squad.Gender, squad.Age));
         var result = await service.ResolveAsync(source, review, token);
         var candidates = result.Candidates.Select(candidate => new CandidateResponse(
             SearchRoutes.ToResponse(candidate.Hit), candidate.Eligible, candidate.Conflicts)).ToArray();
         return new ResolutionResponse(result.Confirmed?.Value, candidates, result.Tokens, service.CanReview,
-            result.Review?.Team?.Value, result.Review?.Requested ?? false, result.Review?.InputTokens ?? 0,
-            result.Review?.OutputTokens ?? 0);
+            result.Review?.Team?.Value, result.Review?.Requested ?? false, result.Review?.Usage.Input ?? 0,
+            result.Review?.Usage.Output ?? 0);
     }
 
     /// <summary>

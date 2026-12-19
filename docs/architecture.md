@@ -176,6 +176,30 @@ complete canonical squads and references. Players, teams and championships have 
 An incomplete incoming `Squad` can still be ranked but cannot confirm a match. Only a
 `TeamLabel` enters matching or chat review. The expected `TeamId` stays in the evaluation case.
 
+### When a primitive carries domain meaning
+
+Use a distinct type when two valid values can be swapped, a rule must hold across callers
+or the value owns behavior. Keep the conversions at the boundary.
+
+| Boundary | Decision |
+| --- | --- |
+| Search | `ResultLimit`, `ProbeCount` and `SearchWidth` have independent positive ranges. `SearchLimits` widens the hybrid shortlist without changing the requested result count. HNSW expands a narrow frontier to fit the result limit. |
+| Index settings | `CollectionSpec` owns the relationship between graph degree and construction width. Numeric settings remain compatible with existing constructors, JSON and snapshots. Each index validates the spec and stores typed search defaults. |
+| Matching | `NormalizedName` compares labels without changing their display spelling. A key with no letters or digits cannot confirm a match. Alias entries pair a team key with a normalized target name. |
+| Sports attributes | Player position, competition format and the four squad attributes have separate types. Blank optional fields become unknown. Required fields reject blank labels. Exact ordinal comparison preserves feed semantics. |
+| Replay and review | `TranslationCount` checks the expected batch size. `ReviewUsage` accumulates prompt and completion tokens independently with checked arithmetic. The provider answer stays untrusted text until shortlist validation. |
+| Evaluation | `DecisionTotals` and `RankingTotals` require one result per case. Only known teams contribute to ranking accuracy. |
+| Other primitives | Keep transport fields, configuration keys, file paths, text to embed, arbitrary metadata, coordinates, loop counters and raw measurements in their native forms. Validate them at their owning boundary. |
+
+Existing callers can use `SearchVector` or construct a numeric `VectorQuery` and reuse its
+`GetLimits()` result. For a typed search, supply the IVF and graph settings by name.
+
+```csharp
+var limits = new SearchLimits(new ResultLimit(5),
+    probes: new ProbeCount(2), width: new SearchWidth(32));
+Hit[] clubs = index.Search(queryVector, limits);
+```
+
 ## Dependency injection and service lifetimes
 
 The two composition roots share [credential validation and HTTP registration](../src/SealVector.Embeddings/Hosting/EmbeddingServices.cs).

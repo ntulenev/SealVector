@@ -47,8 +47,9 @@ internal sealed class ChatTeamReviewer : ITeamReviewer
             throw new HttpRequestException("Team review request failed.", ex);
         }
         var answer = response.Text.Trim();
-        return new ReviewAnswer(answer == ABSTAIN ? null : answer, response.Usage?.InputTokenCount ?? 0,
+        var usage = new ReviewUsage(response.Usage?.InputTokenCount ?? 0,
             response.Usage?.OutputTokenCount ?? 0);
+        return new ReviewAnswer(answer == ABSTAIN ? null : answer, usage);
     }
 
     private const int MAX_TOKENS = 24;

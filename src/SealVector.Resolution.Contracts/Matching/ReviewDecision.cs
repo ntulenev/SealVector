@@ -9,10 +9,7 @@ namespace Sports;
 /// <param name="Requested">
 /// Whether the decision required a reviewer.
 /// </param>
-/// <param name="InputTokens">
-/// Prompt tokens, including requests that abstained.
+/// <param name="Usage">
+/// Prompt and completion counts, including abstentions.
 /// </param>
-/// <param name="OutputTokens">
-/// Completion tokens, including rejected proposals.
-/// </param>
-internal sealed record ReviewDecision(TeamId? Team, bool Requested, long InputTokens, long OutputTokens);
+internal sealed record ReviewDecision(TeamId? Team, bool Requested, ReviewUsage Usage);

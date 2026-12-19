@@ -39,10 +39,11 @@ internal sealed record CorpusFile(CorpusRow[] Teams, CorpusRow[] Championships, 
             {
                 throw new InvalidDataException("A player must reference one unambiguous team.");
             }
-            return new Player(new PlayerId(CorpusRow.Check(row.Id)), row.Text, matches[0].Id, row.Required(POSITION));
+            return new Player(new PlayerId(CorpusRow.Check(row.Id)), row.Text, matches[0].Id,
+                new PlayerPosition(row.Required(POSITION)));
         });
         var cups = Championships.Select(row => new Championship(new ChampionshipId(CorpusRow.Check(row.Id)),
-            row.Text, row.Required(SPORT), row.Required(FORMAT)));
+            row.Text, new SportName(row.Required(SPORT)), new CompetitionFormat(row.Required(FORMAT))));
         var cases = Queries.Select(row => new Example(new TeamLabel(row.Text, Squad.From(row.Metadata)),
             row.Expected == string.Empty ? null : new TeamId(CorpusRow.Check(row.Expected))));
         return new Corpus(teams, cups, players, cases);

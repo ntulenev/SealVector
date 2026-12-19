@@ -134,7 +134,7 @@ internal sealed class IvfIndex
     /// <param name="nprobe">
     /// Maximum number of populated lists to visit.
     /// </param>
-    internal IEnumerable<VectorRecord> Probe(ReadOnlySpan<float> query, int nprobe)
+    internal IEnumerable<VectorRecord> Probe(ReadOnlySpan<float> query, ProbeCount nprobe)
     {
         var scores = new (double Distance, int Index)[_centers.Length];
         var populated = 0;
@@ -146,7 +146,7 @@ internal sealed class IvfIndex
             }
         }
         Array.Sort(scores, 0, populated);
-        return scores.Take(Math.Min(nprobe, populated)).SelectMany(pair => _lists[pair.Index]);
+        return scores.Take(Math.Min(nprobe.Value, populated)).SelectMany(pair => _lists[pair.Index]);
     }
 
     private int Nearest(ReadOnlySpan<float> row)

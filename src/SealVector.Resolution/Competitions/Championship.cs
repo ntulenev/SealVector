@@ -15,4 +15,4 @@ namespace Sports;
 /// <param name="Format">
 /// Competition format.
 /// </param>
-internal sealed record Championship(ChampionshipId Id, string Text, string Sport, string Format);
+internal sealed record Championship(ChampionshipId Id, string Text, SportName Sport, CompetitionFormat Format);

@@ -9,10 +9,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 using Playground;
+using Playground.Routing.Transport;
 
 using SealVector.Embeddings;
-
-using Sports;
 
 namespace SealVector.Tests;
 
@@ -27,7 +26,7 @@ public sealed class ResolutionTests
         await using var factory = application.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             services.AddSingleton<IEmbeddingProvider>(provider)));
         using var http = factory.CreateClient();
-        var input = new TeamLabel("Bayern München", new("Football", "Germany", "Men", "Senior"));
+        var input = new ResolutionRequest("Bayern München", new("Football", "Germany", "Men", "Senior"));
         using var response = await http.PostAsJsonAsync(PATH, input);
         response.EnsureSuccessStatusCode();
         Assert.Equal([input.Text], recorder.Inputs);
@@ -43,7 +42,7 @@ public sealed class ResolutionTests
     {
         await using var application = new WebApplicationFactory<PlaygroundHost>();
         using var http = application.CreateClient();
-        var input = new TeamLabel(text, new("Football", country, "Men", "Senior"));
+        var input = new ResolutionRequest(text, new("Football", country, "Men", "Senior"));
         using var response = await http.PostAsJsonAsync(PATH, input);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -76,7 +75,7 @@ public sealed class ResolutionTests
             return reply;
         });
         using var http = factory.CreateClient();
-        var input = new TeamLabel("Man Utd", new("Football", "England", "Men", "Senior"));
+        var input = new ResolutionRequest("Man Utd", new("Football", "England", "Men", "Senior"));
         using var confirmed = await http.PostAsJsonAsync(REVIEW, input);
         confirmed.EnsureSuccessStatusCode();
         Assert.Equal(0, requests);
@@ -100,7 +99,7 @@ public sealed class ResolutionTests
             ? (Exception)new System.ClientModel.ClientResultException("private")
             : new HttpRequestException("private")));
         using var http = factory.CreateClient();
-        var input = new TeamLabel("United", new("Football", "England", "Men", "Senior"));
+        var input = new ResolutionRequest("United", new("Football", "England", "Men", "Senior"));
         using var result = await http.PostAsJsonAsync(REVIEW, input);
         Assert.Equal(HttpStatusCode.BadGateway, result.StatusCode);
         Assert.DoesNotContain("private", await result.Content.ReadAsStringAsync());

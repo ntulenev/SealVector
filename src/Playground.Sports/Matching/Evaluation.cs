@@ -155,10 +155,7 @@ internal static class Evaluation
     internal static void Decisions(string name, IReadOnlyList<Example> cases, IReadOnlyList<TeamId?> predicted,
         IExperimentReport report)
     {
-        var accepted = predicted.Count(x => x is not null);
-        var correct = cases.Zip(predicted).Count(p => p.First.Expected is not null && p.First.Expected == p.Second);
-        var falseLinks = cases.Zip(predicted).Count(p => p.First.Expected is null && p.Second is not null);
-        report.Decisions(name, correct, accepted, cases.Count - accepted, falseLinks);
+        report.Decisions(name, new DecisionTotals(cases, predicted));
     }
 
     /// <summary>
@@ -179,13 +176,7 @@ internal static class Evaluation
     internal static void Ranks(string name, IReadOnlyList<Example> cases, Hit[][] rankings,
         IExperimentReport report)
     {
-        var mapped = cases.Zip(rankings).Where(pair => pair.First.Expected is not null)
-            .Select(pair => (Case: pair.First, Expected: pair.First.Expected!.Value, Hits: pair.Second)).ToArray();
-        var first = mapped.Count(pair => pair.Hits[0].Id == pair.Expected);
-        var top = mapped.Count(pair => pair.Hits.Take(K).Any(hit => hit.Id == pair.Expected));
-        var mistakes = mapped.Where(pair => pair.Hits[0].Id != pair.Expected)
-            .Select(pair => (pair.Case, pair.Hits[0]));
-        report.Ranks(name, first, top, mapped.Length, mistakes);
+        report.Ranks(name, new RankingTotals(cases, rankings));
     }
 
     private static Hit[][] Rerank(IReadOnlyList<Example> cases, Hit[][] rankings, bool hybrid) =>

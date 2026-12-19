@@ -17,13 +17,33 @@ namespace Sports;
 /// <param name="Age">
 /// Age group.
 /// </param>
-internal sealed record Squad(string? Sport, string? Country, string? Gender, string? Age)
+internal sealed record Squad(SportName? Sport, CountryName? Country, SquadCategory? Gender, AgeGroup? Age)
 {
     /// <summary>
     /// Gets whether sport, country, gender and age group are all specified.
     /// </summary>
-    internal bool Complete => !string.IsNullOrWhiteSpace(Sport) && !string.IsNullOrWhiteSpace(Country)
-        && !string.IsNullOrWhiteSpace(Gender) && !string.IsNullOrWhiteSpace(Age);
+    internal bool Complete => Sport != null && Country != null && Gender != null && Age != null;
+
+    /// <summary>
+    /// Interprets missing or blank attributes as unknown evidence.
+    /// </summary>
+    /// <param name="sport">
+    /// Sport played.
+    /// </param>
+    /// <param name="country">
+    /// National association.
+    /// </param>
+    /// <param name="gender">
+    /// Competition category.
+    /// </param>
+    /// <param name="age">
+    /// Age division.
+    /// </param>
+    internal static Squad FromFields(string? sport, string? country, string? gender, string? age) =>
+        new(string.IsNullOrWhiteSpace(sport) ? null : new SportName(sport),
+            string.IsNullOrWhiteSpace(country) ? null : new CountryName(country),
+            string.IsNullOrWhiteSpace(gender) ? null : new SquadCategory(gender),
+            string.IsNullOrWhiteSpace(age) ? null : new AgeGroup(age));
 
     /// <summary>
     /// Reads the known squad attributes from a record's metadata.
@@ -32,7 +52,7 @@ internal sealed record Squad(string? Sport, string? Country, string? Gender, str
     /// Optional record attributes keyed by name.
     /// </param>
     internal static Squad From(IReadOnlyDictionary<string, string> metadata) =>
-        new(metadata.GetValueOrDefault(SPORT), metadata.GetValueOrDefault(COUNTRY),
+        FromFields(metadata.GetValueOrDefault(SPORT), metadata.GetValueOrDefault(COUNTRY),
             metadata.GetValueOrDefault(GENDER), metadata.GetValueOrDefault(AGE));
 
     /// <summary>
@@ -41,15 +61,15 @@ internal sealed record Squad(string? Sport, string? Country, string? Gender, str
     internal ImmutableDictionary<string, string> Attributes()
     {
         var result = ImmutableDictionary.CreateBuilder<string, string>(StringComparer.Ordinal);
-        Add(SPORT, Sport);
-        Add(COUNTRY, Country);
-        Add(GENDER, Gender);
-        Add(AGE, Age);
+        Add(SPORT, Sport?.Value);
+        Add(COUNTRY, Country?.Value);
+        Add(GENDER, Gender?.Value);
+        Add(AGE, Age?.Value);
         return result.ToImmutable();
 
         void Add(string name, string? value)
         {
-            if (!string.IsNullOrWhiteSpace(value))
+            if (value is not null)
             {
                 result.Add(name, value);
             }
