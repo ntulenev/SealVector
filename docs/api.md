@@ -90,6 +90,8 @@ the collection defaults. IVF counts only populated partitions toward the probe b
 Identical vectors can leave some trained partitions empty. Filters require all specified
 key-value pairs to match.
 The response includes `hits`, `embeddingMs`, `searchMs` and `tokens`.
+A live embedding reused from this host's memory adds `"cacheHit": true`. A captured
+replay or zero-token provider response alone does not set this flag.
 Add `"hybrid": true` to a text query with at most 100 results to rerank a filtered
 vector shortlist of up to `max(50, topK)` records. Each hit retains its raw `score`
 and adds `hybrid.vector`, `hybrid.lexical` and `hybrid.combined` in the range [0, 1].

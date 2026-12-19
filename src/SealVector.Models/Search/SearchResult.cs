@@ -8,4 +8,8 @@ namespace SealVector;
 /// <param name="Search">Local search time.</param>
 /// <param name="Tokens">Provider input tokens.</param>
 public sealed record SearchResult(ImmutableArray<Hit> Hits, TimeSpan Embedding, TimeSpan Search,
-    int Tokens);
+    int Tokens)
+{
+    /// <summary>Gets whether the live query vector was served from memory.</summary>
+    public bool CacheHit { get; init; }
+}

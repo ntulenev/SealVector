@@ -74,6 +74,9 @@ public sealed class HostedEmbeddingTests
         Assert.Equal(["Harbor AFC"], requests.Last());
         var repeat = await client.SearchAsync("clubs", new("Harbor AFC", TopK: 1));
         Assert.Equal("harbor", Assert.Single(repeat.Hits).Id);
+        Assert.False(cached.CacheHit);
+        Assert.False(live.CacheHit);
+        Assert.True(repeat.CacheHit);
         Assert.Equal(0, repeat.Tokens);
         Assert.Equal(2, requests.Count);
     }

@@ -16,4 +16,8 @@
     <ProjectReference Include="../SealVector.Embeddings/SealVector.Embeddings.csproj" />
     <ProjectReference Include="../SealVector.Transport/SealVector.Transport.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+  </ItemGroup>
 </Project>

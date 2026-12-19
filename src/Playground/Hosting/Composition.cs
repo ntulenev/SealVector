@@ -1,3 +1,6 @@
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
+
 using SealVector;
 using SealVector.Embeddings;
 
@@ -12,6 +15,13 @@ internal static class Composition
         var configuration = builder.Configuration;
         const string LIVE = "EnableOpenAI";
         var enabled = configuration.GetValue<bool>(LIVE);
+        const string TELEMETRY = "EnableTelemetry";
+        if (configuration.GetValue<bool>(TELEMETRY))
+        {
+            services.AddOpenTelemetry()
+                .WithTracing(tracing => tracing.AddSource(MeasuredSearch.SOURCE).AddOtlpExporter())
+                .WithMetrics(metrics => metrics.AddMeter(MeasuredSearch.SOURCE).AddOtlpExporter());
+        }
         services.AddKeyedSingleton<IEmbeddingProvider, TrigramProvider>(TrigramProvider.MODEL);
         if (enabled)
         {
@@ -41,7 +51,8 @@ internal static class Composition
     {
         services.AddSingleton<IIndexLookup>(sp => sp.GetRequiredService<IVectorCatalog>());
         services.AddSingleton<IImportService, ImportService>();
-        services.AddSingleton<ISearchService, SearchService>();
+        services.AddKeyedSingleton<ISearchService, SearchService>(MeasuredSearch.ENGINE);
+        services.AddSingleton<ISearchService, MeasuredSearch>();
         services.AddSingleton<ICollectionAnalysis, CollectionAnalysis>();
     }
 }

@@ -86,6 +86,22 @@ uses `ICatalogSeed` to populate an empty catalog.
 | Sports | Transient | Each `IExperimentRunner` receives the store and the enabled provider capabilities at construction. An incompatible plan fails before reading the corpus. |
 
 In a replay-only Sports run, the container holds no live embedding client or chat reviewer.
+[MeasuredSearch](../src/Playground/Hosting/MeasuredSearch.cs) wraps the keyed
+`ISearchService` in the host. The engine returns measurements and cache provenance
+as values. Only the Playground depends on OpenTelemetry hosting and OTLP export.
+Structured search logs contain durations, hit and token counts, mode and cache status.
+A host can export the `SealVector.Playground` source and meter with `--EnableTelemetry=true`.
+Trace and metric export are disabled by default. Configure a trusted collector with
+`OTEL_EXPORTER_OTLP_ENDPOINT`. Use the collector's gRPC endpoint with the default protocol.
+
+| Signal | Measurement |
+| --- | --- |
+| `sealvector.search` | One span per search with mode and cache hit on success |
+| `sealvector.embedding.duration`, `sealvector.ranking.duration` | Histograms in milliseconds |
+| `sealvector.search.completed` | Searches by mode and cache hit |
+| `sealvector.search.failed`, `sealvector.search.canceled` | Failures and caller cancellations by mode |
+| `sealvector.search.input_tokens` | Provider input tokens consumed by successful searches |
+
 The Playground binds its hosted fallback to an offline refusal unless explicitly enabled.
 [CompositionTests](../src/SealVector.Tests/Architecture/CompositionTests.cs) start isolated hosts,
 resolve each mode and test invalid credentials without sending network requests. The operation tests
