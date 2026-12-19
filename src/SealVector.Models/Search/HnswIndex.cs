@@ -143,12 +143,7 @@ internal sealed class HnswIndex
                 {
                     continue;
                 }
-                node.Connect(layer, neighbor);
-                neighbor.Connect(layer, node);
-                if (neighbor.Neighbors(layer).Length > Capacity(layer, _spec.M))
-                {
-                    Prune(neighbor, layer);
-                }
+                Join(node, layer, neighbor);
                 if (++count == _spec.M)
                 {
                     break;
@@ -157,8 +152,7 @@ internal sealed class HnswIndex
             if (count == 0)
             {
                 // A tombstone may be the only bridge into an older component.
-                node.Connect(layer, start);
-                start.Connect(layer, node);
+                Join(node, layer, start);
             }
             start = nearest[0];
         }
@@ -255,13 +249,23 @@ internal sealed class HnswIndex
         return ordered;
     }
 
+    private void Join(GraphNode node, int layer, GraphNode neighbor)
+    {
+        node.Join(layer, neighbor);
+        if (neighbor.Neighbors(layer).Length > Capacity(layer, _spec.M))
+        {
+            Prune(neighbor, layer);
+        }
+    }
+
     private void Prune(GraphNode origin, int layer)
     {
         var links = origin.Neighbors(layer);
-        var worst = 0;
+        // The base layer reserves its first edge for reachability, including through tombstones.
+        var worst = layer == 0 ? 1 : 0;
         var query = origin.Row.Vector.AsSpan();
-        var minimum = Evaluate(links[0], query);
-        for (var i = 1; i < links.Length; i++)
+        var minimum = Evaluate(links[worst], query);
+        for (var i = worst + 1; i < links.Length; i++)
         {
             var score = Evaluate(links[i], query);
             if (score.CompareTo(minimum) < 0)
