@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 
 using Playground.Abstractions.Experiments;
 using Playground.Models.Experiments;
-using Playground.Sports.Experiments;
+using Playground.Logic.Experiments;
 using Playground.Sports.Reporting;
 using Playground.Sports.Storage;
 

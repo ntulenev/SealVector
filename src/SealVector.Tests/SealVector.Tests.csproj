@@ -4,10 +4,12 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../Playground.Logic/Playground.Logic.csproj" />
     <Using Include="Xunit" />
     <None Include="../../examples/events.json" Link="events.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../Playground.Logic/Playground.Logic.csproj" />
     <ProjectReference Include="../SealVector.Resolution/SealVector.Resolution.csproj" />
     <ProjectReference Include="../Playground.Models/Playground.Models.csproj" />
     <ProjectReference Include="../Playground.Abstractions/Playground.Abstractions.csproj" />

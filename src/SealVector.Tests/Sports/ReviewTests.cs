@@ -5,7 +5,7 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 
 using Playground.Models.Matching;
-using Playground.Sports.Matching;
+using Playground.Logic.Matching;
 
 using SealVector.Models.Collections;
 using SealVector.Models.Search;
@@ -64,8 +64,8 @@ public sealed class ReviewTests
             Assert.All(candidates, item => Assert.Equal(["Id", "Text"], item.EnumerateObject().Select(p => p.Name)));
             return reply;
         });
-        var reviewer = container.GetRequiredService<ITeamReviewer>();
-        var decision = await Review.DecideAsync(reviewer, label, ranking, default);
+        var reviewer = container.GetRequiredService<ITeamReviewPolicy>();
+        var decision = await reviewer.DecideAsync(label, ranking, default);
         Assert.True(decision.Requested);
         Assert.Equal(expected, decision.Team?.Value);
         Assert.Equal(23, decision.Usage.Input);
@@ -76,28 +76,40 @@ public sealed class ReviewTests
     public async Task ConfirmedMissingAndCanceledCasesNeverContactChatAsync()
     {
         await using var container = Build(_ => throw new InvalidOperationException("Unexpected chat request."));
-        var reviewer = container.GetRequiredService<ITeamReviewer>();
+        var reviewer = container.GetRequiredService<ITeamReviewPolicy>();
         var source = new TeamLabel("Man Utd", _squad);
         Hit[] ranking = [new("mun", "Manchester United", _squad.Attributes(), 1)];
-        var match = await Review.DecideAsync(reviewer, source, ranking, default);
+        var match = await reviewer.DecideAsync(source, ranking, default);
         Assert.Equal(new ReviewDecision(new TeamId("mun"), false, default), match);
         var incomplete = source with { Squad = _squad with { Age = null } };
         Assert.Equal(new ReviewDecision(null, false, default),
-            await Review.DecideAsync(reviewer, source with { Text = "---" }, ranking, default));
+            await reviewer.DecideAsync(source with { Text = "---" }, ranking, default));
         Assert.Equal(new ReviewDecision(null, false, default),
-            await Review.DecideAsync(reviewer, incomplete, ranking, default));
+            await reviewer.DecideAsync(incomplete, ranking, default));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            Review.DecideAsync(reviewer, source, ranking, new CancellationToken(true)));
+            reviewer.DecideAsync(source, ranking, new CancellationToken(true)));
     }
 
     [Fact]
     public async Task AbsentUsageDoesNotDiscardAValidDecisionAsync()
     {
         await using var container = Build(_ => "mun", reportUsage: false);
-        var reviewer = container.GetRequiredService<ITeamReviewer>();
+        var reviewer = container.GetRequiredService<ITeamReviewPolicy>();
         Hit[] ranking = [new("mun", "Manchester United", _squad.Attributes(), 1)];
-        var decision = await Review.DecideAsync(reviewer, new("United FC", _squad), ranking, default);
+        var decision = await reviewer.DecideAsync(new("United FC", _squad), ranking, default);
         Assert.Equal(new ReviewDecision(new TeamId("mun"), true, default), decision);
+    }
+
+    [Fact]
+    public void AmbiguousFirstLabelShowsCandidatesWithoutConfirmingAnAlias()
+    {
+        Example[] queries = [new(new("United", _squad), null)];
+        VectorRecord[] clubs = [new("mun", "Manchester United", [1, 0], _squad.Attributes())];
+        using var output = new StringWriter();
+        Evaluation.ShowRankings(queries, clubs, [[1, 0]], true, ReportFactory.Create(output));
+        Assert.Contains("Manchester United", output.ToString());
+        Assert.Contains("review", output.ToString());
+        Assert.DoesNotContain("confirmed alias", output.ToString());
     }
 
     [Fact]
@@ -105,7 +117,7 @@ public sealed class ReviewTests
     {
         var answers = new Queue<string>(["mun", "NONE"]);
         await using var container = Build(_ => answers.Dequeue());
-        var reviewer = container.GetRequiredService<ITeamReviewer>();
+        var reviewer = container.GetRequiredService<ITeamReviewPolicy>();
         Example[] cases =
         [
             new(new("Man Utd", _squad), new("mun")),
@@ -139,7 +151,7 @@ public sealed class ReviewTests
             Assert.Equal(first, candidates[0].GetProperty("Id").GetString());
             return hybrid ? "club-4" : "york";
         });
-        var reviewer = container.GetRequiredService<ITeamReviewer>();
+        var reviewer = container.GetRequiredService<ITeamReviewPolicy>();
         Example[] queries = [new(new("York Cty", _squad), new("york"))];
         using var report = new StringWriter();
         await ReviewReport.RunAsync(reviewer, queries, clubs, [[1, 0]],
@@ -156,16 +168,17 @@ public sealed class ReviewTests
             source.Cancel();
             return "mun";
         });
-        var reviewer = container.GetRequiredService<ITeamReviewer>();
+        var reviewer = container.GetRequiredService<ITeamReviewPolicy>();
         Hit[] ranking = [new("mun", "Manchester United", _squad.Attributes(), 1)];
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            Review.DecideAsync(reviewer, new("United FC", _squad), ranking, source.Token));
+            reviewer.DecideAsync(new("United FC", _squad), ranking, source.Token));
     }
 
     private static ServiceProvider Build(Func<IReadOnlyList<ChatMessage>, string> reply, bool reportUsage = true)
     {
         var services = new ServiceCollection();
         services.AddSingleton<IChatClient>(_ => new ReviewChatClient(reply, reportUsage));
+        services.AddSingleton<ITeamReviewPolicy, Review>();
         services.AddSingleton<ITeamReviewer, ChatTeamReviewer>();
         return services.BuildServiceProvider();
     }

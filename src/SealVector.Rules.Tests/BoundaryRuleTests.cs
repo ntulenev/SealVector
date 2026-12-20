@@ -71,6 +71,8 @@ public sealed class BoundaryRuleTests
     [InlineData("Playground", "Hosting", false)]
     [InlineData("SealVector.Resolution", "Competitions", true)]
     [InlineData("SealVector.Resolution", "Adapters", false)]
+    [InlineData("Playground.Logic", "Experiments", true)]
+    [InlineData("Playground.Logic", "NewFolder", true)]
     [InlineData("Playground.Sports", "Reporting", false)]
     [InlineData("Playground.Sports", "Experiments", true)]
     public Task WorkflowRulesRespectTheFolderBoundaryAsync(string project, string folder, bool invalid) =>

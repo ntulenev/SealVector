@@ -28,7 +28,7 @@ var teams = new VectorCollection(spec);
 For text pass an `IEmbeddingProvider` to `UpsertAsync(provider, id, text, metadata)`
 or `SearchAsync(provider, query, topK, filter)`. A batch returns ordered vectors
 and token usage. A custom provider can run entirely offline. For an OpenAI example see
-[composition](../src/Playground.Sports/Hosting/Composition.cs) and [the runner](../src/Playground.Sports/Experiments/ExperimentRunner.cs).
+[composition](../src/Playground.Sports/Hosting/Composition.cs) and [the runner](../src/Playground.Logic/Experiments/ExperimentRunner.cs).
 Use raw vector operations without provider registration. Store raw vectors from the
 same embedding space as the collection.
 

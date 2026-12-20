@@ -243,14 +243,14 @@ internal static class TeamReport
     internal static string Name => "Leeds";
 }
 '@
-    Test-Rule Playground.Sports $workflow @() 'Experiments'
-    Test-Rule Playground.Sports ($workflow.Replace('"Leeds"', 'Console.Out.ToString()!')) @('SV020') 'Experiments'
+    Test-Rule Playground.Logic $workflow @() 'Experiments'
+    Test-Rule Playground.Logic ($workflow.Replace('"Leeds"', 'Console.Out.ToString()!')) @('SV020') 'Experiments'
     $isolated = $false
     $model = $workflow.Replace('"Leeds"', 'SealVector.Embeddings.OpenAiOptions.SMALL')
-    Test-Rule Playground.Sports $model @('SV020') 'Experiments'
-    $fileModel = $workflow.Replace('"Leeds"', 'typeof(Playground.Sports.Storage.Replay).Name')
-    Test-Rule Playground.Sports $fileModel @('SV020') 'Experiments'
-    Test-Rule Playground.Sports $fileModel @() 'Storage'
+    Test-Rule SealVector.Resolution $model @('SV020') 'Matching'
+    $adapter = $workflow.Replace('"Leeds"', 'typeof(SealVector.Resolution.Adapters.ChatTeamReviewer).Name')
+    Test-Rule SealVector.Resolution $adapter @('SV020') 'Matching'
+    Test-Rule SealVector.Resolution $adapter @() 'Adapters'
     $isolated = $true
     $lookup = @'
 using SealVector.Abstractions.Collections;
@@ -290,6 +290,17 @@ internal static class SearchConsumer
     Test-Rule SealVector.Tests $manual @('SV017')
     Test-Rule SealVector.Tests ($manual.Replace('SearchConsumer', 'SearchFactory')) @()
     $isolated = $false
+    $review = @'
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Matching;
+
+internal static class ReviewConsumer
+{
+    internal static ITeamReviewPolicy Create(ITeamReviewer reviewer) => new Review(reviewer);
+}
+'@
+    Test-Rule SealVector.Tests $review @('SV017')
+    Test-Rule SealVector.Tests ($review.Replace('ReviewConsumer', 'ReviewFactory')) @()
     $store = @'
 using Playground.Abstractions.Experiments;
 using Playground.Sports.Storage;
@@ -437,7 +448,7 @@ internal static class TeamSource
     Test-Rule SealVector ($read.Replace('File.ReadAllText', 'Path.GetFileName')) @()
     Test-Rule SealVector.Transport ($read.Replace('System.IO.File.ReadAllText(path)',
         'System.Text.Json.JsonSerializer.Serialize(path)')) @('SV018')
-    Test-Rule Playground.Sports $read @('SV020') 'Matching'
+    Test-Rule Playground.Logic $read @('SV020') 'Matching'
     Test-Rule Playground.Models $read @('SV018') 'Roster'
     Test-Rule Playground.Sports $read @() 'Storage'
     Test-Rule SealVector.Resolution $read @('SV020') 'Matching'

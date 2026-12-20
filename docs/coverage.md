@@ -38,7 +38,7 @@ The internal constructors accept a seed for reproducibility. The production seed
 **Two sports workflow branches.** The [CLI tests](../src/SealVector.Tests/Sports/CommandLineTests.cs)
 run the offline study in an empty directory and verify both directions of the translation
 study. They also request shutdown through the host lifetime and verify that the host stops.
-The [runner](../src/Playground.Sports/Experiments/ExperimentRunner.cs) checks for a live provider
+The [runner](../src/Playground.Logic/Experiments/ExperimentRunner.cs) checks for a live provider
 before reading the dataset and passes it explicitly to each refresh. An offline host
 rejects a live plan at that check. The program entry point and shutdown handler now run
 inside the measured suite.

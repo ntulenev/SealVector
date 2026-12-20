@@ -139,6 +139,7 @@ public sealed class ProjectBoundaryTests
     private const string RESOLUTION = "SealVector.Resolution";
     private const string CONTRACTS = "SealVector.Resolution.Contracts";
     private const string DEMO_MODELS = "Playground.Models";
+    private const string DEMO_LOGIC = "Playground.Logic";
     private const string DEMO_PORTS = "Playground.Abstractions";
     private const string ROUTES = "Playground.Routing";
     private const string ADAPTERS = "Playground.Infrastructure";
@@ -157,17 +158,20 @@ public sealed class ProjectBoundaryTests
         [ROUTES] = ([MODELS, PORTS, TRANSPORT, CONTRACTS], []),
         [DEMO_MODELS] = ([MODELS, CONTRACTS], []),
         [DEMO_PORTS] = ([DEMO_MODELS, MODELS, PORTS, CONTRACTS], []),
+        [DEMO_LOGIC] = ([DEMO_MODELS, DEMO_PORTS, MODELS, PORTS, CONTRACTS], ["Microsoft.Extensions.Options"]),
         [ADAPTERS] = ([DEMO_MODELS, DEMO_PORTS, MODELS, PORTS, EMBEDDINGS], ["Microsoft.Extensions.Options"]),
         [RESOLUTION] = ([MODELS, PORTS, EMBEDDINGS, CONTRACTS], ["Microsoft.Extensions.AI.OpenAI"]),
         ["Playground"] = ([DEMO_MODELS, DEMO_PORTS, CORE, MODELS, PORTS, LOGIC, ADAPTERS, ROUTES,
             EMBEDDINGS, RESOLUTION, CONTRACTS],
             ["OpenTelemetry.Extensions.Hosting", "OpenTelemetry.Exporter.OpenTelemetryProtocol"]),
-        ["Playground.Sports"] = ([DEMO_MODELS, DEMO_PORTS, MODELS, PORTS, EMBEDDINGS, RESOLUTION, CONTRACTS],
+        ["Playground.Sports"] = ([DEMO_LOGIC, DEMO_MODELS, DEMO_PORTS, MODELS, PORTS, EMBEDDINGS,
+            RESOLUTION, CONTRACTS],
             ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting", "System.IO.Abstractions"]),
         ["SealVector.Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
         ["SealVector.Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),
         ["SealVector.Tests"] = ([CORE, MODELS, PORTS, LOGIC, STORE, TRANSPORT, EMBEDDINGS, CLIENT,
-            DEMO_MODELS, DEMO_PORTS, "Playground", "Playground.Sports", RESOLUTION, CONTRACTS, ADAPTERS, ROUTES],
+            DEMO_MODELS, DEMO_PORTS, DEMO_LOGIC, "Playground", "Playground.Sports", RESOLUTION, CONTRACTS,
+            ADAPTERS, ROUTES],
             ["coverlet.collector", "Microsoft.AspNetCore.Mvc.Testing", "Microsoft.NET.Test.Sdk",
                 "xunit", "xunit.runner.visualstudio"])
     };

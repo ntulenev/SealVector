@@ -34,7 +34,8 @@ internal static class ContractRules
                 start.RegisterOperationAction(CheckWirePayload, OperationKind.Invocation);
             }
             if (start.Compilation.AssemblyName is "Playground.Infrastructure" or "Playground.Sports"
-                or "Playground" or "SealVector.Logic" or "SealVector.Embeddings" or "SealVector.Resolution")
+                or "Playground" or "Playground.Logic" or "SealVector.Logic" or "SealVector.Embeddings"
+                or "SealVector.Resolution")
             {
                 start.RegisterSymbolAction(CheckServiceBuffer, SymbolKind.Field, SymbolKind.Property);
             }

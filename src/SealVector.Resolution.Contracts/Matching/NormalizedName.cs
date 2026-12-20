@@ -1,4 +1,4 @@
-namespace SealVector.Resolution.Matching;
+namespace SealVector.Resolution.Contracts.Matching;
 
 /// <summary>
 /// An invariant alphanumeric key for comparing names without changing the displayed label.

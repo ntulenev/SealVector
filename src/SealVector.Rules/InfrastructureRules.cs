@@ -31,14 +31,14 @@ internal static class InfrastructureRules
         var project = start.Compilation.AssemblyName;
         if (project is not ("SealVector" or "SealVector.Transport" or "SealVector.Models"
             or "SealVector.Resolution.Contracts" or "Playground.Routing"
-            or "SealVector.Abstractions" or "SealVector.Logic" or "Playground.Sports"
+            or "SealVector.Abstractions" or "Playground.Logic" or "SealVector.Logic" or "Playground.Sports"
             or "SealVector.Resolution" or "Playground" or "Playground.Models" or "Playground.Abstractions"))
         {
             return;
         }
         bool Inside(string path, string folder) =>
             path.StartsWith(Path.Combine(root, folder) + Path.DirectorySeparatorChar, _pathComparison);
-        bool Workflow(string path) => project is "SealVector.Logic" or "Playground.Routing"
+        bool Workflow(string path) => project is "SealVector.Logic" or "Playground.Routing" or "Playground.Logic"
             || project == "Playground" && Inside(path, "Search")
             || project is "Playground.Sports" or "SealVector.Resolution"
                 && (Inside(path, "Matching") || Inside(path, "Roster") || Inside(path, "Competitions")
@@ -55,7 +55,7 @@ internal static class InfrastructureRules
         {
             start.RegisterSyntaxNodeAction(CheckSerializationAttribute, SyntaxKind.Attribute);
         }
-        if (project is "Playground.Sports" or "SealVector.Resolution")
+        if (project is "Playground.Logic" or "Playground.Sports" or "SealVector.Resolution")
         {
             start.RegisterSyntaxNodeAction(context =>
             {

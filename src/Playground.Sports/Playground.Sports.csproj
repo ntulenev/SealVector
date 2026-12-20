@@ -4,11 +4,13 @@
     <CompositionType>Playground.Sports.Hosting.Composition</CompositionType>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../Playground.Logic/Playground.Logic.csproj" />
     <None Update="replay/*.gz" CopyToOutputDirectory="PreserveNewest" />
     <InternalsVisibleTo Include="SealVector.Tests" />
     <None Update="corpus.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../Playground.Logic/Playground.Logic.csproj" />
     <PackageReference Include="System.IO.Abstractions" />
     <ProjectReference Include="../SealVector.Resolution/SealVector.Resolution.csproj" />
     <ProjectReference Include="../SealVector.Resolution.Contracts/SealVector.Resolution.Contracts.csproj" />

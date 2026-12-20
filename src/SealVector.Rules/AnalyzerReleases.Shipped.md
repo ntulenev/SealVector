@@ -1,3 +1,4 @@
+; 2.2.0 applies SV014 and SV020 to Playground.Logic and tracks the runner and review policy in SV009 and SV017.
 ; 2.1.0 extends SV018 to Playground.Models and Playground.Abstractions.
 ; 2.1.0 updates SV009 and SV017 for the extracted seed, replay and experiment ports.
 ; 2.0.0 updates service, transport and application contract checks for project-based namespaces.

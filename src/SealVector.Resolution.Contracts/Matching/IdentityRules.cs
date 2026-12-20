@@ -1,9 +1,8 @@
 using SealVector.Models.Search;
 using SealVector.Resolution.Contracts.Competitions;
-using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;
 
-namespace SealVector.Resolution.Matching;
+namespace SealVector.Resolution.Contracts.Matching;
 
 /// <summary>
 /// Separates known identities and hard attributes from candidate similarity.
