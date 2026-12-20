@@ -95,7 +95,9 @@ The CLI evaluates the same rules against labeled data and keeps the answer key o
 
 ## Dependency map
 
-The solution groups projects by responsibility. The table uses short names for the
+In [Solution Explorer](../src/SealVector.slnx), `Library` groups the SealVector projects and
+`Playground` groups the demo hosts, their adapters and tests. Each group is organized by responsibility.
+The table uses short names for the
 `SealVector.*` libraries. [ProjectBoundaryTests](../src/SealVector.Tests/Architecture/ProjectBoundaryTests.cs)
 check project membership, package versions, allowed dependencies and compiled references.
 All production libraries keep their existing public namespaces.
