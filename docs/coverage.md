@@ -1,5 +1,17 @@
 # Branch coverage
 
+## Release 2.5
+
+The 287 runtime tests cover 2,579 of 2,579 lines and 1,025 of 1,026 branches on the default
+hardware path. Repeating eight arithmetic and flat search tests with intrinsics disabled covers
+the remaining scalar branch. The [measurement script](../build/measure-coverage.ps1) merges
+the runs without counting the repeated tests twice.
+
+The unit suite measures each production assembly separately. In `Playground.Logic`, the tests
+exercise all 266 lines, 76 branches and 28 methods. The evaluation cases include ambiguous
+first-place candidates, provider buffer reuse and mismatched query counts. Storage tests
+check that a corrupt local replay cannot silently fall back to bundled data.
+
 ## Release 1.12
 
 The normal suite exercises 939 of 940 branches. Running the arithmetic cases again

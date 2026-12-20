@@ -45,6 +45,7 @@ documentation, screenshots and commit messages. Use teams, championships and pla
   server on shared wire payloads. Map SDK results after deserialization. Keep JSON attributes
   outside the domain and inspect nested transport types, including arrays and generic arguments.
 - Keep experiment workflows in `Playground.Logic`. Depend on models and interfaces only.
+  Inject evaluation, study and optional review through the interfaces in `Playground.Abstractions`.
   Keep provider settings, console output and storage records outside sports workflows. Pass
   typed experiment spaces and use `IExperimentReport` and `ISportsStore`. Translate fixture
   aliases only at replay lookup. Snapshot provider arrays before retaining them in any service.

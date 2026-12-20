@@ -82,4 +82,14 @@ internal sealed class Corpus
     internal string[] Labels() => Teams.Select(team => team.Text)
         .Concat(Championships.Select(cup => cup.Text)).Concat(Players.Select(player => player.Text))
         .Concat(Queries.Select(query => query.Text)).Distinct(StringComparer.Ordinal).ToArray();
+
+    /// <summary>
+    /// Builds labels enriched with squad attributes for teams followed by queries.
+    /// </summary>
+    internal string[] ContextLabels() =>
+        Teams.Select(t => Describe(t.Text, t.Squad.Attributes()))
+            .Concat(Queries.Select(q => Describe(q.Text, q.Source.Squad.Attributes()))).ToArray();
+
+    private static string Describe(string text, IReadOnlyDictionary<string, string> metadata) =>
+        string.Join(" | ", metadata.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Value).Prepend(text));
 }

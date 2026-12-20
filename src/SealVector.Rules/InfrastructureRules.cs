@@ -68,7 +68,8 @@ internal static class InfrastructureRules
                 {
                     return;
                 }
-                if (type.ContainingAssembly?.Name == "SealVector.Embeddings"
+                if (project == "Playground.Logic" && ForbiddenLogicType(type)
+                    || type.ContainingAssembly?.Name == "SealVector.Embeddings"
                     || type.DeclaringSyntaxReferences.Any(site => Inside(site.SyntaxTree.FilePath, "Storage")
                         || Inside(site.SyntaxTree.FilePath, "Reporting")
                         || Inside(site.SyntaxTree.FilePath, "Adapters")))
@@ -111,6 +112,31 @@ internal static class InfrastructureRules
             }
         }, OperationKind.Invocation, OperationKind.ObjectCreation, OperationKind.PropertyReference,
             OperationKind.MethodReference);
+    }
+
+    private static bool ForbiddenLogicType(INamedTypeSymbol type)
+    {
+        if (type.ContainingAssembly.Name is "Playground" or "Playground.Sports" or "Playground.Infrastructure"
+            or "Playground.Routing" or "SealVector" or "SealVector.Logic" or "SealVector.Client"
+            or "SealVector.Persistence" or "SealVector.Resolution" or "SealVector.Transport")
+        {
+            return true;
+        }
+
+        var scope = type.ContainingNamespace.ToDisplayString();
+        if (scope is "System.IO.Abstractions" or "Microsoft.Extensions.DependencyInjection"
+            || scope == "System" && type.Name == "IServiceProvider")
+        {
+            return true;
+        }
+        for (var current = type; current is not null; current = current.BaseType)
+        {
+            if (IsInfrastructure(current))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void CheckRoute(SyntaxNodeAnalysisContext context)

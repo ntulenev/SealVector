@@ -2,13 +2,12 @@ using Microsoft.Extensions.Options;
 
 using Playground.Abstractions.Experiments;
 using Playground.Models.Experiments;
+using Playground.Models.Matching;
 using Playground.Models.Roster;
-using Playground.Logic.Matching;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Models.Collections;
 using SealVector.Models.Embeddings;
-using SealVector.Resolution.Contracts.Matching;
 
 namespace Playground.Logic.Experiments;
 
@@ -26,6 +25,12 @@ internal sealed class ExperimentRunner : IExperimentRunner
     /// <param name="providers">
     /// One live vectorizer when a batch is refreshed.
     /// </param>
+    /// <param name="evaluation">
+    /// Scores retrieval and identity decisions.
+    /// </param>
+    /// <param name="study">
+    /// Measures index and translation performance.
+    /// </param>
     /// <param name="reviewers">
     /// One reviewer when chat review is enabled.
     /// </param>
@@ -36,13 +41,18 @@ internal sealed class ExperimentRunner : IExperimentRunner
     /// Vector spaces selected at host composition.
     /// </param>
     public ExperimentRunner(ISportsStore store, IEnumerable<IEmbeddingProvider> providers,
-        IEnumerable<ITeamReviewPolicy> reviewers, IExperimentReport report, IOptions<ExperimentSpaces> spaces)
+        IExperimentEvaluation evaluation, IExperimentStudy study, IEnumerable<IReviewEvaluation> reviewers,
+        IExperimentReport report, IOptions<ExperimentSpaces> spaces)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(providers);
+        ArgumentNullException.ThrowIfNull(evaluation);
+        ArgumentNullException.ThrowIfNull(study);
         ArgumentNullException.ThrowIfNull(reviewers);
         ArgumentNullException.ThrowIfNull(report);
         ArgumentNullException.ThrowIfNull(spaces);
+        _evaluation = evaluation;
+        _study = study;
         _report = report;
         _spaces = spaces.Value;
         _store = store;
@@ -67,7 +77,7 @@ internal sealed class ExperimentRunner : IExperimentRunner
             : null;
         if (plan.Hybrid)
         {
-            Evaluation.ShowIdentities(corpus, _report);
+            _evaluation.ShowIdentities(corpus);
         }
         var labels = corpus.Labels();
         foreach (var space in _spaces.Select(plan.Compare))
@@ -81,40 +91,37 @@ internal sealed class ExperimentRunner : IExperimentRunner
             var vectors = labels.Zip(batch.Vectors).ToDictionary();
             var teams = corpus.Teams.Select(t =>
                 new VectorRecord(t.Id.Value, t.Text, vectors[t.Text], t.Squad.Attributes())).ToArray();
-            var queries = corpus.Queries.Select(q => vectors[q.Text]).ToArray();
+            var sample = new ExperimentSample(corpus.Queries, teams, corpus.Queries.Select(q => vectors[q.Text]));
             if (plan.Study)
             {
-                Evaluation.Report(corpus.Queries, teams, queries, space, _report);
+                _evaluation.Report(sample, space);
                 if (space == _spaces.Primary)
                 {
-                    await StudyPrimaryAsync(corpus, teams, queries, extra, token);
+                    await StudyPrimaryAsync(corpus, sample, extra, token);
                 }
             }
             if (space == _spaces.Primary && _reviewer is not null)
             {
-                await ReviewReport.RunAsync(_reviewer, corpus.Queries, teams, queries, _report, token,
-                    plan.Hybrid);
+                await _reviewer.RunAsync(sample, plan.Hybrid, token);
             }
             token.ThrowIfCancellationRequested();
-            Evaluation.ShowRankings(corpus.Queries, teams, queries, plan.Hybrid, _report);
+            _evaluation.ShowRankings(sample, plan.Hybrid);
         }
     }
 
-    private async Task StudyPrimaryAsync(Corpus corpus, VectorRecord[] teams, float[][] queries,
+    private async Task StudyPrimaryAsync(Corpus corpus, ExperimentSample sample,
         TeamTranslations? translations, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var space = _spaces.Primary;
-        Study.Indexes(space, teams, queries, _report);
+        _study.Measure(sample, space, token);
         token.ThrowIfCancellationRequested();
-        Study.Synthetic(_report);
-        token.ThrowIfCancellationRequested();
-        var inputs = Study.ContextLabels(corpus);
+        var inputs = corpus.ContextLabels();
         var extra = translations is null
-            ? await _store.ReadAsync(space, inputs, new TranslationCount(teams.Length), token)
+            ? await _store.ReadAsync(space, inputs, new TranslationCount(sample.Teams.Length), token)
             : await RefreshAsync(RequireProvider(), space, inputs, translations.Names, token);
         token.ThrowIfCancellationRequested();
-        Study.Extras(corpus, teams, inputs.Length, extra, _report);
+        _study.Extras(sample, corpus, inputs.Length, extra);
     }
 
     private IEmbeddingProvider RequireProvider() =>
@@ -133,5 +140,7 @@ internal sealed class ExperimentRunner : IExperimentRunner
     private readonly ExperimentSpaces _spaces;
     private readonly ISportsStore _store;
     private readonly IEmbeddingProvider? _provider;
-    private readonly ITeamReviewPolicy? _reviewer;
+    private readonly IExperimentEvaluation _evaluation;
+    private readonly IExperimentStudy _study;
+    private readonly IReviewEvaluation? _reviewer;
 }

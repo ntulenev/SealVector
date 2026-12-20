@@ -244,6 +244,10 @@ internal static class TeamReport
 }
 '@
     Test-Rule Playground.Logic $workflow @() 'Experiments'
+    $signature = $workflow.Replace('"Leeds"', 'typeof(IReadOnlyList<System.IO.FileInfo>).Name')
+    Test-Rule Playground.Logic $signature @('SV020') 'Seeding'
+    Test-Rule Playground.Logic ($signature.Replace('System.IO.FileInfo', 'string')) @() 'Seeding'
+    Test-Rule Playground.Logic ($signature.Replace('System.IO.FileInfo', 'IServiceProvider')) @('SV020') 'Embedding'
     Test-Rule Playground.Logic ($workflow.Replace('"Leeds"', 'Console.Out.ToString()!')) @('SV020') 'Experiments'
     $isolated = $false
     $model = $workflow.Replace('"Leeds"', 'SealVector.Embeddings.OpenAiOptions.SMALL')
@@ -290,6 +294,17 @@ internal static class SearchConsumer
     Test-Rule SealVector.Tests $manual @('SV017')
     Test-Rule SealVector.Tests ($manual.Replace('SearchConsumer', 'SearchFactory')) @()
     $isolated = $false
+    $evaluation = @'
+using Playground.Abstractions.Experiments;
+using Playground.Logic.Matching;
+
+internal static class EvaluationConsumer
+{
+    internal static IExperimentEvaluation Create(IExperimentReport report) => new Evaluation(report);
+}
+'@
+    Test-Rule SealVector.Tests $evaluation @('SV017')
+    Test-Rule SealVector.Tests ($evaluation.Replace('EvaluationConsumer', 'EvaluationFactory')) @()
     $seed = @'
 using Playground.Abstractions.Fixtures;
 using Playground.Infrastructure.Fixtures;
