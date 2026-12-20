@@ -1,6 +1,15 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace SealVector.Tests;
+using SealVector.Abstractions.Analysis;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Search;
+using SealVector.Collections;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+using SealVector.Tests.Embeddings;
+using SealVector.Tests.Hosting;
+
+namespace SealVector.Tests.Collections;
 
 [Trait("Category", "Unit")]
 public sealed class OperationTests

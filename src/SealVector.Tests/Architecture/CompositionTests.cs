@@ -4,13 +4,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-using Playground;
+using Playground.Infrastructure.Fixtures;
+using Playground.Sports.Experiments;
 
-using SealVector.Embeddings;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Embeddings.Protocol;
+using SealVector.Resolution.Matching;
 
-using Sports;
-
-namespace SealVector.Tests;
+namespace SealVector.Tests.Architecture;
 
 [Trait("Category", "Architecture")]
 public sealed class CompositionTests
@@ -22,7 +24,7 @@ public sealed class CompositionTests
     public void CommandLineHostRegistersOnlyRequestedClientsWithoutCreatingThem(
         string option, bool embeddings, bool chat)
     {
-        using var host = Sports.Hosting.Composition.Build(ExperimentPlan.Parse([option]));
+        using var host = global::Playground.Sports.Hosting.Composition.Build(ExperimentPlan.Parse([option]));
         var registrations = host.Services.GetRequiredService<IServiceProviderIsService>();
         Assert.Equal(embeddings, registrations.IsService(typeof(IEmbeddingProvider)));
         Assert.Equal(chat, registrations.IsService(typeof(IChatClient)));
@@ -38,7 +40,7 @@ public sealed class CompositionTests
     {
         var builder = Host.CreateApplicationBuilder();
         var plan = ExperimentPlan.Parse(flags.Split(' '));
-        Sports.Hosting.Composition.Register(builder.Services, plan, "offline-test-key");
+        global::Playground.Sports.Hosting.Composition.Register(builder.Services, plan, "offline-test-key");
         using var host = builder.Build();
         await host.StartAsync();
         try
@@ -64,7 +66,7 @@ public sealed class CompositionTests
     public async Task SportsRejectsMissingCredentialsOnStartupAsync(string flag)
     {
         var builder = Host.CreateApplicationBuilder();
-        Sports.Hosting.Composition.Register(builder.Services, ExperimentPlan.Parse([flag]), null);
+        global::Playground.Sports.Hosting.Composition.Register(builder.Services, ExperimentPlan.Parse([flag]), null);
         using var host = builder.Build();
         await Assert.ThrowsAsync<OptionsValidationException>(() => host.StartAsync());
     }
@@ -91,7 +93,7 @@ public sealed class CompositionTests
     [Fact]
     public async Task OfflineRunnerRejectsALivePlanBeforeReadingDataAsync()
     {
-        using var host = Sports.Hosting.Composition.Build(ExperimentPlan.Parse([]));
+        using var host = global::Playground.Sports.Hosting.Composition.Build(ExperimentPlan.Parse([]));
         var runner = host.Services.GetRequiredService<IExperimentRunner>();
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             runner.RunAsync(ExperimentPlan.Parse(["--live"]), default));
@@ -100,7 +102,7 @@ public sealed class CompositionTests
     private static WebApplication OfflineWebHost()
     {
         var builder = WebApplication.CreateBuilder(["--EnableOpenAI=false"]);
-        Playground.Hosting.Composition.Register(builder);
+        global::Playground.Hosting.Composition.Register(builder);
         return builder.Build();
     }
 }

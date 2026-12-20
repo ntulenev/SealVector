@@ -1,4 +1,4 @@
-namespace Benchmarks;
+namespace SealVector.Benchmarks;
 
 /// <summary>
 /// A graph replay or a deterministic synthetic workload.

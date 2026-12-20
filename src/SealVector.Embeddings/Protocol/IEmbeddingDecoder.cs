@@ -1,4 +1,6 @@
-namespace SealVector.Embeddings;
+using SealVector.Models.Embeddings;
+
+namespace SealVector.Embeddings.Protocol;
 
 /// <summary>
 /// Validates a batch against its request before exposing any vectors.

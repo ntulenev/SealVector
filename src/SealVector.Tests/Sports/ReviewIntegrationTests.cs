@@ -4,9 +4,14 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-using Sports;
+using Playground.Sports.Experiments;
+using Playground.Sports.Matching;
 
-namespace SealVector.Tests;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Resolution.Contracts.Roster;
+using SealVector.Tests.Hosting;
+
+namespace SealVector.Tests.Sports;
 
 [Trait("Category", "Integration")]
 public sealed class ReviewIntegrationTests
@@ -20,7 +25,7 @@ public sealed class ReviewIntegrationTests
         Assert.Equal(hybrid, plan.Hybrid);
         var cache = Path.Join(Path.GetTempPath(), Path.GetRandomFileName());
         var services = new ServiceCollection();
-        Sports.Hosting.Composition.Register(services, plan, "test-key");
+        global::Playground.Sports.Hosting.Composition.Register(services, plan, "test-key");
         services.RemoveAll<ISportsStore>();
         services.AddSingleton(_ => SportsStoreFactory.Create(AppContext.BaseDirectory, cache));
         services.RemoveAll<IChatClient>();

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Widened SIMD arithmetic with a scalar tail for arbitrary vector widths.

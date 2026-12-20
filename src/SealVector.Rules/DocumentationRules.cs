@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
-namespace SealVector.Build;
+namespace SealVector.Rules;
 
 /// <summary>
 /// Checks every handwritten type and public or internal member, regardless of the containing type.

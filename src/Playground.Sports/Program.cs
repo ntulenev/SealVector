@@ -1,9 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-using Sports.Hosting;
+using Playground.Sports.Experiments;
+using Playground.Sports.Hosting;
 
-namespace Sports;
+namespace Playground.Sports;
 
 /// <summary>
 /// Runs a single command and shuts down the sports host on completion or cancellation.

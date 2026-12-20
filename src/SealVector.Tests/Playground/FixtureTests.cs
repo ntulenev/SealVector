@@ -3,9 +3,12 @@ using System.Text.Json;
 
 using Microsoft.Extensions.DependencyInjection;
 
-using Playground;
+using Playground.Infrastructure.Fixtures;
 
-namespace SealVector.Tests;
+using SealVector.Abstractions.Collections;
+using SealVector.Collections;
+
+namespace SealVector.Tests.Playground;
 
 [Trait("Category", "Unit")]
 public sealed class FixtureTests

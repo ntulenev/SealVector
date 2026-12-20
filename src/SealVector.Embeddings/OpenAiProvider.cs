@@ -3,6 +3,10 @@ using System.Net.Http.Json;
 
 using Microsoft.Extensions.Options;
 
+using SealVector.Abstractions.Embeddings;
+using SealVector.Embeddings.Protocol;
+using SealVector.Models.Embeddings;
+
 namespace SealVector.Embeddings;
 
 /// <summary>

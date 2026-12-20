@@ -1,8 +1,16 @@
 using System.Diagnostics;
 
-using SealVector;
+using Playground.Sports.Experiments;
+using Playground.Sports.Roster;
 
-namespace Sports;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
+using SealVector.Resolution.Matching;
+
+namespace Playground.Sports.Matching;
 
 /// <summary>
 /// Scores ranking independently of automatic identity decisions.

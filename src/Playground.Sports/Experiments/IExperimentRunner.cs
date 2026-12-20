@@ -1,4 +1,4 @@
-namespace Sports;
+namespace Playground.Sports.Experiments;
 
 /// <summary>
 /// Runs a configured sports study with host-selected provider capabilities.

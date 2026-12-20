@@ -3,11 +3,16 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
+using Playground.Sports.Experiments;
+using Playground.Sports.Matching;
+
+using SealVector.Abstractions.Embeddings;
 using SealVector.Embeddings;
+using SealVector.Models.Embeddings;
+using SealVector.Tests.Embeddings;
+using SealVector.Tests.Hosting;
 
-using Sports;
-
-namespace SealVector.Tests;
+namespace SealVector.Tests.Sports;
 
 [Trait("Category", "Integration")]
 public sealed class ExperimentIntegrationTests : IDisposable
@@ -101,7 +106,7 @@ public sealed class ExperimentIntegrationTests : IDisposable
     private ServiceProvider Build(ExperimentPlan plan, out StubProvider recorder)
     {
         var services = new ServiceCollection();
-        Sports.Hosting.Composition.Register(services, plan, "offline-test-key");
+        global::Playground.Sports.Hosting.Composition.Register(services, plan, "offline-test-key");
         services.RemoveAll<ISportsStore>();
         services.AddSingleton(_ => SportsStoreFactory.Create(AppContext.BaseDirectory, _folder.FullName));
         services.RemoveAll<IEmbeddingProvider>();

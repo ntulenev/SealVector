@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Benchmarks.Tests;
+namespace SealVector.Benchmarks.Tests;
 
 public sealed class BenchmarkTests
 {

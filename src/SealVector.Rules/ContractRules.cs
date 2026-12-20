@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace SealVector.Build;
+namespace SealVector.Rules;
 
 /// <summary>
 /// Checks method names, injected services, collection contracts and JSON field names.
@@ -95,9 +95,7 @@ internal static class ContractRules
         }
         if (named.ContainingAssembly?.Name == "SealVector.Transport")
         {
-            return named.ContainingNamespace.ToDisplayString() == "SealVector.Transport.Wire"
-                || named.ToDisplayString() is "SealVector.Client.Document" or "SealVector.Client.SearchRequest"
-                    or "SealVector.Client.EmbeddingInfo";
+            return named.ContainingNamespace.ToDisplayString() == "SealVector.Transport.Wire";
         }
         return named.SpecialType is SpecialType.System_String or SpecialType.System_Int32
             or SpecialType.System_Boolean || named.ContainingNamespace.ToDisplayString() == COLLECTIONS
@@ -272,7 +270,8 @@ internal static class ContractRules
         }
         if (method.ContainingType.TypeKind == TypeKind.Interface)
         {
-            if (method.Name != "Names" || method.ContainingType.ToDisplayString() != "SealVector.IVectorDatabase")
+            if (method.Name != "Names"
+                || method.ContainingType.ToDisplayString() != "SealVector.Collections.IVectorDatabase")
             {
                 CheckCollection(context, method.ReturnType, node.Identifier);
             }
@@ -372,12 +371,14 @@ internal static class ContractRules
         }
     }
 
-    // Released array signatures carry caller-owned buffers. Keep exceptions specific to the v1 contracts.
+    // Released array signatures carry caller-owned buffers. Keep exceptions specific to these contracts.
     private static bool CompatibleArray(IParameterSymbol parameter) => parameter.IsParams
         || (parameter.ContainingType.ToDisplayString(), parameter.Name) is
-            ("SealVector.EmbeddingBatch", "Vectors") or ("SealVector.Measurement", "Lists")
-            or ("SealVector.Client.Document", "Vector") or ("SealVector.Client.SearchRequest", "Vector")
-            or ("SealVector.Client.SearchResponse", "Hits");
+            ("SealVector.Models.Embeddings.EmbeddingBatch", "Vectors")
+            or ("SealVector.Models.Analysis.Measurement", "Lists")
+            or ("SealVector.Transport.Wire.Document", "Vector")
+            or ("SealVector.Transport.Wire.SearchRequest", "Vector")
+            or ("SealVector.Transport.Results.SearchResponse", "Hits");
 
     private static void CheckCollection(SyntaxNodeAnalysisContext context, ITypeSymbol type, SyntaxToken token)
     {

@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Abstractions.Collections;
 
 /// <summary>
 /// Coordinates validated writes to a named index.

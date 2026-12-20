@@ -1,4 +1,4 @@
-namespace Sports;
+namespace Playground.Sports.Experiments;
 
 /// <summary>
 /// Explicit experiment modes selected at the CLI boundary.

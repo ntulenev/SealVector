@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 
-namespace Sports;
+using SealVector.Resolution.Contracts.Roster;
+
+namespace SealVector.Resolution.Contracts.Matching;
 
 /// <summary>
 /// Separates deterministic links from validated suggestions for the operator.

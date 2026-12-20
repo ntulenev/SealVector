@@ -5,10 +5,13 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 using Playground;
+using Playground.Infrastructure.Embedding;
 
 using SealVector.Client;
+using SealVector.Models.Search;
+using SealVector.Transport.Wire;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Search;
 
 public sealed class HybridSearchTests
 {

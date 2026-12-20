@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Bounds the number of hits returned by ranking.

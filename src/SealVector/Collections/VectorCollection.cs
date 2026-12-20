@@ -1,6 +1,12 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Logic.Collections;
+using SealVector.Logic.Search;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+
+namespace SealVector.Collections;
 
 /// <summary>
 /// Embedded entry point for a single index and its text operations.

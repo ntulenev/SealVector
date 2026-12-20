@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace SealVector.Embeddings;
+using SealVector.Embeddings.Protocol;
+
+namespace SealVector.Embeddings.Hosting;
 
 /// <summary>
 /// Shares the credential and HTTP setup used by the two composition roots.

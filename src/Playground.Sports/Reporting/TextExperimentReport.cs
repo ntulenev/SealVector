@@ -1,6 +1,13 @@
-using SealVector;
+using Playground.Sports.Experiments;
+using Playground.Sports.Matching;
 
-namespace Sports;
+using SealVector.Models.Analysis;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
+
+namespace Playground.Sports.Reporting;
 
 /// <summary>
 /// Formats the sports study results for a host-owned text writer.

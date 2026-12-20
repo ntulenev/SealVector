@@ -1,8 +1,10 @@
 using System.Collections.Immutable;
 
-using SealVector;
+using SealVector.Models.Search;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
 
-namespace Sports;
+namespace SealVector.Resolution.Matching;
 
 /// <summary>
 /// Evaluates a constrained second opinion over compatible shortlist entries only.

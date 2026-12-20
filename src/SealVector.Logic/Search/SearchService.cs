@@ -1,6 +1,13 @@
 using System.Diagnostics;
 
-namespace SealVector;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Abstractions.Search;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
+
+namespace SealVector.Logic.Search;
 
 /// <summary>
 /// Coordinates embedding and ranking without depending on HTTP or wire records.

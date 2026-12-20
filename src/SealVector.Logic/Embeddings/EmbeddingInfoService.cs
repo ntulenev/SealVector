@@ -1,4 +1,9 @@
-namespace SealVector;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+
+namespace SealVector.Logic.Embeddings;
 
 /// <summary>
 /// Matches the current collection space to the configured embedding sources.

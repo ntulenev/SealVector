@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Abstractions.Collections;
 
 /// <summary>
 /// Resolves an existing aggregate without granting catalog administration.

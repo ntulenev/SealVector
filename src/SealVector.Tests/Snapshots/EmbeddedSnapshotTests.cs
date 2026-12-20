@@ -1,4 +1,9 @@
-namespace SealVector.Tests;
+using SealVector.Abstractions.Snapshots;
+using SealVector.Collections;
+using SealVector.Models.Collections;
+using SealVector.Storage;
+
+namespace SealVector.Tests.Snapshots;
 
 [Trait("Category", "Unit")]
 public sealed class EmbeddedSnapshotTests : ISnapshotStore

@@ -1,4 +1,4 @@
-namespace Sports;
+namespace SealVector.Resolution.Roster;
 
 /// <summary>
 /// Playing role within one team.

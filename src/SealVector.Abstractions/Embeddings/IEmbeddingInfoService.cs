@@ -1,4 +1,7 @@
-namespace SealVector;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+
+namespace SealVector.Abstractions.Embeddings;
 
 /// <summary>
 /// Answers embedding questions for the active catalog.

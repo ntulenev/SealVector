@@ -1,6 +1,11 @@
 using System.Collections.Immutable;
 
-namespace Sports;
+using Playground.Sports.Matching;
+
+using SealVector.Resolution.Competitions;
+using SealVector.Resolution.Roster;
+
+namespace Playground.Sports.Roster;
 
 /// <summary>
 /// A frozen dataset with checked squad assignments and evaluation keys.

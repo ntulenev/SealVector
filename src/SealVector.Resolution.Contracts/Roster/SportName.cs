@@ -1,4 +1,4 @@
-namespace Sports;
+namespace SealVector.Resolution.Contracts.Roster;
 
 /// <summary>
 /// Sport played by a squad or in a competition.

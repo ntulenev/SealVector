@@ -55,10 +55,10 @@ public sealed class OptionsAndContractTests
             """);
 
     [Theory]
-    [InlineData("public class Team { public Team(SealVector.SearchService engine) {} }", true)]
-    [InlineData("public class Team { public Team(SealVector.ISearchService engine) {} }", false)]
+    [InlineData("public class Team { public Team(SealVector.Logic.Search.SearchService engine) {} }", true)]
+    [InlineData("public class Team { public Team(SealVector.Abstractions.Search.ISearchService engine) {} }", false)]
     [InlineData("public class Team(System.IO.MemoryStream stream);", false)]
-    [InlineData("public class Team(SealVector.VectorIndex index);", false)]
+    [InlineData("public class Team(SealVector.Models.Collections.VectorIndex index);", false)]
     [InlineData("public class Team(List<string> names);", false)]
     [InlineData("public class Team(System.Collections.ArrayList names);", false)]
     [InlineData("public struct Team { public Team(string name) {} }", false)]
@@ -67,26 +67,26 @@ public sealed class OptionsAndContractTests
         AnalyzerTests.CheckAsync("SV013", invalid, definition);
 
     [Theory]
-    [InlineData("public record EmbeddingBatch(float[][] Vectors);")]
-    [InlineData("public record Measurement(int[] Lists);")]
-    [InlineData("namespace Client { public record Document(float[] Vector); }")]
-    [InlineData("namespace Client { public record SearchRequest(float[] Vector); }")]
-    [InlineData("namespace Client { public record SearchResponse(Hit[] Hits); }")]
-    [InlineData("public interface IVectorDatabase { string[] Names(); }")]
+    [InlineData("namespace Models.Embeddings { public record EmbeddingBatch(float[][] Vectors); }")]
+    [InlineData("namespace Models.Analysis { public record Measurement(int[] Lists); }")]
+    [InlineData("namespace Transport.Wire { public record Document(float[] Vector); }")]
+    [InlineData("namespace Transport.Wire { public record SearchRequest(float[] Vector); }")]
+    [InlineData("namespace Transport.Results { public record SearchResponse(object[] Hits); }")]
+    [InlineData("namespace Collections { public interface IVectorDatabase { string[] Names(); } }")]
     public Task ExistingCallerOwnedBuffersKeepTheirCompatibilityContractAsync(string definition) =>
         AnalyzerTests.CheckAsync("SV014", false, "namespace SealVector { " + definition + " }");
 
     [Theory]
-    [InlineData("SealVector.IRecordService", false)]
-    [InlineData("SealVector.IImportService", false)]
-    [InlineData("SealVector.IEmbeddingInfoService", false)]
-    [InlineData("SealVector.ISearchService", false)]
-    [InlineData("SealVector.ICollectionAnalysis", false)]
-    [InlineData("SealVector.IInteractiveAnalysis", false)]
-    [InlineData("SealVector.VectorIndex", true)]
-    [InlineData("SealVector.RecordId", false)]
-    [InlineData("Sports.ITeamResolution", false)]
-    [InlineData("Sports.TeamLabel", false)]
+    [InlineData("SealVector.Abstractions.Collections.IRecordService", false)]
+    [InlineData("SealVector.Abstractions.Collections.IImportService", false)]
+    [InlineData("SealVector.Abstractions.Embeddings.IEmbeddingInfoService", false)]
+    [InlineData("SealVector.Abstractions.Search.ISearchService", false)]
+    [InlineData("SealVector.Abstractions.Analysis.ICollectionAnalysis", false)]
+    [InlineData("SealVector.Abstractions.Analysis.IInteractiveAnalysis", false)]
+    [InlineData("SealVector.Models.Collections.VectorIndex", true)]
+    [InlineData("SealVector.Models.Collections.RecordId", false)]
+    [InlineData("SealVector.Resolution.Contracts.Matching.ITeamResolution", false)]
+    [InlineData("SealVector.Resolution.Contracts.Matching.TeamLabel", false)]
     public Task RoutingMayUseOnlyApplicationPortsAndValuesAsync(string type, bool invalid) =>
         AnalyzerTests.CheckAsync("SV022", invalid, $"class Club {{ void Handle({type} request) {{}} }}",
             "Playground.Routing");

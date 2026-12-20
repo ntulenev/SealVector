@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SealVector.Embeddings;
+namespace SealVector.Embeddings.Protocol;
 
 /// <summary>
 /// Input accounting returned with the embedding.

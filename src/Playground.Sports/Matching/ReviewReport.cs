@@ -1,8 +1,14 @@
 using System.Diagnostics;
 
-using SealVector;
+using Playground.Sports.Experiments;
 
-namespace Sports;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
+using SealVector.Resolution.Matching;
+
+namespace Playground.Sports.Matching;
 
 /// <summary>
 /// Reports accepted and deferred team links and the cost of the experiment.

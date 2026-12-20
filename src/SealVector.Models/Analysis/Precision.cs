@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Analysis;
 
 /// <summary>
 /// Coordinate storage in a packed flat scan.

@@ -4,10 +4,14 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 using Playground;
+using Playground.Infrastructure.Embedding;
 
 using SealVector.Client;
+using SealVector.Models.Analysis;
+using SealVector.Models.Search;
+using SealVector.Transport.Wire;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Playground;
 
 [Trait("Category", "Integration")]
 public sealed class AnalysisRouteTests

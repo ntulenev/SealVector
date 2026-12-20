@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Search;
+
+namespace SealVector.Models.Collections;
 
 /// <summary>
 /// Maintains derived state and captures stable candidates while the owning index holds its lock.

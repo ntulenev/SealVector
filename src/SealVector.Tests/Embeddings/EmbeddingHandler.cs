@@ -1,4 +1,4 @@
-namespace SealVector.Tests;
+namespace SealVector.Tests.Embeddings;
 
 internal sealed class EmbeddingHandler : HttpMessageHandler
 {

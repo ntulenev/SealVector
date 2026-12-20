@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace SealVector.Build;
+namespace SealVector.Rules;
 
 /// <summary>
 /// Correlates registrations with service consumers and startup validation across source files.
@@ -134,24 +134,42 @@ internal static class RegistrationRules
         ConcurrentDictionary<ITypeSymbol, INamedTypeSymbol> mappings)
     {
         // The composition roots live in different assemblies from their service implementations.
-        Include("SealVector.VectorDatabase", "SealVector.IVectorCatalog");
-        Include("SealVector.SearchService", "SealVector.ISearchService");
-        Include("SealVector.ImportService", "SealVector.IImportService");
-        Include("SealVector.CollectionService", "SealVector.ICollectionService");
-        Include("SealVector.RecordService", "SealVector.IRecordService");
-        Include("SealVector.EmbeddingInfoService", "SealVector.IEmbeddingInfoService");
-        Include("Playground.EmbeddingDirectory", "SealVector.IEmbeddingDirectory");
-        Include("SealVector.CollectionAnalysis", "SealVector.ICollectionAnalysis");
-        Include("Playground.CapturedEmbeddings", "Playground.ICapturedEmbeddings");
-        Include("Playground.SportsSeed", "Playground.ICatalogSeed");
-        Include("Playground.SportsProvider", "SealVector.IEmbeddingProvider");
-        Include("Sports.ExperimentRunner", "Sports.IExperimentRunner");
-        Include("Sports.SportsStore", "Sports.ISportsStore");
-        Include("Sports.TextExperimentReport", "Sports.IExperimentReport");
-        Include("Sports.TeamResolver", "Sports.ITeamResolution");
-        Include("Sports.ChatTeamReviewer", "Sports.ITeamReviewer");
-        Include("SealVector.Embeddings.OpenAiProvider", "SealVector.IEmbeddingProvider");
-        Include("SealVector.Embeddings.EmbeddingDecoder", "SealVector.Embeddings.IEmbeddingDecoder");
+        Include("SealVector.Collections.VectorDatabase",
+            "SealVector.Abstractions.Collections.IVectorCatalog");
+        Include("SealVector.Logic.Search.SearchService",
+            "SealVector.Abstractions.Search.ISearchService");
+        Include("SealVector.Logic.Collections.ImportService",
+            "SealVector.Abstractions.Collections.IImportService");
+        Include("SealVector.Logic.Collections.CollectionService",
+            "SealVector.Abstractions.Collections.ICollectionService");
+        Include("SealVector.Logic.Collections.RecordService",
+            "SealVector.Abstractions.Collections.IRecordService");
+        Include("SealVector.Logic.Embeddings.EmbeddingInfoService",
+            "SealVector.Abstractions.Embeddings.IEmbeddingInfoService");
+        Include("Playground.Infrastructure.Embedding.EmbeddingDirectory",
+            "SealVector.Abstractions.Embeddings.IEmbeddingDirectory");
+        Include("SealVector.Logic.Analysis.CollectionAnalysis",
+            "SealVector.Abstractions.Analysis.ICollectionAnalysis");
+        Include("Playground.Infrastructure.Fixtures.CapturedEmbeddings",
+            "Playground.Infrastructure.Fixtures.ICapturedEmbeddings");
+        Include("Playground.Infrastructure.Fixtures.SportsSeed",
+            "Playground.Infrastructure.Fixtures.ICatalogSeed");
+        Include("Playground.Infrastructure.Embedding.SportsProvider",
+            "SealVector.Abstractions.Embeddings.IEmbeddingProvider");
+        Include("Playground.Sports.Experiments.ExperimentRunner",
+            "Playground.Sports.Experiments.IExperimentRunner");
+        Include("Playground.Sports.Storage.SportsStore",
+            "Playground.Sports.Experiments.ISportsStore");
+        Include("Playground.Sports.Reporting.TextExperimentReport",
+            "Playground.Sports.Experiments.IExperimentReport");
+        Include("SealVector.Resolution.Matching.TeamResolver",
+            "SealVector.Resolution.Contracts.Matching.ITeamResolution");
+        Include("SealVector.Resolution.Adapters.ChatTeamReviewer",
+            "SealVector.Resolution.Matching.ITeamReviewer");
+        Include("SealVector.Embeddings.OpenAiProvider",
+            "SealVector.Abstractions.Embeddings.IEmbeddingProvider");
+        Include("SealVector.Embeddings.Protocol.EmbeddingDecoder",
+            "SealVector.Embeddings.Protocol.IEmbeddingDecoder");
 
         void Include(string implementation, string contract)
         {

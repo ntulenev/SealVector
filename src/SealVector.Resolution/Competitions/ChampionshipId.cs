@@ -1,4 +1,4 @@
-namespace Sports;
+namespace SealVector.Resolution.Competitions;
 
 /// <summary>
 /// Ordinal championship identity within the sports corpus.

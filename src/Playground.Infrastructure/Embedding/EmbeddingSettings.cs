@@ -1,4 +1,4 @@
-namespace Playground;
+namespace Playground.Infrastructure.Embedding;
 
 /// <summary>
 /// Selects the available sources for the current host.

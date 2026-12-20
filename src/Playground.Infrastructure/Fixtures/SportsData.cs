@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Playground;
+namespace Playground.Infrastructure.Fixtures;
 
 /// <summary>
 /// Seed collections.

@@ -1,3 +1,7 @@
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+using SealVector.Persistence.Snapshots;
+
 namespace SealVector.Persistence.Tests;
 
 [Trait("Category", "Unit")]

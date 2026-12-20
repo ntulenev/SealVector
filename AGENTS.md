@@ -19,10 +19,10 @@ documentation, screenshots and commit messages. Use teams, championships and pla
 ## Where code belongs
 
 - Group related entities, values and rules by responsibility under `src/SealVector.Models`.
-  Preserve namespaces and public contracts when reorganizing folders. The domain has no project
+  Match namespaces to project names and folders. Treat public namespace changes as breaking. The domain has no project
   dependencies. Keep contracts in `SealVector.Abstractions` and workflows in `SealVector.Logic`.
   Put snapshot file access and binary codecs in `SealVector.Persistence`. The `SealVector` facade
-  owns embedded entry points, the catalog and type forwards for earlier callers.
+  owns embedded entry points, the catalog and snapshot entry points.
 - Use `VectorIndex` operations for record changes. Give application services `IIndexLookup`
   unless they manage catalog membership. Keep distinct identifiers through every service and
   storage boundary. Convert to text in adapters. Use the shared `SealVector.Resolution` roster's typed keys for team,

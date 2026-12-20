@@ -1,6 +1,9 @@
-using Sports;
+using Playground.Sports.Experiments;
 
-namespace SealVector.Tests;
+using SealVector.Models.Embeddings;
+using SealVector.Tests.Hosting;
+
+namespace SealVector.Tests.Sports;
 
 [Trait("Category", "Integration")]
 public sealed class ReplayTests : IDisposable

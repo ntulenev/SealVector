@@ -1,6 +1,10 @@
-using Playground;
+using Playground.Infrastructure.Embedding;
 
-namespace SealVector.Tests;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Embeddings;
+using SealVector.Tests.Embeddings;
+
+namespace SealVector.Tests.Playground;
 
 [Trait("Category", "Unit")]
 public sealed class CachedEmbeddingTests

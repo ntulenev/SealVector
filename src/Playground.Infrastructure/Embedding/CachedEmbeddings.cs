@@ -3,9 +3,10 @@ using System.Runtime.ExceptionServices;
 
 using Microsoft.Extensions.DependencyInjection;
 
-using SealVector;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Embeddings;
 
-namespace Playground;
+namespace Playground.Infrastructure.Embedding;
 
 /// <summary>
 /// Shares validated live vectors within one host and returns caller-owned copies.

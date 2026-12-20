@@ -1,4 +1,6 @@
-namespace Sports;
+using SealVector.Resolution.Contracts.Roster;
+
+namespace SealVector.Resolution.Contracts.Matching;
 
 /// <summary>
 /// Records only a verified team key and the usage of an optional review.

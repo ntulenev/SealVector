@@ -15,7 +15,10 @@ its collection fails with a conflict, even if a new collection now has the same 
 Previously acquired handles can still read the detached data.
 
 ```csharp
-using SealVector;
+using SealVector.Collections;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
 
 var spec = new CollectionSpec(new VectorSpace("text-embedding-3-small", 256),
     DistanceMetric.Cosine, IndexType.Ivf, Clusters: 8, NProbe: 2);
@@ -144,8 +147,10 @@ a null suggestion. A suggestion never changes `confirmed`.
 ## Typed SDK
 
 ```csharp
-using SealVector;
 using SealVector.Client;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Transport.Wire;
 
 using var http = new HttpClient { BaseAddress = new Uri("http://127.0.0.1:5274/") };
 var client = new VectorClient(http);
@@ -206,8 +211,8 @@ the same version. Installing `SealVector` brings Models, Abstractions, Logic and
 The SDK adds Transport. The optional OpenAI adapter is `SealVector.Embeddings`. Roslyn remains
 a private build dependency. See the [dependency map](architecture.md#dependency-map) for details.
 
-Version 1.2 keeps the 1.x API, HTTP shapes and snapshot format. A manual deployment must include
-the new assemblies. Use NuGet restore or publish the consuming application to resolve dependencies.
+Version 2 changes .NET namespaces. [Update imports and rebuild](migration-2.md) when upgrading from 1.x.
+The HTTP payloads and version 1 snapshot format remain unchanged.
 
 ## Verification
 

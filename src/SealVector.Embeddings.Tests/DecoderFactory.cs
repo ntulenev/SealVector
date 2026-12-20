@@ -1,3 +1,5 @@
+using SealVector.Embeddings.Protocol;
+
 namespace SealVector.Embeddings.Tests;
 
 internal static class DecoderFactory

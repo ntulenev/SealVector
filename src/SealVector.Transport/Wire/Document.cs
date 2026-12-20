@@ -1,4 +1,4 @@
-namespace SealVector.Client;
+namespace SealVector.Transport.Wire;
 
 /// <summary>
 /// Input document for a single write or batch import.

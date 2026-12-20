@@ -1,4 +1,10 @@
-namespace SealVector.Tests;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Collections;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+
+namespace SealVector.Tests.Architecture;
 
 [Trait("Category", "Architecture")]
 public sealed class DomainTests
@@ -41,14 +47,11 @@ public sealed class DomainTests
     }
 
     [Fact]
-    public void EmbeddedPackageForwardsExistingModelAndProviderTypes()
+    public void EmbeddedApiUsesDomainAndProviderContracts()
     {
-        var embedded = typeof(VectorCollection).Assembly;
-        foreach (var type in new[] { typeof(CollectionSpec), typeof(VectorSpace), typeof(RecordId), typeof(VectorInput),
-            typeof(VectorRecord), typeof(IEmbeddingProvider), typeof(Hit), typeof(Comparison), typeof(VectorMath) })
-        {
-            Assert.Contains(type, embedded.GetForwardedTypes());
-        }
+        Assert.Equal("SealVector", typeof(VectorCollection).Assembly.GetName().Name);
+        Assert.Equal("SealVector.Models.Collections", typeof(VectorIndex).Namespace);
+        Assert.Equal("SealVector.Abstractions.Embeddings", typeof(IEmbeddingProvider).Namespace);
         Assert.Equal("SealVector.Models", typeof(VectorIndex).Assembly.GetName().Name);
         Assert.Equal("SealVector.Abstractions", typeof(IEmbeddingProvider).Assembly.GetName().Name);
     }

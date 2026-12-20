@@ -1,10 +1,14 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
+using SealVector.Abstractions.Search;
 using SealVector.Embeddings;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+using SealVector.Resolution.Adapters;
+using SealVector.Resolution.Contracts.Roster;
 using SealVector.Resolution.Hosting;
-
-using Sports;
+using SealVector.Resolution.Matching;
 
 namespace SealVector.Resolution.Tests;
 

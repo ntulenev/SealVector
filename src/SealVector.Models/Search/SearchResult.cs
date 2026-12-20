@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Models.Embeddings;
+
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Ranked hits and the measured cost of one query.

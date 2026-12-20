@@ -2,9 +2,15 @@ using System.Collections.Immutable;
 
 using Microsoft.AspNetCore.Http.Features;
 
-using SealVector;
-
-using Sports;
+using SealVector.Abstractions.Analysis;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Abstractions.Search;
+using SealVector.Models.Analysis;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
+using SealVector.Resolution.Contracts.Matching;
 
 namespace Playground.Routing.Tests;
 

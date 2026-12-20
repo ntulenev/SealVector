@@ -1,9 +1,9 @@
 using System.Collections.Immutable;
 using System.Runtime.ExceptionServices;
 
-using SealVector;
+using SealVector.Models.Embeddings;
 
-namespace Playground;
+namespace Playground.Infrastructure.Embedding;
 
 /// <summary>
 /// Tracks one provider batch until every caller waiting for one of its labels leaves.

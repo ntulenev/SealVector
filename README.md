@@ -10,6 +10,8 @@ directly or use an embedding provider to turn text into vectors.
 
 ## Embedded library
 
+Upgrading from 1.x? See the [2.0 namespace migration guide](docs/migration-2.md) before rebuilding.
+
 Start with a small in-memory collection. Flat search scores every record and provides
 an exact baseline for comparing IVF and HNSW. The [worked examples](docs/guide.md)
 walk through scoring, indexing, compression and projection.
@@ -27,7 +29,10 @@ Replace `artifacts/TeamVectors/Program.cs` with this example. The two coordinate
 are sample data, so you can run it offline without an API key.
 
 ```csharp
-using SealVector;
+using SealVector.Collections;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Storage;
 
 var db = new VectorDatabase();
 var teams = db.Create("teams", new CollectionSpec(new VectorSpace("pitch-demo", 2)));
@@ -155,6 +160,7 @@ From the repository root, create a small console project in the ignored artifact
 
 ```sh
 dotnet new console -f net10.0 -o artifacts/TeamSearch
+dotnet add artifacts/TeamSearch reference src/SealVector/SealVector.csproj
 dotnet add artifacts/TeamSearch reference src/SealVector.Embeddings/SealVector.Embeddings.csproj
 dotnet add artifacts/TeamSearch package Microsoft.Extensions.Hosting --version 10.0.15
 ```
@@ -166,17 +172,17 @@ The collection only needs that interface, so a different provider can use the sa
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using SealVector;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Collections;
 using SealVector.Embeddings;
+using SealVector.Embeddings.Hosting;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
 
 var builder = Host.CreateApplicationBuilder(args);
 var key = builder.Configuration[OpenAiOptions.KEY];
-builder.Services.AddOptions<OpenAiOptions>()
-    .Configure(options => options.ApiKey = key)
-    .Validate(options => !string.IsNullOrWhiteSpace(options.ApiKey), "Set OPENAI_API_KEY.")
-    .ValidateOnStart();
-builder.Services.AddHttpClient();
-builder.Services.AddSingleton<IEmbeddingDecoder, EmbeddingDecoder>();
+builder.Services.AddOpenAiAccess(key);
+builder.Services.AddEmbeddingTransport();
 builder.Services.AddSingleton<IEmbeddingProvider, OpenAiProvider>();
 
 using var host = builder.Build();
@@ -233,6 +239,7 @@ in a console app. This request uses the captured **Man Utd** vector and requires
 
 ```csharp
 using SealVector.Client;
+using SealVector.Transport.Wire;
 
 using var http = new HttpClient { BaseAddress = new Uri("http://127.0.0.1:5274/") };
 var client = new VectorClient(http);
@@ -329,7 +336,7 @@ directories alone. Deletion bypasses the recycle bin. The next build recreates t
 
 | Directory under [src](src) | Responsibility |
 | --- | --- |
-| [SealVector](src/SealVector) | Embedded API, catalog and compatibility with earlier 1.x clients |
+| [SealVector](src/SealVector) | Embedded API, catalog and snapshot entry points |
 | [SealVector.Models](src/SealVector.Models) | Vector index aggregate, collection keys, scoring and ranking |
 | [SealVector.Abstractions](src/SealVector.Abstractions) | Typed application and storage interfaces |
 | [SealVector.Logic](src/SealVector.Logic) | Import, search and interactive analysis workflows |

@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Collections;
 
 /// <summary>
 /// Manages independent named vector collections.

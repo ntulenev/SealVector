@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace Sports.Tests;
+using Playground.Sports.Experiments;
+
+namespace Playground.Sports.Tests;
 
 [Trait("Category", "Unit")]
 public sealed class HostLifetimeTests

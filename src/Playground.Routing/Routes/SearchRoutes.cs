@@ -1,8 +1,9 @@
-using SealVector;
-using SealVector.Client;
+using SealVector.Abstractions.Search;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
 using SealVector.Transport.Wire;
 
-namespace Playground.Routing;
+namespace Playground.Routing.Routes;
 
 /// <summary>
 /// Translates HTTP search requests and ranked hits at the API boundary.

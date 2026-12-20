@@ -1,6 +1,10 @@
-using Sports;
+using Playground.Sports.Experiments;
 
-namespace SealVector.Tests;
+using SealVector.Resolution.Competitions;
+using SealVector.Resolution.Contracts.Roster;
+using SealVector.Resolution.Roster;
+
+namespace SealVector.Tests.Sports;
 
 [Trait("Category", "Unit")]
 public sealed class RosterValueTests

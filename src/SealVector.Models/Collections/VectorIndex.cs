@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Models.Search;
+
+namespace SealVector.Models.Collections;
 
 /// <summary>
 /// Owns record mutations and captures stable candidates for ranking outside the write lock.

@@ -84,6 +84,7 @@ csharp_using_directive_placement = outside_namespace:silent
 csharp_prefer_braces = true:suggestion
 #prefer file scoped namespace declarations
 csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0130.severity = error
 #prefer simple using statement
 csharp_prefer_simple_using_statement = true:suggestion
 

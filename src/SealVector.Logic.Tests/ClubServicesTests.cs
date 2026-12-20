@@ -1,5 +1,10 @@
 using System.Collections.Immutable;
 
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+
 namespace SealVector.Logic.Tests;
 
 [Trait("Category", "Unit")]

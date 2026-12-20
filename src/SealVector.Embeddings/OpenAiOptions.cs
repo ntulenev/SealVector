@@ -1,4 +1,4 @@
-using SealVector;
+using SealVector.Models.Embeddings;
 
 namespace SealVector.Embeddings;
 

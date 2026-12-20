@@ -3,9 +3,14 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-using SealVector.Client;
+using Playground;
 
-namespace SealVector.Tests;
+using SealVector.Client;
+using SealVector.Collections;
+using SealVector.Models.Collections;
+using SealVector.Transport.Wire;
+
+namespace SealVector.Tests.Playground;
 
 [Trait("Category", "Integration")]
 public sealed class ApiTests
@@ -15,7 +20,7 @@ public sealed class ApiTests
     [InlineData(false)]
     public async Task EmbeddingCapabilitiesRespectHostAndVectorSpaceAsync(bool enabled)
     {
-        await using var application = new WebApplicationFactory<Playground.PlaygroundHost>();
+        await using var application = new WebApplicationFactory<PlaygroundHost>();
         await using var factory = application.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("EnableOpenAI", enabled.ToString());
@@ -45,7 +50,7 @@ public sealed class ApiTests
     [Fact]
     public async Task HttpClientMatchesEmbeddedAndRejectsBadWidthAsync()
     {
-        await using var factory = new WebApplicationFactory<Playground.PlaygroundHost>();
+        await using var factory = new WebApplicationFactory<PlaygroundHost>();
         using var http = factory.CreateClient();
         var client = new VectorClient(http);
         var spec = new CollectionSpec(new("custom", 2));

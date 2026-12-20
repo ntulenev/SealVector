@@ -1,7 +1,11 @@
 using System.IO.Abstractions;
 using System.Text.Json;
 
-namespace SealVector;
+using SealVector.Abstractions.Snapshots;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+
+namespace SealVector.Persistence.Snapshots;
 
 /// <summary>
 /// Publishes immutable binary generations by replacing a small manifest last.

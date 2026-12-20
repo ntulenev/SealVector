@@ -1,4 +1,8 @@
-namespace SealVector.Tests;
+using SealVector.Collections;
+using SealVector.Models.Search;
+using SealVector.Tests.Embeddings;
+
+namespace SealVector.Tests.Collections;
 
 [Trait("Category", "Unit")]
 public sealed class TextTests

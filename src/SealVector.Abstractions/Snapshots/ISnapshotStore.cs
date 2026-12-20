@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Abstractions.Snapshots;
 
 /// <summary>
 /// Persists and restores a collection in a configured storage location.

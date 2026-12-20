@@ -6,9 +6,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 using Playground;
 
-using Sports;
+using SealVector.Abstractions.Analysis;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Abstractions.Search;
+using SealVector.Resolution.Contracts.Matching;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Architecture;
 
 [Trait("Category", "Architecture")]
 public sealed class RoutingBoundaryTests

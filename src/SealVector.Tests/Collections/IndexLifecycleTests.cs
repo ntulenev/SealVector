@@ -1,4 +1,7 @@
-namespace SealVector.Tests;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+
+namespace SealVector.Tests.Collections;
 
 [Trait("Category", "Unit")]
 public sealed class IndexLifecycleTests

@@ -1,4 +1,4 @@
-namespace Sports;
+namespace SealVector.Resolution.Contracts.Roster;
 
 /// <summary>
 /// Age division of a squad.

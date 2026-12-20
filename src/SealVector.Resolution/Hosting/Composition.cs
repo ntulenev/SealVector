@@ -3,8 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 using SealVector.Embeddings;
-
-using Sports;
+using SealVector.Resolution.Adapters;
+using SealVector.Resolution.Matching;
 
 namespace SealVector.Resolution.Hosting;
 

@@ -1,3 +1,6 @@
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Embeddings;
+
 namespace SealVector.Abstractions.Tests;
 
 [Trait("Category", "Unit")]

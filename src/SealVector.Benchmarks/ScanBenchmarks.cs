@@ -3,9 +3,9 @@ using System.IO.MemoryMappedFiles;
 
 using BenchmarkDotNet.Attributes;
 
-using SealVector;
+using SealVector.Models.Search;
 
-namespace Benchmarks;
+namespace SealVector.Benchmarks;
 
 /// <summary>
 /// Compares full cosine scans of the same deterministic input using a checksum.

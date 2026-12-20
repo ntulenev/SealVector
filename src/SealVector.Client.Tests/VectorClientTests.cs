@@ -1,3 +1,6 @@
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+
 namespace SealVector.Client.Tests;
 
 [Trait("Category", "Unit")]

@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Playground.Routing;
+namespace Playground.Routing.Routes;
 
 /// <summary>
 /// Maps expected request failures without exposing provider response bodies.

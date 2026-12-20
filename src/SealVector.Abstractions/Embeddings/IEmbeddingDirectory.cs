@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Embeddings;
+
+namespace SealVector.Abstractions.Embeddings;
 
 /// <summary>
 /// Describes configured embedding sources without sending a provider request.

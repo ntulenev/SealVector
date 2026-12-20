@@ -1,9 +1,10 @@
 using System.Diagnostics;
 using System.Globalization;
 
-using SealVector;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
 
-namespace Benchmarks;
+namespace SealVector.Benchmarks;
 
 /// <summary>
 /// Measures aggregate throughput with synchronized player searches and replacements.

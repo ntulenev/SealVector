@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Keeps the result count separate from IVF and HNSW exploration budgets.

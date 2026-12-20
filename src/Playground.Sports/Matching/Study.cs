@@ -1,6 +1,13 @@
-using SealVector;
+using Playground.Sports.Experiments;
+using Playground.Sports.Roster;
 
-namespace Sports;
+using SealVector.Models.Analysis;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
+using SealVector.Resolution.Contracts.Matching;
+
+namespace Playground.Sports.Matching;
 
 /// <summary>
 /// Replays context, translation, projection and index experiments independently of model training.

@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Collections;
 
 /// <summary>
 /// Ordinal catalog key that is also a single safe snapshot path component.

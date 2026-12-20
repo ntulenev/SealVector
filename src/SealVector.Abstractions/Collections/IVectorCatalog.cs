@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Abstractions.Collections;
 
 /// <summary>
 /// Manages the lifetime of named vector indexes.

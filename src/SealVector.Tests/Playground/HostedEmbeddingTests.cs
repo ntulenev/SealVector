@@ -8,10 +8,15 @@ using Microsoft.Extensions.DependencyInjection;
 
 using Playground;
 
+using SealVector.Abstractions.Embeddings;
 using SealVector.Client;
 using SealVector.Embeddings;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
+using SealVector.Tests.Embeddings;
+using SealVector.Transport.Wire;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Playground;
 
 [Trait("Category", "Integration")]
 public sealed class HostedEmbeddingTests

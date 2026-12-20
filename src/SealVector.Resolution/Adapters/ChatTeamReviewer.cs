@@ -2,9 +2,11 @@ using System.Text.Json;
 
 using Microsoft.Extensions.AI;
 
-using SealVector;
+using SealVector.Models.Search;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Matching;
 
-namespace Sports;
+namespace SealVector.Resolution.Adapters;
 
 /// <summary>
 /// Owns chat instructions, message serialization and response extraction.

@@ -1,6 +1,6 @@
-using SealVector;
+using SealVector.Models.Embeddings;
 
-namespace Sports;
+namespace Playground.Sports.Storage;
 
 /// <summary>
 /// Model-bound replay of a single sports batch.

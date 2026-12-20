@@ -1,8 +1,8 @@
 using System.Text.Json;
 
-using SealVector;
+using SealVector.Models.Embeddings;
 
-namespace Playground;
+namespace Playground.Infrastructure.Fixtures;
 
 /// <summary>
 /// Recorded model outputs.

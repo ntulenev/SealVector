@@ -1,4 +1,4 @@
-namespace SealVector.Client;
+namespace SealVector.Transport.Wire;
 
 /// <summary>
 /// Text embedding capabilities for one collection, without provider credentials.

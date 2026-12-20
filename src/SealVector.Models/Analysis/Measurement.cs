@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Analysis;
 
 /// <summary>
 /// One local search benchmark.

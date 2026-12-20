@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 
-namespace SealVector.Client;
+using SealVector.Models.Search;
+
+namespace SealVector.Transport.Wire;
 
 /// <summary>
 /// Search by exactly one of text or vector.

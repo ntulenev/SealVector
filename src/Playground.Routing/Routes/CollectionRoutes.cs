@@ -1,9 +1,10 @@
-using SealVector;
-using SealVector.Client;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Collections;
 using SealVector.Transport;
 using SealVector.Transport.Wire;
 
-namespace Playground.Routing;
+namespace Playground.Routing.Routes;
 
 /// <summary>
 /// Maps collection management and embedding availability to the HTTP API.

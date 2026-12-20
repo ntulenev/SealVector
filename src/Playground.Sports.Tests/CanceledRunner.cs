@@ -1,4 +1,6 @@
-namespace Sports.Tests;
+using Playground.Sports.Experiments;
+
+namespace Playground.Sports.Tests;
 
 internal sealed class CanceledRunner : IExperimentRunner
 {

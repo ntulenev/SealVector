@@ -1,3 +1,12 @@
+using SealVector.Abstractions.Analysis;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Abstractions.Search;
+using SealVector.Logic.Analysis;
+using SealVector.Logic.Collections;
+using SealVector.Logic.Embeddings;
+using SealVector.Logic.Search;
+
 namespace SealVector.Logic.Tests;
 
 internal static class ServiceFactory

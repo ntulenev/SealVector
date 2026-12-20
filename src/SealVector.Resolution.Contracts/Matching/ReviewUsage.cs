@@ -1,4 +1,4 @@
-namespace Sports;
+namespace SealVector.Resolution.Contracts.Matching;
 
 /// <summary>
 /// Nonnegative token counts for one review or a sequence of reviews.

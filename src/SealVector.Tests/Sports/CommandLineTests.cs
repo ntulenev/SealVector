@@ -1,9 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-using Sports;
+using Playground.Sports.Experiments;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Sports;
 
 [Collection(nameof(CommandLineCollection))]
 [Trait("Category", "Integration")]
@@ -20,7 +20,7 @@ public sealed class CommandLineTests
         {
             Directory.SetCurrentDirectory(directory.FullName);
             Console.SetOut(output);
-            await Sports.Program.Main(["--study"]);
+            await global::Playground.Sports.Program.Main(["--study"]);
             Assert.Empty(directory.GetFileSystemInfos());
         }
         finally
@@ -40,7 +40,7 @@ public sealed class CommandLineTests
     public async Task ShutdownAtStartupCancelsTheExperimentAndStopsTheHostAsync()
     {
         var plan = ExperimentPlan.Parse([]);
-        using var host = Sports.Hosting.Composition.Build(plan);
+        using var host = global::Playground.Sports.Hosting.Composition.Build(plan);
         var lifetime = host.Services.GetRequiredService<IHostApplicationLifetime>();
         using var registration = lifetime.ApplicationStarted.Register(lifetime.StopApplication);
         var original = Console.Error;
@@ -48,7 +48,7 @@ public sealed class CommandLineTests
         try
         {
             Console.SetError(error);
-            await Sports.Program.RunAsync(host, plan);
+            await global::Playground.Sports.Program.RunAsync(host, plan);
         }
         finally
         {

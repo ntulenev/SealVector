@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Search;
+
+namespace SealVector.Models.Collections;
 
 /// <summary>
 /// Replaces immutable partitions on demand after collection changes.

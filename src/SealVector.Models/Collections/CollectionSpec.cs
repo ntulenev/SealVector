@@ -1,4 +1,7 @@
-namespace SealVector;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
+
+namespace SealVector.Models.Collections;
 
 /// <summary>
 /// Fixed collection schema and index defaults.

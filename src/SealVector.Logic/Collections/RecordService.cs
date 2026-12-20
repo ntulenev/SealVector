@@ -1,6 +1,9 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Abstractions.Collections;
+using SealVector.Models.Collections;
+
+namespace SealVector.Logic.Collections;
 
 /// <summary>
 /// Runs record operations against the collection registered at the time of each call.

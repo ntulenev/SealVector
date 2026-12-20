@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Models.Search;
+
+namespace SealVector.Models.Collections;
 
 /// <summary>
 /// Shares a frozen row set across searches until a write changes the collection.

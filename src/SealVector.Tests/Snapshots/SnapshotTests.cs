@@ -1,4 +1,8 @@
-namespace SealVector.Tests;
+using SealVector.Collections;
+using SealVector.Models.Search;
+using SealVector.Storage;
+
+namespace SealVector.Tests.Snapshots;
 
 [Trait("Category", "Integration")]
 public sealed class SnapshotTests

@@ -6,7 +6,9 @@ using Microsoft.Extensions.Logging;
 
 using Playground.Hosting;
 
-using SealVector;
+using SealVector.Abstractions.Search;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
 
 namespace Playground.Tests;
 

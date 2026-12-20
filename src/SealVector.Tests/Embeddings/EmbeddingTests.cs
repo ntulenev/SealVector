@@ -1,8 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 
-using SealVector.Embeddings;
+using SealVector.Embeddings.Protocol;
+using SealVector.Models.Embeddings;
+using SealVector.Tests.Hosting;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Embeddings;
 
 [Trait("Category", "Unit")]
 public sealed class EmbeddingTests

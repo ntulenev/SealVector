@@ -1,7 +1,9 @@
 using Playground.Routing.Transport;
 
-using Sports;
-namespace Playground.Routing;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
+
+namespace Playground.Routing.Routes;
 
 /// <summary>
 /// Translates team labels and resolution decisions at the HTTP boundary.

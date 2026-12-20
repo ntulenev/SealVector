@@ -1,6 +1,8 @@
-using Playground;
+using Playground.Infrastructure.Fixtures;
 
-namespace SealVector.Tests;
+using SealVector.Models.Embeddings;
+
+namespace SealVector.Tests.Playground;
 
 internal sealed class EmptyCaptures : ICapturedEmbeddings
 {

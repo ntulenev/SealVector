@@ -1,4 +1,12 @@
-namespace Sports;
+using Playground.Sports.Matching;
+using Playground.Sports.Roster;
+
+using SealVector.Resolution.Competitions;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
+using SealVector.Resolution.Roster;
+
+namespace Playground.Sports.Storage;
 
 /// <summary>
 /// Maps the original JSON document to typed identities before matching.

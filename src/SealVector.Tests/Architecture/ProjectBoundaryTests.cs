@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Xml.Linq;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Architecture;
 
 [Trait("Category", "Architecture")]
 public sealed class ProjectBoundaryTests
@@ -90,12 +90,6 @@ public sealed class ProjectBoundaryTests
             var references = Assembly.Load(name).GetReferencedAssemblies().Select(reference => reference.Name!);
             foreach (var target in references.Where(_boundaries.ContainsKey))
             {
-                // Keep the facade transitively available to consumers compiled against 1.x.
-                // Neither the HTTP SDK nor the provider needs to call the facade itself.
-                if (name is CLIENT or EMBEDDINGS)
-                {
-                    Assert.NotEqual(CORE, target);
-                }
                 Assert.Contains(target, boundary.Projects);
             }
         }
@@ -108,8 +102,7 @@ public sealed class ProjectBoundaryTests
         var shared = Assembly.Load(TRANSPORT).GetTypes().Where(t => t.Namespace == "SealVector.Transport.Wire");
         Assert.NotEmpty(server);
         Assert.NotEmpty(shared);
-        var payloads = server.Concat(shared).Concat([typeof(Client.Document), typeof(Client.SearchRequest),
-            typeof(Client.EmbeddingInfo)]).ToHashSet();
+        var payloads = server.Concat(shared).ToHashSet();
         foreach (var payload in payloads)
         {
             foreach (var property in payload.GetProperties())
@@ -156,8 +149,8 @@ public sealed class ProjectBoundaryTests
         [STORE] = ([MODELS, PORTS], ["System.IO.Abstractions"]),
         [CORE] = ([MODELS, PORTS, LOGIC, STORE], []),
         [TRANSPORT] = ([MODELS], []),
-        [CLIENT] = ([CORE, MODELS, TRANSPORT], []),
-        [EMBEDDINGS] = ([CORE, MODELS, PORTS], ["Microsoft.Extensions.Http", "Microsoft.Extensions.Options"]),
+        [CLIENT] = ([MODELS, TRANSPORT], []),
+        [EMBEDDINGS] = ([MODELS, PORTS], ["Microsoft.Extensions.Http", "Microsoft.Extensions.Options"]),
         [CONTRACTS] = ([MODELS], []),
         [ROUTES] = ([MODELS, PORTS, TRANSPORT, CONTRACTS], []),
         [ADAPTERS] = ([MODELS, PORTS, EMBEDDINGS], ["Microsoft.Extensions.Options"]),

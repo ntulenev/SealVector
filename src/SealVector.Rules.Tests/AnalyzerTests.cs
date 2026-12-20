@@ -4,8 +4,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-using SealVector.Build;
-
 namespace SealVector.Rules.Tests;
 
 [Trait("Category", "Unit")]

@@ -1,8 +1,14 @@
 using Microsoft.Extensions.Options;
 
-using SealVector;
+using Playground.Sports.Matching;
+using Playground.Sports.Roster;
 
-namespace Sports;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Resolution.Matching;
+
+namespace Playground.Sports.Experiments;
 
 /// <summary>
 /// Executes one sports experiment without resolving services inside the workflow.

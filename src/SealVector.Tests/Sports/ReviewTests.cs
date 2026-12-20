@@ -4,9 +4,17 @@ using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 
-using Sports;
+using Playground.Sports.Matching;
 
-namespace SealVector.Tests;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+using SealVector.Resolution.Adapters;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
+using SealVector.Resolution.Matching;
+using SealVector.Tests.Hosting;
+
+namespace SealVector.Tests.Sports;
 
 [Trait("Category", "Unit")]
 public sealed class ReviewTests

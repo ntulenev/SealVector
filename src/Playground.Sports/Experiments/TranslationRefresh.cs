@@ -1,6 +1,6 @@
-using SealVector;
+using SealVector.Abstractions.Embeddings;
 
-namespace Sports;
+namespace Playground.Sports.Experiments;
 
 /// <summary>
 /// Pairs a live study provider with the validated translations for one run.

@@ -1,4 +1,4 @@
-using Sports;
+using SealVector.Resolution.Contracts.Roster;
 
 namespace SealVector.Resolution.Contracts.Tests;
 

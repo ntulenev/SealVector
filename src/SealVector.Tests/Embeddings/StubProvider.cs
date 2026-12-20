@@ -1,4 +1,7 @@
-namespace SealVector.Tests;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Embeddings;
+
+namespace SealVector.Tests.Embeddings;
 
 internal sealed class StubProvider : IEmbeddingProvider
 {
