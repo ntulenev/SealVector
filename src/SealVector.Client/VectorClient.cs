@@ -1,7 +1,11 @@
 using System.Collections.Immutable;
 using System.Net.Http.Json;
 
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
 using SealVector.Transport;
+using SealVector.Transport.Results;
 using SealVector.Transport.Wire;
 
 namespace SealVector.Client;

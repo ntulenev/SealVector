@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Deterministic Lloyd clustering followed by inverted lists of original documents.

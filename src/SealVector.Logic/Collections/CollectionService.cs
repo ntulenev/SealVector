@@ -1,6 +1,9 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Abstractions.Collections;
+using SealVector.Models.Collections;
+
+namespace SealVector.Logic.Collections;
 
 /// <summary>
 /// Applies interactive collection limits before changing catalog membership.

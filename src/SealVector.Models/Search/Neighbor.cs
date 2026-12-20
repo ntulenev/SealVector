@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Orders a better neighbor above a worse one for a bounded min-heap.

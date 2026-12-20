@@ -1,9 +1,11 @@
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 
-using SealVector;
+using SealVector.Abstractions.Search;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
 
-namespace Playground;
+namespace Playground.Hosting;
 
 /// <summary>
 /// Measures the web search workflow without recording labels, identifiers or filters.

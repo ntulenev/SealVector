@@ -1,4 +1,6 @@
-namespace Sports;
+using SealVector.Resolution.Contracts.Matching;
+
+namespace SealVector.Resolution.Matching;
 
 /// <summary>
 /// Untrusted proposed link and reported token counts.

@@ -1,4 +1,6 @@
-using Sports;
+using SealVector.Abstractions.Search;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Matching;
 
 namespace SealVector.Resolution.Tests;
 

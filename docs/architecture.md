@@ -100,7 +100,7 @@ In [Solution Explorer](../src/SealVector.slnx), `Library` groups the SealVector 
 The table uses short names for the
 `SealVector.*` libraries. [ProjectBoundaryTests](../src/SealVector.Tests/Architecture/ProjectBoundaryTests.cs)
 check project membership, package versions, allowed dependencies and compiled references.
-All production libraries keep their existing public namespaces.
+Namespaces follow the project name and relative folder path. See the [2.0 migration guide](migration-2.md).
 
 | Project | Direct project references | Owns |
 | --- | --- | --- |
@@ -108,10 +108,10 @@ All production libraries keep their existing public namespaces.
 | Abstractions | Models | Typed catalog, search, import, provider, analysis and snapshot contracts |
 | Logic | Models, Abstractions | Import, query execution and bounded analysis |
 | Persistence | Models, Abstractions | File generations, manifests, binary cache codecs using System.IO.Abstractions |
-| Transport | Models | Shared wire records, collection mapping and original SDK result types |
-| SealVector | Models, Abstractions, Logic, Persistence | Embedded API, in-memory catalog and type forwards |
-| Client | Models, Transport, SealVector¹ | Typed HTTP operations |
-| Embeddings | Models, Abstractions, SealVector¹ | OpenAI transport and indexed response decoding |
+| Transport | Models | Shared wire records, collection mapping and SDK results |
+| SealVector | Models, Abstractions, Logic, Persistence | Embedded API, in-memory catalog and snapshot entry points |
+| Client | Models, Transport | Typed HTTP operations |
+| Embeddings | Models, Abstractions | OpenAI transport and indexed response decoding |
 | Resolution.Contracts | Models | Team identity, resolution inputs, decisions and service interface |
 | Resolution | Models, Abstractions, Embeddings, Resolution.Contracts | Eligibility, matching, roster and chat adapter |
 | Playground.Routing | Models, Abstractions, Transport, Resolution.Contracts | HTTP endpoints and payload mapping |
@@ -124,10 +124,7 @@ All production libraries keep their existing public namespaces.
 | SealVector.Rules.Tests | Rules, Logic, Transport, Embeddings, Resolution.Contracts | Compile examples against actual contracts and inspect Roslyn diagnostics |
 | Other `*.Tests` | Matching production project | Focused unit tests for the owning assembly |
 
-¹ The SDK and embedding packages retain their original dependency on the embedded package.
-Existing applications can resolve types originally compiled against `SealVector.dll`. Tests reject compiled calls
-from either adapter into the facade. NuGet installs the additional assemblies transitively. Applications that copy
-individual DLLs must deploy the full resolved runtime set.
+The HTTP SDK and OpenAI adapter can each be installed independently of the embedded database.
 
 ### HTTP and SDK compatibility
 
@@ -137,8 +134,8 @@ Only the server uses [Playground-specific payloads](../src/Playground.Routing/Tr
 primitive fields and nested wire records. The SDK maps them to immutable metadata and query
 coordinates after deserialization. JSON attributes belong on transport types.
 
-[CollectionInfo and SearchResponse](../src/SealVector.Transport/Results) retain their original
-assembly, namespaces, constructors and domain-valued properties for compiled SDK consumers.
+[CollectionInfo and SearchResponse](../src/SealVector.Transport/Results) use the namespace
+`SealVector.Transport.Results` and keep their constructors and domain-valued properties.
 They are client results and never used as HTTP payloads. Direct JSON serialization of a domain
 `Hit` now follows the caller's null handling settings. The HTTP API still omits absent hybrid scores.
 

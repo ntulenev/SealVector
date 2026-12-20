@@ -1,8 +1,11 @@
 using Microsoft.Extensions.Options;
 
+using SealVector.Abstractions.Embeddings;
 using SealVector.Embeddings;
+using SealVector.Embeddings.Protocol;
+using SealVector.Models.Embeddings;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Embeddings;
 
 internal static class ProviderFactory
 {

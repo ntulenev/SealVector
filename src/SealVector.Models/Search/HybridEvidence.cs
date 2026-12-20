@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Explains the ranking of a text candidate independently of its raw vector score.

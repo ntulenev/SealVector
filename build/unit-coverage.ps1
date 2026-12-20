@@ -71,7 +71,7 @@ $summary = @(
             $signature = ($method.Key -split '\|')[-1]
             $web = $name -eq 'Playground' -and $signature -eq 'System.Void Program::<Main>$(System.String[])'
             $sports = $name -eq 'Playground.Sports' -and
-                $signature -match '^System\.Void Sports\.Program/<Main>d__\d+::MoveNext\(\)$'
+                $signature -match '^System\.Void Playground\.Sports\.Program/<Main>d__\d+::MoveNext\(\)$'
             if (!$web -and !$sports) { $issues.Add("Uncovered method in $name - $signature") }
         }
         foreach ($metric in 'Lines','Branches') {

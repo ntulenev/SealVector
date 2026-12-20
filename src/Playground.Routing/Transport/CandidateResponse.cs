@@ -1,3 +1,4 @@
+using SealVector.Models.Search;
 using SealVector.Transport.Wire;
 
 namespace Playground.Routing.Transport;

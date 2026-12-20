@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 using Microsoft.CodeAnalysis.Text;
 
-namespace SealVector.Build;
+namespace SealVector.Rules;
 
 /// <summary>
 /// Installs the solution's documentation, dependency and layout checks.

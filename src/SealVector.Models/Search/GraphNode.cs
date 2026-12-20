@@ -1,6 +1,8 @@
 using System.Runtime.InteropServices;
 
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// One graph vertex with independent adjacency lists for each layer.

@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Adjacency for one vertex in a compacted graph.

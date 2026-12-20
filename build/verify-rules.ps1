@@ -28,7 +28,7 @@ function Test-Rule([string]$Project, [string[]]$Sources, [string[]]$Expected, [s
         $code = $LASTEXITCODE
         $log = $result -join [Environment]::NewLine
         if ($log -match '\bAD0001\b' -or (($code -eq 0) -ne ($Expected.Count -eq 0))) { throw "Probe failed. $log" }
-        $found = [regex]::Matches($log, '\b(?:SV\d{3}|CS\d{4})\b').Value | Sort-Object -Unique
+        $found = [regex]::Matches($log, '\b(?:SV\d{3}|CS\d{4}|IDE0130)\b').Value | Sort-Object -Unique
         if (($found -join ',') -ne (($Expected | Sort-Object) -join ',')) {
             throw "Expected [$Expected] in $Project/$Folder. $log"
         }
@@ -55,7 +55,11 @@ function Test-Rule([string]$Project, [string[]]$Sources, [string[]]$Expected, [s
 Push-Location "$PSScriptRoot/../src"
 try {
     $identity = @'
-namespace Sports;
+using Playground.Sports.Roster;
+using SealVector.Resolution.Contracts.Roster;
+using SealVector.Resolution.Roster;
+
+namespace Playground.Sports;
 
 /// <summary>
 /// Verifies that squad and roster keys are not interchangeable.
@@ -87,7 +91,9 @@ internal static class TeamLookup
     Test-Rule Playground.Sports $identity @()
     Test-Rule Playground.Sports ($identity.Replace('player.Team', 'player.Id')) @('CS0019', 'CS1503')
     $limits = @'
-namespace SealVector;
+using SealVector.Models.Search;
+
+namespace SealVector.Models;
 
 /// <summary>
 /// Verifies that independently valid exploration budgets cannot be reversed.
@@ -107,9 +113,12 @@ internal static class BudgetProbe
 }
 '@
     Test-Rule SealVector.Models $limits @()
+    Test-Rule SealVector.Models $limits @('IDE0130') 'Collections'
     Test-Rule SealVector.Models ($limits.Replace('probes, width);', 'width, probes);')) @('CS1503')
     $record = @'
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Models;
 
 /// <summary>
 /// Uses the document key for record access.
@@ -132,7 +141,8 @@ internal static class IndexLookup
     Test-Rule SealVector.Models ($record.Replace('RecordId id', 'CollectionName id')) @('CS1503')
     $isolated = $true
     $route = @'
-using SealVector;
+using SealVector.Abstractions.Collections;
+using SealVector.Models.Search;
 
 /// <summary>
 /// Exercises the HTTP dependency boundary.
@@ -151,7 +161,7 @@ internal static class ClubRoute
     Test-Rule Playground.Routing $route @()
     Test-Rule Playground.Routing ($route.Replace('ICollectionService', 'IVectorCatalog')) @('SV022')
     # A storage contract hidden behind a type alias must still fail at the HTTP boundary.
-    $alias = "using Catalog = SealVector.IVectorCatalog;`n" + $route.Replace('ICollectionService', 'Catalog')
+    $alias = "using Catalog = SealVector.Abstractions.Collections.IVectorCatalog;`n" + $route.Replace('ICollectionService', 'Catalog')
     Test-Rule Playground.Routing $alias @('SV022')
     $engine = $route.Replace('ICollectionService service', 'string service').Replace('service.List()',
         'HybridRanking.Lexical(service, service)')
@@ -175,7 +185,8 @@ internal sealed class ChampionshipLabel
 
     $wire = @'
 using System.Net.Http.Json;
-using SealVector.Client;
+using SealVector.Transport.Wire;
+using SealVector.Transport.Results;
 
 /// <summary>
 /// Reads a catalog result from a transport stream.
@@ -188,12 +199,13 @@ internal static class CatalogReader
     /// <param name="content">
     /// Body of the catalog response.
     /// </param>
-    internal static Task<Document?> ReadAsync(HttpContent content) => content.ReadFromJsonAsync<Document>();
+    internal static Task<Document?> ReadAsync(HttpContent content) =>
+        content.ReadFromJsonAsync<Document>();
 }
 '@
     Test-Rule SealVector.Client $wire @()
     Test-Rule SealVector.Client ($wire.Replace('Document', 'CollectionInfo')) @('SV023')
-    Test-Rule SealVector.Client ($wire.Replace('Document', 'SealVector.Hit')) @('SV023')
+    Test-Rule SealVector.Client ($wire.Replace('Document', 'SealVector.Models.Search.Hit')) @('SV023')
 
     $buffer = @'
 using System.Collections.Immutable;
@@ -213,8 +225,6 @@ internal sealed class PlayerCache : IDisposable
     Test-Rule Playground.Infrastructure ($buffer.Replace('ImmutableArray<float>', 'float[]')) @('SV014')
 
     $workflow = @'
-namespace Sports;
-
 /// <summary>
 /// Supplies a team label for the CLI report.
 /// </summary>
@@ -231,12 +241,14 @@ internal static class TeamReport
     $isolated = $false
     $model = $workflow.Replace('"Leeds"', 'SealVector.Embeddings.OpenAiOptions.SMALL')
     Test-Rule Playground.Sports $model @('SV020') 'Experiments'
-    $fileModel = $workflow.Replace('"Leeds"', 'typeof(Replay).Name')
+    $fileModel = $workflow.Replace('"Leeds"', 'typeof(Playground.Sports.Storage.Replay).Name')
     Test-Rule Playground.Sports $fileModel @('SV020') 'Experiments'
     Test-Rule Playground.Sports $fileModel @() 'Storage'
     $isolated = $true
     $lookup = @'
-namespace SealVector;
+using SealVector.Abstractions.Collections;
+
+namespace SealVector.Logic;
 
 /// <summary>
 /// Validates injected lookup dependencies.
@@ -255,6 +267,11 @@ internal static class CatalogAccess
     Test-Rule SealVector.Logic $lookup @('SV020')
     Test-Rule SealVector.Logic ($lookup.Replace('IServiceProvider services', 'IIndexLookup catalog').Replace('services.GetService(typeof(IIndexLookup))', 'catalog').Replace('name="services"', 'name="catalog"')) @()
     $manual = @'
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Abstractions.Search;
+using SealVector.Logic.Search;
+
 namespace SealVector.Tests;
 
 internal static class SearchConsumer
@@ -267,7 +284,8 @@ internal static class SearchConsumer
     Test-Rule SealVector.Tests ($manual.Replace('SearchConsumer', 'SearchFactory')) @()
     $isolated = $false
     $store = @'
-using Sports;
+using Playground.Sports.Experiments;
+using Playground.Sports.Storage;
 
 internal static class ReplayConsumer
 {

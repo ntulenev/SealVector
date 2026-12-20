@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// A ranked document without its dense vector.

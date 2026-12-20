@@ -1,4 +1,7 @@
-namespace SealVector;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+
+namespace SealVector.Models.Analysis;
 
 /// <summary>
 /// Projects centered observations by power iteration on the implicit covariance matrix.

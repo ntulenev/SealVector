@@ -1,6 +1,7 @@
 using System.Text.Json;
 
-using SealVector.Client;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
 using SealVector.Transport.Wire;
 
 namespace SealVector.Transport.Tests;

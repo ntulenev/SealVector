@@ -7,9 +7,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 using Playground;
 
+using SealVector.Abstractions.Embeddings;
 using SealVector.Client;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+using SealVector.Tests.Embeddings;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Playground;
 
 [Trait("Category", "Integration")]
 public sealed class ApiBoundaryTests

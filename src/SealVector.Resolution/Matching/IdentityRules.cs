@@ -1,6 +1,10 @@
-using SealVector;
+using SealVector.Models.Search;
+using SealVector.Resolution.Competitions;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
+using SealVector.Resolution.Roster;
 
-namespace Sports;
+namespace SealVector.Resolution.Matching;
 
 /// <summary>
 /// Separates known identities and hard attributes from candidate similarity.

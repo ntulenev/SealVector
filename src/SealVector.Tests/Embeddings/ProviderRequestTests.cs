@@ -4,9 +4,13 @@ using System.Text.Json;
 
 using Microsoft.Extensions.DependencyInjection;
 
+using SealVector.Abstractions.Embeddings;
 using SealVector.Embeddings;
+using SealVector.Embeddings.Hosting;
+using SealVector.Embeddings.Protocol;
+using SealVector.Models.Embeddings;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Embeddings;
 
 [Trait("Category", "Unit")]
 public sealed class ProviderRequestTests

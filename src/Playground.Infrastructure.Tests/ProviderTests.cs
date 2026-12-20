@@ -1,4 +1,6 @@
-using SealVector;
+using Playground.Infrastructure.Embedding;
+
+using SealVector.Models.Embeddings;
 
 namespace Playground.Infrastructure.Tests;
 

@@ -1,6 +1,9 @@
 using System.Runtime.InteropServices;
 
-namespace SealVector;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+
+namespace SealVector.Models.Analysis;
 
 /// <summary>
 /// Compact exhaustive index with one reusable decode buffer per search.

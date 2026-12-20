@@ -1,7 +1,9 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace SealVector.Embeddings;
+using SealVector.Models.Embeddings;
+
+namespace SealVector.Embeddings.Protocol;
 
 /// <summary>
 /// Decodes indexed float responses, rejecting malformed batches.

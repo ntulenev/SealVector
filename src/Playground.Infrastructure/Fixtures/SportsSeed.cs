@@ -1,6 +1,7 @@
-using SealVector;
+using SealVector.Abstractions.Collections;
+using SealVector.Models.Collections;
 
-namespace Playground;
+namespace Playground.Infrastructure.Fixtures;
 
 /// <summary>
 /// Pairs the sports corpus with captured vectors during catalog creation.

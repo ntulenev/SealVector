@@ -1,4 +1,6 @@
-namespace Sports;
+using SealVector.Resolution.Contracts.Roster;
+
+namespace SealVector.Resolution.Contracts.Matching;
 
 /// <summary>
 /// Unresolved provider input, independent of the evaluation answer.

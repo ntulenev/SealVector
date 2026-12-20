@@ -1,6 +1,9 @@
 using System.Text.Json.Serialization;
 
-namespace SealVector.Client;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
+
+namespace SealVector.Transport.Results;
 
 /// <summary>
 /// Ranked hits and separate timing measurements.

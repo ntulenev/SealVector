@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Scans every supplied document and retains the best K.

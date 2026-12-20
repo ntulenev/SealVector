@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace SealVector.Build;
+namespace SealVector.Rules;
 
 /// <summary>
 /// Enforces composition boundaries and non-null logger dependencies.

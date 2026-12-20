@@ -1,4 +1,7 @@
-namespace Sports;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
+
+namespace Playground.Sports.Matching;
 
 /// <summary>
 /// A labeled evaluation case. Only the source enters identity decisions.

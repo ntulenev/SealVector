@@ -1,6 +1,9 @@
-using Sports;
+using Playground.Sports.Roster;
+using Playground.Sports.Storage;
 
-namespace SealVector.Tests;
+using SealVector.Resolution.Contracts.Roster;
+
+namespace SealVector.Tests.Sports;
 
 [Trait("Category", "Unit")]
 public sealed class CorpusTests

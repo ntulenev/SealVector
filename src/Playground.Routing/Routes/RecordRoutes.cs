@@ -1,6 +1,8 @@
-using SealVector;
-using SealVector.Client;
-namespace Playground.Routing;
+using SealVector.Abstractions.Collections;
+using SealVector.Models.Collections;
+using SealVector.Transport.Wire;
+
+namespace Playground.Routing.Routes;
 
 /// <summary>
 /// Maps document imports, reads and deletions to collection operations.

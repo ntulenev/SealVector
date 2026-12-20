@@ -1,4 +1,6 @@
-namespace SealVector.Client;
+using SealVector.Models.Collections;
+
+namespace SealVector.Transport.Results;
 
 /// <summary>
 /// Collection summary.

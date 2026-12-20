@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Defines the score and its preferred direction.

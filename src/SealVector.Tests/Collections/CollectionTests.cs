@@ -1,6 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace SealVector.Tests;
+using SealVector.Abstractions.Collections;
+using SealVector.Collections;
+using SealVector.Models.Collections;
+using SealVector.Tests.Hosting;
+
+namespace SealVector.Tests.Collections;
 
 [Trait("Category", "Unit")]
 public sealed class CollectionTests

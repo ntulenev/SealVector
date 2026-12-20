@@ -1,4 +1,6 @@
-namespace SealVector.Tests;
+using SealVector.Models.Search;
+
+namespace SealVector.Tests.Search;
 
 [Trait("Category", "Unit")]
 public sealed class SimdTests

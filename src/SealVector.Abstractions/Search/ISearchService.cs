@@ -1,4 +1,7 @@
-namespace SealVector;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+
+namespace SealVector.Abstractions.Search;
 
 /// <summary>
 /// Runs a query against one collection and reports provider and engine timings.

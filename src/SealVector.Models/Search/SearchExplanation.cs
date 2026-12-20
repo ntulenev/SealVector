@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Opt-in evidence from a single search, before any rounding for display.

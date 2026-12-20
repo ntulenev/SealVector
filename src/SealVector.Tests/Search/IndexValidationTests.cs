@@ -1,4 +1,8 @@
-namespace SealVector.Tests;
+using SealVector.Models.Analysis;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+
+namespace SealVector.Tests.Search;
 
 [Trait("Category", "Unit")]
 public sealed class IndexValidationTests

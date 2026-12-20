@@ -1,4 +1,4 @@
-namespace SealVector.Embeddings;
+namespace SealVector.Embeddings.Protocol;
 
 /// <summary>
 /// Wire response for a single embedding batch.

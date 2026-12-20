@@ -1,4 +1,4 @@
-namespace Sports;
+namespace SealVector.Resolution.Matching;
 
 /// <summary>
 /// An invariant alphanumeric key for comparing names without changing the displayed label.

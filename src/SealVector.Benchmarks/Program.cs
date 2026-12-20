@@ -1,6 +1,6 @@
 using BenchmarkDotNet.Running;
 
-namespace Benchmarks;
+namespace SealVector.Benchmarks;
 
 /// <summary>
 /// Routes command line options to repeatable player studies or BenchmarkDotNet.

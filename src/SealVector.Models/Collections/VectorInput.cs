@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+namespace SealVector.Models.Collections;
 
 /// <summary>
 /// One immutable input to a mixed text and vector import.

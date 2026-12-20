@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Embeddings;
 
 /// <summary>
 /// Embedding sources available to a collection.

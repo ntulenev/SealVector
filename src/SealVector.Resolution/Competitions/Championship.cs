@@ -1,4 +1,6 @@
-namespace Sports;
+using SealVector.Resolution.Contracts.Roster;
+
+namespace SealVector.Resolution.Competitions;
 
 /// <summary>
 /// One sports competition in the search corpus.

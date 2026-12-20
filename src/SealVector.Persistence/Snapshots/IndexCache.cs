@@ -1,6 +1,9 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+
+namespace SealVector.Persistence.Snapshots;
 
 /// <summary>
 /// Encodes the optional version-one graph and partition cache in snapshot row order.

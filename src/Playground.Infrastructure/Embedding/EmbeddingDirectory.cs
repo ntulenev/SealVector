@@ -1,9 +1,12 @@
 using Microsoft.Extensions.Options;
 
-using SealVector;
-using SealVector.Embeddings;
+using Playground.Infrastructure.Fixtures;
 
-namespace Playground;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Embeddings;
+using SealVector.Models.Embeddings;
+
+namespace Playground.Infrastructure.Embedding;
 
 /// <summary>
 /// Describes the replay and optional OpenAI provider without exposing their storage or credentials.

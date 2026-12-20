@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Playground;
 
 internal sealed class CollectorHandler(ConcurrentQueue<string> packets, TaskCompletionSource flushed)
     : HttpMessageHandler

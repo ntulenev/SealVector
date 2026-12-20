@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Analysis;
 
 /// <summary>
 /// Point in a centered PCA projection.

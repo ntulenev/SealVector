@@ -2,8 +2,6 @@
   <ItemGroup>
     <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
     <ProjectReference Include="../SealVector.Abstractions/SealVector.Abstractions.csproj" />
-    <!-- Existing consumers bind forwarded types through the SealVector assembly. -->
-    <ProjectReference Include="../SealVector/SealVector.csproj" />
     <PackageReference Include="Microsoft.Extensions.Http" />
     <PackageReference Include="Microsoft.Extensions.Options" />
   </ItemGroup>

@@ -1,6 +1,7 @@
-using SealVector;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Embeddings;
 
-namespace Playground;
+namespace Playground.Infrastructure.Embedding;
 
 /// <summary>
 /// Builds a local character histogram for offline labels.

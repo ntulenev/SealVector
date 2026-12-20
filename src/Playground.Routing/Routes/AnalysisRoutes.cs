@@ -1,8 +1,10 @@
 using Playground.Routing.Transport;
 
-using SealVector;
+using SealVector.Abstractions.Analysis;
+using SealVector.Models.Analysis;
+using SealVector.Models.Collections;
 
-namespace Playground.Routing;
+namespace Playground.Routing.Routes;
 
 /// <summary>
 /// Exposes map coordinates and search benchmark measurements.

@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <RootNamespace>Sports</RootNamespace>
-    <CompositionType>Sports.Hosting.Composition</CompositionType>
+    <CompositionType>Playground.Sports.Hosting.Composition</CompositionType>
   </PropertyGroup>
   <ItemGroup>
     <None Update="replay/*.gz" CopyToOutputDirectory="PreserveNewest" />

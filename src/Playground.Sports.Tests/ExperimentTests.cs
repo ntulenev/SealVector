@@ -1,10 +1,14 @@
 using Microsoft.Extensions.DependencyInjection;
 
-using SealVector;
+using Playground.Sports.Experiments;
+using Playground.Sports.Hosting;
+using Playground.Sports.Reporting;
+using Playground.Sports.Storage;
 
-using Sports.Hosting;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Resolution.Matching;
 
-namespace Sports.Tests;
+namespace Playground.Sports.Tests;
 
 [Trait("Category", "Unit")]
 public sealed class ExperimentTests

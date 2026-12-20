@@ -1,6 +1,9 @@
 using Microsoft.Extensions.Options;
 
-using SealVector;
+using Playground.Infrastructure.Embedding;
+using Playground.Infrastructure.Fixtures;
+
+using SealVector.Abstractions.Embeddings;
 
 namespace Playground.Infrastructure.Tests;
 

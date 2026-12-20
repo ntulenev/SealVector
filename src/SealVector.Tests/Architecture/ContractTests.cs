@@ -1,21 +1,26 @@
 using Microsoft.Extensions.DependencyInjection;
 
 using SealVector.Client;
+using SealVector.Collections;
+using SealVector.Models.Collections;
+using SealVector.Tests.Hosting;
+using SealVector.Transport.Results;
+using SealVector.Transport.Wire;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Architecture;
 
 [Trait("Category", "Architecture")]
 public sealed class ContractTests
 {
     [Fact]
-    public void OriginalSdkTypesForwardToSharedTransport()
+    public void SdkUsesSharedTransportContracts()
     {
-        var sdk = typeof(VectorClient).Assembly;
+        var sdk = typeof(VectorClient).Assembly.GetReferencedAssemblies();
+        Assert.Contains(sdk, reference => reference.Name == "SealVector.Transport");
         foreach (var contract in new[] { typeof(Document), typeof(SearchRequest),
             typeof(SearchResponse), typeof(CollectionInfo) })
         {
             Assert.Equal("SealVector.Transport", contract.Assembly.GetName().Name);
-            Assert.Contains(contract, sdk.GetForwardedTypes());
         }
     }
 

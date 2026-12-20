@@ -1,6 +1,7 @@
-using Sports;
+using Playground.Sports.Experiments;
+using Playground.Sports.Reporting;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Hosting;
 
 internal static class ReportFactory
 {

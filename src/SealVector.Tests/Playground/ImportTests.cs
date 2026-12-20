@@ -5,10 +5,18 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
 using Playground;
+using Playground.Infrastructure.Embedding;
+using Playground.Infrastructure.Fixtures;
 
+using SealVector.Abstractions.Embeddings;
 using SealVector.Client;
+using SealVector.Collections;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Tests.Embeddings;
+using SealVector.Transport.Wire;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Playground;
 
 public sealed class ImportTests
 {

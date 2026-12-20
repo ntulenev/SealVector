@@ -2,9 +2,12 @@ using System.IO.Abstractions.TestingHelpers;
 using System.IO.Compression;
 using System.Text.Json;
 
-using SealVector;
+using Playground.Sports.Experiments;
+using Playground.Sports.Storage;
 
-namespace Sports.Tests;
+using SealVector.Models.Embeddings;
+
+namespace Playground.Sports.Tests;
 
 [Trait("Category", "Unit")]
 public sealed class ReplayStorageTests

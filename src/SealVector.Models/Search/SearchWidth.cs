@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Controls the HNSW frontier during a query.

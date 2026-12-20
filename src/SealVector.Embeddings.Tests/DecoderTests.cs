@@ -1,5 +1,7 @@
 using System.Net.Http.Json;
 
+using SealVector.Embeddings.Protocol;
+
 namespace SealVector.Embeddings.Tests;
 
 [Trait("Category", "Unit")]

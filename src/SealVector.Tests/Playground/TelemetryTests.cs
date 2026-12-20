@@ -10,9 +10,11 @@ using OpenTelemetry.Metrics;
 
 using Playground;
 
+using SealVector.Abstractions.Search;
 using SealVector.Client;
+using SealVector.Transport.Wire;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Playground;
 
 [Collection(nameof(TelemetryCollection))]
 [Trait("Category", "Integration")]

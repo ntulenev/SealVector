@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Strategy used to select rows before exact scoring.

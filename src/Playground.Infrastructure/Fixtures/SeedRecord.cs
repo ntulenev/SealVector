@@ -1,4 +1,4 @@
-namespace Playground;
+namespace Playground.Infrastructure.Fixtures;
 
 /// <summary>
 /// The fields read from each row of the bundled sports corpus.

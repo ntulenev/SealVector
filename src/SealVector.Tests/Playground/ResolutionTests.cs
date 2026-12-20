@@ -11,9 +11,12 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Playground;
 using Playground.Routing.Transport;
 
+using SealVector.Abstractions.Embeddings;
 using SealVector.Embeddings;
+using SealVector.Tests.Embeddings;
+using SealVector.Tests.Sports;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Playground;
 
 [Trait("Category", "Integration")]
 public sealed class ResolutionTests

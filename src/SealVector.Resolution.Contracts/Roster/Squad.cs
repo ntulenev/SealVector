@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace Sports;
+namespace SealVector.Resolution.Contracts.Roster;
 
 /// <summary>
 /// Attributes that distinguish squads sharing a club name.

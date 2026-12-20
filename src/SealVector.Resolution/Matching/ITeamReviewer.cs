@@ -1,6 +1,7 @@
-using SealVector;
+using SealVector.Models.Search;
+using SealVector.Resolution.Contracts.Matching;
 
-namespace Sports;
+namespace SealVector.Resolution.Matching;
 
 /// <summary>
 /// Offers an optional second opinion on a prefiltered shortlist.

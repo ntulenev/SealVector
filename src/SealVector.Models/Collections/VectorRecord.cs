@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+namespace SealVector.Models.Collections;
 
 /// <summary>
 /// Immutable document with its coordinates and searchable attributes.

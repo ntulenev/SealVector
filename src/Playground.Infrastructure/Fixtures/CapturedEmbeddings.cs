@@ -1,9 +1,9 @@
 using System.Collections.Immutable;
 using System.IO.Compression;
 
-using SealVector;
+using SealVector.Models.Embeddings;
 
-namespace Playground;
+namespace Playground.Infrastructure.Fixtures;
 
 /// <summary>
 /// Loads one immutable replay per host and exposes read-only vector views.

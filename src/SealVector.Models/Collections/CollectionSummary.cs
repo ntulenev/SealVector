@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Collections;
 
 /// <summary>
 /// Catalog entry at the time of enumeration.

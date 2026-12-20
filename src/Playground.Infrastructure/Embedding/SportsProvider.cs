@@ -1,8 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
 
-using SealVector;
+using Playground.Infrastructure.Fixtures;
 
-namespace Playground;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Embeddings;
+
+namespace Playground.Infrastructure.Embedding;
 
 /// <summary>
 /// Routes local inputs and requests only labels missing from the selected replay.

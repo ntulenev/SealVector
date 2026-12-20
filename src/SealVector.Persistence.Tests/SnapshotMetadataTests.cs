@@ -1,5 +1,8 @@
 using System.Text.Json;
 
+using SealVector.Models.Collections;
+using SealVector.Persistence.Snapshots;
+
 namespace SealVector.Persistence.Tests;
 
 [Trait("Category", "Unit")]

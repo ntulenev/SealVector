@@ -3,11 +3,16 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-using SealVector;
+using Playground.Sports.Experiments;
+using Playground.Sports.Reporting;
+using Playground.Sports.Storage;
+
+using SealVector.Abstractions.Embeddings;
 using SealVector.Embeddings;
+using SealVector.Embeddings.Hosting;
 using SealVector.Resolution.Hosting;
 
-namespace Sports.Hosting;
+namespace Playground.Sports.Hosting;
 
 /// <summary>
 /// Configures only the live capabilities requested by this experiment.

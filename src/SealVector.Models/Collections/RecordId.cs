@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Collections;
 
 /// <summary>
 /// Case-sensitive document key scoped to one collection.

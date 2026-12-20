@@ -1,6 +1,8 @@
 using System.Text.Json;
 
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Persistence.Snapshots;
 
 /// <summary>
 /// Metadata for one row at a known vector ordinal.

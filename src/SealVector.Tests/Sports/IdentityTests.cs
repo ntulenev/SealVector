@@ -1,8 +1,13 @@
 using System.Collections.Immutable;
 
-using Sports;
+using SealVector.Models.Search;
+using SealVector.Resolution.Competitions;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
+using SealVector.Resolution.Matching;
+using SealVector.Resolution.Roster;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Sports;
 
 [Trait("Category", "Unit")]
 public sealed class IdentityTests

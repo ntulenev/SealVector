@@ -1,4 +1,6 @@
-namespace Sports;
+using SealVector.Resolution.Contracts.Roster;
+
+namespace Playground.Sports.Roster;
 
 /// <summary>
 /// A canonical squad with a stable identity.

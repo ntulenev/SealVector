@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// One centroid and its members in snapshot order.

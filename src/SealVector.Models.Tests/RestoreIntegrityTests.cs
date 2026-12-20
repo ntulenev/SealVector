@@ -1,5 +1,8 @@
 using System.Collections.Immutable;
 
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+
 namespace SealVector.Models.Tests;
 
 [Trait("Category", "Unit")]

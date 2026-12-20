@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Hierarchical proximity graph. Deleted vertices remain traversable until rebuild.

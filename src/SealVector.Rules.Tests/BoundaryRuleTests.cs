@@ -67,14 +67,14 @@ public sealed class BoundaryRuleTests
             project, folder);
 
     [Theory]
-    [InlineData("SealVector.Client.Document[]", false)]
-    [InlineData("List<SealVector.Client.SearchRequest>", false)]
-    [InlineData("SealVector.Client.EmbeddingInfo", false)]
+    [InlineData("SealVector.Transport.Wire.Document[]", false)]
+    [InlineData("List<SealVector.Transport.Wire.SearchRequest>", false)]
+    [InlineData("SealVector.Transport.Wire.EmbeddingInfo", false)]
     [InlineData("int", false)]
     [InlineData("string", false)]
     [InlineData("bool", false)]
-    [InlineData("List<SealVector.Hit>", true)]
-    [InlineData("IReadOnlyList<SealVector.VectorIndex[]>", true)]
+    [InlineData("List<SealVector.Models.Search.Hit>", true)]
+    [InlineData("IReadOnlyList<SealVector.Models.Collections.VectorIndex[]>", true)]
     [InlineData("T", true)]
     public Task SerializerRequiresTransportTypesRecursivelyAsync(string contract, bool invalid) =>
         AnalyzerTests.CheckAsync("SV023", invalid, $$"""

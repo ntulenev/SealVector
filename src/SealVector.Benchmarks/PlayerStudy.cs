@@ -1,9 +1,12 @@
 using System.Diagnostics;
 using System.Globalization;
 
-using SealVector;
+using SealVector.Models.Analysis;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
 
-namespace Benchmarks;
+namespace SealVector.Benchmarks;
 
 /// <summary>
 /// Measures end-to-end search of synthetic player features against a fixed exact reference.

@@ -1,6 +1,9 @@
 using System.Numerics;
 
-namespace SealVector.Tests;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+
+namespace SealVector.Tests.Search;
 
 [Trait("Category", "Unit")]
 public sealed class RankingProperties

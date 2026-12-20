@@ -3,13 +3,24 @@ using Microsoft.Extensions.Options;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
-using Playground.Routing;
+using Playground.Infrastructure.Embedding;
+using Playground.Infrastructure.Fixtures;
+using Playground.Routing.Routes;
 
-using SealVector;
+using SealVector.Abstractions.Analysis;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Abstractions.Search;
+using SealVector.Collections;
 using SealVector.Embeddings;
+using SealVector.Embeddings.Hosting;
+using SealVector.Logic.Analysis;
+using SealVector.Logic.Collections;
+using SealVector.Logic.Embeddings;
+using SealVector.Logic.Search;
+using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Hosting;
-
-using Sports;
+using SealVector.Resolution.Matching;
 
 namespace Playground.Hosting;
 

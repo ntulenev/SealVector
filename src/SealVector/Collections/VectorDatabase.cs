@@ -1,7 +1,10 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Abstractions.Collections;
+using SealVector.Models.Collections;
+
+namespace SealVector.Collections;
 
 /// <summary>
 /// Shares one in-memory catalog between embedded callers and typed application services.

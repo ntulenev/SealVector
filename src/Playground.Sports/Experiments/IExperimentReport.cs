@@ -1,6 +1,13 @@
-using SealVector;
+using Playground.Sports.Matching;
 
-namespace Sports;
+using SealVector.Models.Analysis;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
+using SealVector.Resolution.Matching;
+
+namespace Playground.Sports.Experiments;
 
 /// <summary>
 /// Receives results from the sports experiment for presentation by the host.

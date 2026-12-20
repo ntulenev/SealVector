@@ -1,6 +1,11 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Abstractions.Analysis;
+using SealVector.Abstractions.Collections;
+using SealVector.Models.Analysis;
+using SealVector.Models.Collections;
+
+namespace SealVector.Logic.Analysis;
 
 /// <summary>
 /// Samples collections for a bounded interactive comparison.

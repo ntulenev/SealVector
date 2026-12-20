@@ -1,6 +1,6 @@
-using SealVector;
+using SealVector.Abstractions.Collections;
 
-namespace Playground;
+namespace Playground.Infrastructure.Fixtures;
 
 /// <summary>
 /// Initializes an empty catalog owned by the current web host.

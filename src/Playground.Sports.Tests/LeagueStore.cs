@@ -1,6 +1,17 @@
-using SealVector;
+using Playground.Sports.Experiments;
+using Playground.Sports.Matching;
+using Playground.Sports.Roster;
 
-namespace Sports.Tests;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
+using SealVector.Resolution.Competitions;
+using SealVector.Resolution.Contracts.Matching;
+using SealVector.Resolution.Contracts.Roster;
+using SealVector.Resolution.Matching;
+using SealVector.Resolution.Roster;
+
+namespace Playground.Sports.Tests;
 
 internal sealed class LeagueStore : ISportsStore, IEmbeddingProvider, ITeamReviewer
 {

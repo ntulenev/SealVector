@@ -1,4 +1,4 @@
-namespace Sports;
+namespace SealVector.Resolution.Contracts.Matching;
 
 /// <summary>
 /// Resolves provider team labels against the local canonical team catalog.

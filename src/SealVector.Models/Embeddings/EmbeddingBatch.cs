@@ -1,4 +1,4 @@
-namespace SealVector;
+namespace SealVector.Models.Embeddings;
 
 /// <summary>
 /// Transfers ownership of the ordered embedding buffers to the caller.

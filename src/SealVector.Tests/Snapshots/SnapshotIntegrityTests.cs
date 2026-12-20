@@ -1,6 +1,11 @@
 using System.Text.Json.Nodes;
 
-namespace SealVector.Tests;
+using SealVector.Abstractions.Snapshots;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+using SealVector.Persistence.Snapshots;
+
+namespace SealVector.Tests.Snapshots;
 
 [Trait("Category", "Integration")]
 public sealed class SnapshotIntegrityTests : IDisposable

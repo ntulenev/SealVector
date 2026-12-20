@@ -1,8 +1,8 @@
 using System.Collections.Immutable;
 
-using SealVector;
+using SealVector.Models.Search;
 
-namespace Sports;
+namespace Playground.Sports.Matching;
 
 /// <summary>
 /// Shortlist accuracy for known teams and the nearest result for each first-place miss.

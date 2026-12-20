@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+namespace SealVector.Models.Search;
 
 /// <summary>
 /// Validated query with a frozen filter and a single source of coordinates.

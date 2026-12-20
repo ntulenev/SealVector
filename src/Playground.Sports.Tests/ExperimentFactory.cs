@@ -2,9 +2,11 @@ using System.IO.Abstractions;
 
 using Microsoft.Extensions.Options;
 
-using SealVector;
+using Playground.Sports.Experiments;
+using Playground.Sports.Reporting;
+using Playground.Sports.Storage;
 
-namespace Sports.Tests;
+namespace Playground.Sports.Tests;
 
 internal static class ExperimentFactory
 {

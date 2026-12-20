@@ -1,4 +1,6 @@
-namespace Sports;
+using SealVector.Resolution.Contracts.Roster;
+
+namespace SealVector.Resolution.Roster;
 
 /// <summary>
 /// A player assigned to a specific squad.

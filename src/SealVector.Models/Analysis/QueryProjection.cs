@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+namespace SealVector.Models.Analysis;
 
 /// <summary>
 /// A query and its catalog neighbors in a common projection.

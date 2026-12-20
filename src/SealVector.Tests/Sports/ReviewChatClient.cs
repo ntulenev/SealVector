@@ -1,6 +1,6 @@
 using Microsoft.Extensions.AI;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Sports;
 
 internal sealed class ReviewChatClient : IChatClient
 {

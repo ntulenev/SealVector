@@ -1,6 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace SealVector.Tests;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Tests.Hosting;
+
+namespace SealVector.Tests.Collections;
 
 [Trait("Category", "Unit")]
 public sealed class DropTests : IEmbeddingProvider

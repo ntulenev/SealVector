@@ -1,4 +1,8 @@
-namespace SealVector;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Models.Collections;
+
+namespace SealVector.Logic.Collections;
 
 /// <summary>
 /// Opens a named collection and delegates to the shared import workflow.

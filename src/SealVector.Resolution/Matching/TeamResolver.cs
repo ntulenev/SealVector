@@ -1,6 +1,9 @@
-using SealVector;
+using SealVector.Abstractions.Search;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+using SealVector.Resolution.Contracts.Matching;
 
-namespace Sports;
+namespace SealVector.Resolution.Matching;
 
 /// <summary>
 /// Coordinates hybrid retrieval, hard squad checks and opt-in shortlist review.

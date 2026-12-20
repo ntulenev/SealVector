@@ -1,6 +1,9 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Models.Analysis;
+using SealVector.Models.Collections;
+
+namespace SealVector.Abstractions.Analysis;
 
 /// <summary>
 /// Interactive analysis of one bounded, stable snapshot.

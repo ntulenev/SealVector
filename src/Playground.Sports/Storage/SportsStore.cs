@@ -2,9 +2,12 @@ using System.IO.Abstractions;
 using System.IO.Compression;
 using System.Text.Json;
 
-using SealVector;
+using Playground.Sports.Experiments;
+using Playground.Sports.Roster;
 
-namespace Sports;
+using SealVector.Models.Embeddings;
+
+namespace Playground.Sports.Storage;
 
 /// <summary>
 /// Handles both the original local JSON cache and the compressed release fixtures.

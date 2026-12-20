@@ -1,6 +1,8 @@
 using System.Text.Json;
 
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Persistence.Snapshots;
 
 /// <summary>
 /// Describes a complete generation of one collection.

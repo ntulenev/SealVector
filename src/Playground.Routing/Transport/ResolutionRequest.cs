@@ -1,3 +1,5 @@
+using SealVector.Resolution.Contracts.Roster;
+
 namespace Playground.Routing.Transport;
 
 /// <summary>

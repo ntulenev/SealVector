@@ -1,6 +1,6 @@
-using SealVector;
+using SealVector.Models.Embeddings;
 
-namespace Playground;
+namespace Playground.Infrastructure.Fixtures;
 
 /// <summary>
 /// Provides read-only access to the captured model outputs.

@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Search;
+
+namespace SealVector.Models.Collections;
 
 /// <summary>
 /// Maintains graph links incrementally and resolves filtered shortfalls against active records.

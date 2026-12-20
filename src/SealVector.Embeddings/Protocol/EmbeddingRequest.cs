@@ -1,7 +1,9 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 
-namespace SealVector.Embeddings;
+using SealVector.Models.Embeddings;
+
+namespace SealVector.Embeddings.Protocol;
 
 /// <summary>
 /// Freezes the provider payload before HTTP serialization and response validation.

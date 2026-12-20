@@ -1,3 +1,6 @@
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
 using SealVector.Transport.Wire;
 
 namespace SealVector.Transport;

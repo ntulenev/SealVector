@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace SealVector.Build;
+namespace SealVector.Rules;
 
 /// <summary>
 /// Rejects filesystem, network and database operations in domain code.
@@ -123,12 +123,16 @@ internal static class InfrastructureRules
 
         bool forbidden = type.ContainingAssembly?.Name switch
         {
-            "SealVector.Abstractions" => type.ToDisplayString() is not ("SealVector.ICollectionService"
-                or "SealVector.IRecordService" or "SealVector.IEmbeddingInfoService" or "SealVector.IImportService"
-                or "SealVector.ISearchService" or "SealVector.ICollectionAnalysis"
-                or "SealVector.IInteractiveAnalysis"),
+            "SealVector.Abstractions" => type.ToDisplayString() is not
+                ("SealVector.Abstractions.Collections.ICollectionService"
+                or "SealVector.Abstractions.Collections.IRecordService"
+                or "SealVector.Abstractions.Embeddings.IEmbeddingInfoService"
+                or "SealVector.Abstractions.Collections.IImportService"
+                or "SealVector.Abstractions.Search.ISearchService"
+                or "SealVector.Abstractions.Analysis.ICollectionAnalysis"
+                or "SealVector.Abstractions.Analysis.IInteractiveAnalysis"),
             "SealVector.Resolution.Contracts" => type.TypeKind == TypeKind.Interface
-                && type.ToDisplayString() != "Sports.ITeamResolution",
+                && type.ToDisplayString() != "SealVector.Resolution.Contracts.Matching.ITeamResolution",
             "SealVector.Models" => type.IsStatic || type.Name == "VectorIndex",
             _ => false
         };

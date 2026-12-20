@@ -1,4 +1,6 @@
-namespace SealVector;
+using SealVector.Models.Embeddings;
+
+namespace SealVector.Abstractions.Embeddings;
 
 /// <summary>
 /// Converts text to coordinates in a named model space.

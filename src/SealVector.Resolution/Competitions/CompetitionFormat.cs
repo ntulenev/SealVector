@@ -1,4 +1,4 @@
-namespace Sports;
+namespace SealVector.Resolution.Competitions;
 
 /// <summary>
 /// Structure of a competition such as a league or cup.

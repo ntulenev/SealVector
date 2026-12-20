@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 
-namespace SealVector;
+using SealVector.Models.Collections;
+
+namespace SealVector.Abstractions.Collections;
 
 /// <summary>
 /// Reads and removes records in an existing collection.

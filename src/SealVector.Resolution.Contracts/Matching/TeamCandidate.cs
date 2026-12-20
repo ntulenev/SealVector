@@ -1,8 +1,8 @@
 using System.Collections.Immutable;
 
-using SealVector;
+using SealVector.Models.Search;
 
-namespace Sports;
+namespace SealVector.Resolution.Contracts.Matching;
 
 /// <summary>
 /// One possible canonical team with its ranking and eligibility evidence.

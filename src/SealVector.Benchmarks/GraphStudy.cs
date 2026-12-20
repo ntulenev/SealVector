@@ -3,9 +3,11 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text.Json;
 
-using SealVector;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+using SealVector.Models.Search;
 
-namespace Benchmarks;
+namespace SealVector.Benchmarks;
 
 /// <summary>
 /// Replays the same held-out queries across graph settings and exports the inputs for FAISS.

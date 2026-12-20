@@ -1,6 +1,9 @@
 using System.Diagnostics;
 
-namespace SealVector;
+using SealVector.Models.Collections;
+using SealVector.Models.Search;
+
+namespace SealVector.Models.Analysis;
 
 /// <summary>
 /// Measures candidate recall against identical full precision flat searches.

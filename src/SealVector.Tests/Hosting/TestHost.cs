@@ -1,9 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-using SealVector.Embeddings;
+using SealVector.Abstractions.Collections;
+using SealVector.Abstractions.Embeddings;
+using SealVector.Collections;
+using SealVector.Embeddings.Protocol;
+using SealVector.Tests.Embeddings;
 
-namespace SealVector.Tests;
+namespace SealVector.Tests.Hosting;
 
 internal static class TestHost
 {
@@ -17,7 +21,7 @@ internal static class TestHost
         services.AddSingleton<IEmbeddingDecoder, EmbeddingDecoder>();
         services.AddSingleton<IVectorDatabase, VectorDatabase>();
         services.AddSingleton<IVectorCatalog>(sp => (IVectorCatalog)sp.GetRequiredService<IVectorDatabase>());
-        Playground.Hosting.Composition.RegisterOperations(services);
+        global::Playground.Hosting.Composition.RegisterOperations(services);
         return builder.Build();
     }
 }

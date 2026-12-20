@@ -1,6 +1,8 @@
-using SealVector;
+using Playground.Sports.Roster;
 
-namespace Sports;
+using SealVector.Models.Embeddings;
+
+namespace Playground.Sports.Experiments;
 
 /// <summary>
 /// Reads the fixed corpus and persists validated embedding batches.

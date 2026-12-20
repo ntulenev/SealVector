@@ -1,4 +1,9 @@
-namespace SealVector;
+using SealVector.Abstractions.Snapshots;
+using SealVector.Collections;
+using SealVector.Models.Collections;
+using SealVector.Persistence.Snapshots;
+
+namespace SealVector.Storage;
 
 /// <summary>
 /// Publishes immutable binary generations by replacing a small manifest last.
