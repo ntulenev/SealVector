@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Playground.Abstractions.Experiments;
 using Playground.Sports.Hosting;
 using Playground.Sports.Reporting;
-using Playground.Sports.Storage;
+using Playground.Infrastructure.Storage;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Resolution.Matching;

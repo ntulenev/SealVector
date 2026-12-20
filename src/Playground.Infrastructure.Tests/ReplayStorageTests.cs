@@ -4,11 +4,11 @@ using System.Text.Json;
 
 using Playground.Abstractions.Experiments;
 using Playground.Models.Experiments;
-using Playground.Sports.Storage;
+using Playground.Infrastructure.Storage;
 
 using SealVector.Models.Embeddings;
 
-namespace Playground.Sports.Tests;
+namespace Playground.Infrastructure.Tests;
 
 [Trait("Category", "Unit")]
 public sealed class ReplayStorageTests
@@ -51,10 +51,18 @@ public sealed class ReplayStorageTests
         await Assert.ThrowsAsync<InvalidDataException>(() => store.LoadCorpusAsync(default));
     }
 
+    [Fact]
+    public async Task NullCachedReplayIsRejectedInsteadOfFallingBackToAnotherSpaceAsync()
+    {
+        var store = Create();
+        _files.File.WriteAllText(Path.Combine(Root, "clubs-2.json"), "null");
+        await Assert.ThrowsAsync<InvalidDataException>(() => store.ReadAsync(Space, ["United"], default, default));
+    }
+
     private ISportsStore Create()
     {
         _files.Directory.CreateDirectory(Root);
-        return ExperimentFactory.Replay(Root, _files);
+        return SportsStoreFactory.Replay(Root, _files);
     }
 
     private static readonly string Root = Path.GetFullPath("sports");

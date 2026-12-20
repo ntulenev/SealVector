@@ -3,6 +3,10 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Playground.Sports" />
+    <InternalsVisibleTo Include="Playground.Sports.Tests" />
+    <ProjectReference Include="../SealVector.Resolution.Contracts/SealVector.Resolution.Contracts.csproj" />
+    <PackageReference Include="System.IO.Abstractions" />
     <InternalsVisibleTo Include="Playground" />
     <InternalsVisibleTo Include="SealVector.Tests" />
     <ProjectReference Include="../Playground.Models/Playground.Models.csproj" />

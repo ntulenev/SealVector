@@ -158,7 +158,7 @@ internal static class RegistrationRules
             "SealVector.Abstractions.Embeddings.IEmbeddingProvider");
         Include("Playground.Logic.Experiments.ExperimentRunner",
             "Playground.Abstractions.Experiments.IExperimentRunner");
-        Include("Playground.Sports.Storage.SportsStore",
+        Include("Playground.Infrastructure.Storage.SportsStore",
             "Playground.Abstractions.Experiments.ISportsStore");
         Include("Playground.Sports.Reporting.TextExperimentReport",
             "Playground.Abstractions.Experiments.IExperimentReport");

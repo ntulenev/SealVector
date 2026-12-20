@@ -5,7 +5,7 @@ using SealVector.Resolution.Contracts.Competitions;
 using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;
 
-namespace Playground.Sports.Storage;
+namespace Playground.Infrastructure.Storage;
 
 /// <summary>
 /// Maps the original JSON document to typed identities before matching.
@@ -23,16 +23,16 @@ namespace Playground.Sports.Storage;
 /// Labeled test cases.
 /// </param>
 internal sealed record CorpusFile(CorpusRow[] Teams, CorpusRow[] Championships, CorpusRow[] Players,
-    CorpusRow[] Queries)
+    CorpusRow[] Queries) : SportsData(Teams, Championships, Players)
 {
     /// <summary>
     /// Converts fixture rows to typed identities and resolves roster references.
     /// </summary>
     internal Corpus Resolve()
     {
-        if (Teams is null || Championships is null || Players is null || Queries is null
-            || Teams.Concat(Championships).Concat(Players).Concat(Queries)
-                .Any(row => row?.Metadata is null || string.IsNullOrWhiteSpace(row.Text)))
+        ValidateCollections();
+        if (Queries is null || Teams.Concat(Championships).Concat(Players).Any(row => row.Metadata is null)
+            || Queries.Any(row => row?.Metadata is null || string.IsNullOrWhiteSpace(row.Text)))
         {
             throw new InvalidDataException("Incomplete sports fixture.");
         }

@@ -1,4 +1,4 @@
-namespace Playground.Sports.Storage;
+namespace Playground.Infrastructure.Storage;
 
 /// <summary>
 /// Original sports fixture row before identity resolution.

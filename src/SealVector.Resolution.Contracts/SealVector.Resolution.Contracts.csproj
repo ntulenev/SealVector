@@ -3,6 +3,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Playground.Infrastructure" />
     <InternalsVisibleTo Include="Playground.Logic" />
     <InternalsVisibleTo Include="Playground.Logic.Tests" />
     <InternalsVisibleTo Include="Playground.Models" />
