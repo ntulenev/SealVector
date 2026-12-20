@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Playground.Abstractions.Fixtures;
 using Playground.Infrastructure.Fixtures;
 using Playground.Infrastructure.Storage;
+using Playground.Logic.Seeding;
 
 using SealVector.Abstractions.Collections;
 using SealVector.Collections;
@@ -20,6 +21,7 @@ public sealed class FixtureTests
     {
         var services = new ServiceCollection();
         services.AddSingleton<ICapturedEmbeddings, EmptyCaptures>();
+        services.AddSingleton<ISeedSource, SeedSource>();
         services.AddSingleton<ICatalogSeed, SportsSeed>();
         services.AddSingleton<IVectorCatalog, VectorDatabase>();
         using var container = services.BuildServiceProvider();

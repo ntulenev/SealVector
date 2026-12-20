@@ -13,8 +13,9 @@ internal static class ProviderFactory
 {
     internal static ICapturedEmbeddings Fixtures() => new CapturedEmbeddings();
 
-    internal static IEmbeddingProvider Router(ICapturedEmbeddings fixtures) =>
-        new SportsProvider(new TrigramProvider(), fixtures, new OfflineProvider());
+    internal static IEmbeddingProvider Local() => new TrigramProvider();
+
+    internal static IEmbeddingProvider Offline() => new OfflineProvider();
 
     internal static IEmbeddingDirectory Directory(ICapturedEmbeddings fixtures, bool live) =>
         new EmbeddingDirectory(fixtures, Options.Create(new EmbeddingSettings(live)));

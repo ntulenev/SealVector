@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using Playground;
 using Playground.Abstractions.Fixtures;
-using Playground.Infrastructure.Embedding;
+using Playground.Logic.Embedding;
 using Playground.Infrastructure.Fixtures;
 
 using SealVector.Abstractions.Embeddings;
@@ -82,9 +82,8 @@ public sealed class ImportTests
         var space = new VectorSpace("text-embedding-3-small", 256);
         var services = new ServiceCollection();
         services.AddSingleton<ICapturedEmbeddings, CapturedEmbeddings>();
-        services.AddKeyedSingleton(TrigramProvider.MODEL, local);
-        services.AddKeyedSingleton(SportsProvider.HOSTED, hosted);
-        services.AddSingleton<IEmbeddingProvider, SportsProvider>();
+        services.AddSingleton<IEmbeddingProvider>(sp =>
+            new SportsProvider(local, sp.GetRequiredService<ICapturedEmbeddings>(), hosted));
         await using var container = services.BuildServiceProvider();
         var router = container.GetRequiredService<IEmbeddingProvider>();
         var batch = await router.GenerateBatchAsync(space, ["Man Utd", "York", "Leeds United", "Spurs"], default);

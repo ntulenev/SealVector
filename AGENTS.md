@@ -39,7 +39,8 @@ documentation, screenshots and commit messages. Use teams, championships and pla
   collection contract they need. Keep index mutations behind operations on the owning type.
 - Put HTTP handlers and server payloads in `Playground.Routing`. Inject application interfaces
   and pass domain values. Only services may call catalog and index ports for requests.
-  Keep seed data formats and replay adapters in `Playground.Infrastructure`.
+  Keep seed data formats and replay adapters in `Playground.Infrastructure`. Put embedding selection
+  and catalog initialization in `Playground.Logic`. Pass immutable seed inputs through `ISeedSource`.
   Approve new application ports explicitly in SV022 and `RoutingBoundaryTests`. Keep the SDK and
   server on shared wire payloads. Map SDK results after deserialization. Keep JSON attributes
   outside the domain and inspect nested transport types, including arrays and generic arguments.

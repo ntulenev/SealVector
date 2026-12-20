@@ -116,10 +116,10 @@ Namespaces follow the project name and relative folder path. See the [2.0 migrat
 | Resolution | Models, Abstractions, Embeddings, Resolution.Contracts | Team resolution, constrained review and chat adapter |
 | Playground.Models | Models, Resolution.Contracts | Sports corpus, experiment values, embedding settings, translation validation and evaluation results |
 | Playground.Abstractions | Playground.Models, Models, Abstractions, Resolution.Contracts | Replay lookup, catalog seed, store, runner and reporting contracts |
-| Playground.Logic | Playground.Models, Playground.Abstractions, Models, Abstractions, Resolution.Contracts | Experiment orchestration, evaluation, ranking studies and review reporting |
+| Playground.Logic | Playground.Models, Playground.Abstractions, Models, Abstractions, Resolution.Contracts | Experiment orchestration, evaluation, ranking studies, review reporting, embedding selection and catalog initialization |
 | Playground.Routing | Models, Abstractions, Transport, Resolution.Contracts | HTTP endpoints and payload mapping |
 | Playground.Infrastructure | Playground.Models, Playground.Abstractions, Models, Abstractions, Embeddings, Resolution.Contracts | Corpus files, replay storage, seed data and provider adapters |
-| Playground | Playground.Models, Playground.Abstractions, SealVector, Models, Abstractions, Logic, Playground.Routing, Playground.Infrastructure, Embeddings, Resolution, Resolution.Contracts | Web composition, telemetry and UI |
+| Playground | Playground.Logic, Playground.Models, Playground.Abstractions, SealVector, Models, Abstractions, Logic, Playground.Routing, Playground.Infrastructure, Embeddings, Resolution, Resolution.Contracts | Web composition, telemetry and UI |
 | Playground.Sports | Playground.Infrastructure, Playground.Logic, Playground.Models, Playground.Abstractions, Models, Abstractions, Embeddings, Resolution, Resolution.Contracts | CLI arguments, composition and text reporting |
 | SealVector.Benchmarks | Models | BenchmarkDotNet harness |
 | SealVector.Rules | None | Private compiler analyzer attached through shared build targets |
@@ -183,9 +183,10 @@ Console.WriteLine(saved.Single().Text); // Manchester United
 The web host and sports CLI share the vector engine. The two shared Playground projects sit under
 `Playground/Domain` in Solution Explorer. [Playground.Models](../src/Playground.Models) references
 only the library's domain values and shared sports contracts. [Playground.Abstractions](../src/Playground.Abstractions)
-defines the five interfaces used to connect the hosts to those values.
+defines the interfaces used to connect the hosts to those values.
 
-* The web host connects `ICatalogSeed` and `ICapturedEmbeddings` to the fixture adapters.
+* The web host registers `ICatalogSeed` in Logic. It reads immutable inputs through `ISeedSource`
+  and resolves all three collections through `ICapturedEmbeddings` before writing any records.
   Required seed labels must have vectors. An optional lookup allows new search labels to use a live provider.
 * The CLI parses switches into an `ExperimentPlan` and invokes `IExperimentRunner`.
   [Playground.Logic](../src/Playground.Logic) runs studies and evaluations without referencing either host,
@@ -274,7 +275,7 @@ reuse the web application's service registrations with a recording provider and 
    The input takes a snapshot of coordinates and metadata before the first asynchronous call.
 2. [VectorImport](../src/SealVector.Logic/Collections/VectorImport.cs) validates the full batch against
    the collection's space and metric. Only rows without coordinates require embedding.
-3. [SportsProvider](../src/Playground.Infrastructure/Embedding/SportsProvider.cs) routes local trigrams separately.
+3. [SportsProvider](../src/Playground.Logic/Embedding/SportsProvider.cs) routes local trigrams separately.
    For a hosted model, it copies captured vectors, requests just the missing labels and places each
    answer back at the original position. Offline mode refuses misses. The HTTP adapter freezes
    the submitted labels before serialization and uses that snapshot to validate the response size.

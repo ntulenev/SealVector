@@ -290,6 +290,17 @@ internal static class SearchConsumer
     Test-Rule SealVector.Tests $manual @('SV017')
     Test-Rule SealVector.Tests ($manual.Replace('SearchConsumer', 'SearchFactory')) @()
     $isolated = $false
+    $seed = @'
+using Playground.Abstractions.Fixtures;
+using Playground.Infrastructure.Fixtures;
+
+internal static class SeedConsumer
+{
+    internal static ISeedSource Create() => new SeedSource();
+}
+'@
+    Test-Rule SealVector.Tests $seed @('SV017')
+    Test-Rule SealVector.Tests ($seed.Replace('SeedConsumer', 'SeedFactory')) @()
     $review = @'
 using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Matching;

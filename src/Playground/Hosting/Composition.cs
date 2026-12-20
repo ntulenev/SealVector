@@ -6,6 +6,8 @@ using OpenTelemetry.Trace;
 using Playground.Abstractions.Fixtures;
 using Playground.Infrastructure.Embedding;
 using Playground.Infrastructure.Fixtures;
+using Playground.Logic.Embedding;
+using Playground.Logic.Seeding;
 using Playground.Models.Embedding;
 using Playground.Routing.Routes;
 
@@ -69,7 +71,7 @@ internal static class Composition
                 .WithTracing(tracing => tracing.AddSource(MeasuredSearch.SOURCE).AddOtlpExporter())
                 .WithMetrics(metrics => metrics.AddMeter(MeasuredSearch.SOURCE).AddOtlpExporter());
         }
-        services.AddKeyedSingleton<IEmbeddingProvider, TrigramProvider>(TrigramProvider.MODEL);
+        services.AddKeyedSingleton<IEmbeddingProvider, TrigramProvider>(EmbeddingSettings.LOCAL_MODEL);
         const string REVIEW = "EnableReview";
         var review = configuration.GetValue<bool>(REVIEW);
         if (enabled || review)
@@ -81,17 +83,22 @@ internal static class Composition
             services.AddTeamReview();
         }
         services.AddSingleton<ITeamResolution, TeamResolver>();
+        const string HOSTED = "hosted";
         if (enabled)
         {
             services.AddEmbeddingTransport();
             services.AddKeyedSingleton<IEmbeddingProvider, OpenAiProvider>(CachedEmbeddings.RAW);
-            services.AddKeyedSingleton<IEmbeddingProvider, CachedEmbeddings>(SportsProvider.HOSTED);
+            services.AddKeyedSingleton<IEmbeddingProvider, CachedEmbeddings>(HOSTED);
         }
         else
         {
-            services.AddKeyedSingleton<IEmbeddingProvider, OfflineProvider>(SportsProvider.HOSTED);
+            services.AddKeyedSingleton<IEmbeddingProvider, OfflineProvider>(HOSTED);
         }
-        services.AddSingleton<IEmbeddingProvider, SportsProvider>();
+        services.AddSingleton<IEmbeddingProvider>(sp => new SportsProvider(
+            sp.GetRequiredKeyedService<IEmbeddingProvider>(EmbeddingSettings.LOCAL_MODEL),
+            sp.GetRequiredService<ICapturedEmbeddings>(),
+            sp.GetRequiredKeyedService<IEmbeddingProvider>(HOSTED)));
+        services.AddSingleton<ISeedSource, SeedSource>();
         services.AddSingleton<ICapturedEmbeddings, CapturedEmbeddings>();
         services.AddSingleton<ICatalogSeed, SportsSeed>();
         services.AddSingleton(Options.Create(new EmbeddingSettings(enabled)));

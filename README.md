@@ -435,7 +435,7 @@ the Playground with the following command. Live calls incur charges. The browser
 dotnet run --project src/Playground -- --urls http://127.0.0.1:5274 --EnableOpenAI=true
 ```
 
-The [provider router](src/Playground.Infrastructure/Embedding/SportsProvider.cs) checks the replay and
+The [provider router](src/Playground.Logic/Embedding/SportsProvider.cs) checks the replay and
 [per-host cache](src/Playground.Infrastructure/Embedding/CachedEmbeddings.cs) before calling OpenAI.
 The cache keeps up to 256 exact labels of at most 512 UTF-16 code units and their vectors,
 keyed by model and dimensions, until FIFO eviction or restart. Concurrent requests share work for each
