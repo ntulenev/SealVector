@@ -1,3 +1,4 @@
+; 2.4.0 tracks the seed source, catalog initialization and embedding router in SV009 and SV017.
 ; 2.3.0 tracks the infrastructure implementation of ISportsStore in SV009 and SV017.
 ; 2.2.0 applies SV014 and SV020 to Playground.Logic and tracks the runner and review policy in SV009 and SV017.
 ; 2.1.0 extends SV018 to Playground.Models and Playground.Abstractions.

@@ -1,11 +1,10 @@
-using Microsoft.Extensions.DependencyInjection;
-
 using Playground.Abstractions.Fixtures;
+using Playground.Models.Embedding;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Models.Embeddings;
 
-namespace Playground.Infrastructure.Embedding;
+namespace Playground.Logic.Embedding;
 
 /// <summary>
 /// Routes local inputs and requests only labels missing from the selected replay.
@@ -24,8 +23,8 @@ internal sealed class SportsProvider : IEmbeddingProvider
     /// <param name="hosted">
     /// Live provider or explicit offline refusal.
     /// </param>
-    public SportsProvider([FromKeyedServices(TrigramProvider.MODEL)] IEmbeddingProvider local,
-        ICapturedEmbeddings fixtures, [FromKeyedServices(HOSTED)] IEmbeddingProvider hosted)
+    public SportsProvider(IEmbeddingProvider local,
+        ICapturedEmbeddings fixtures, IEmbeddingProvider hosted)
     {
         ArgumentNullException.ThrowIfNull(local);
         ArgumentNullException.ThrowIfNull(fixtures);
@@ -46,7 +45,7 @@ internal sealed class SportsProvider : IEmbeddingProvider
         {
             throw new ArgumentException("Enter non-empty labels.");
         }
-        if (space.Model == TrigramProvider.MODEL)
+        if (space.Model == EmbeddingSettings.LOCAL_MODEL)
         {
             return await _local.GenerateBatchAsync(space, texts, token);
         }
@@ -78,10 +77,6 @@ internal sealed class SportsProvider : IEmbeddingProvider
         return batch with { Vectors = result };
     }
 
-    /// <summary>
-    /// Identifies the remote fallback for labels missing from the replay.
-    /// </summary>
-    internal const string HOSTED = "hosted";
     private readonly IEmbeddingProvider _local;
     private readonly ICapturedEmbeddings _fixtures;
     private readonly IEmbeddingProvider _hosted;

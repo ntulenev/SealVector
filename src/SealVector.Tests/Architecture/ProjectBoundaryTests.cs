@@ -162,7 +162,7 @@ public sealed class ProjectBoundaryTests
         [ADAPTERS] = ([DEMO_MODELS, DEMO_PORTS, MODELS, PORTS, EMBEDDINGS, CONTRACTS],
             ["Microsoft.Extensions.Options", "System.IO.Abstractions"]),
         [RESOLUTION] = ([MODELS, PORTS, EMBEDDINGS, CONTRACTS], ["Microsoft.Extensions.AI.OpenAI"]),
-        ["Playground"] = ([DEMO_MODELS, DEMO_PORTS, CORE, MODELS, PORTS, LOGIC, ADAPTERS, ROUTES,
+        ["Playground"] = ([DEMO_LOGIC, DEMO_MODELS, DEMO_PORTS, CORE, MODELS, PORTS, LOGIC, ADAPTERS, ROUTES,
             EMBEDDINGS, RESOLUTION, CONTRACTS],
             ["OpenTelemetry.Extensions.Hosting", "OpenTelemetry.Exporter.OpenTelemetryProtocol"]),
         ["Playground.Sports"] = ([DEMO_LOGIC, ADAPTERS, DEMO_MODELS, DEMO_PORTS, MODELS, PORTS,

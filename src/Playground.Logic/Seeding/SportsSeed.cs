@@ -1,10 +1,9 @@
 using Playground.Abstractions.Fixtures;
-using Playground.Infrastructure.Storage;
 
 using SealVector.Abstractions.Collections;
 using SealVector.Models.Collections;
 
-namespace Playground.Infrastructure.Fixtures;
+namespace Playground.Logic.Seeding;
 
 /// <summary>
 /// Pairs the sports corpus with captured vectors during catalog creation.
@@ -17,19 +16,22 @@ internal sealed class SportsSeed : ICatalogSeed
     /// <param name="fixtures">
     /// Read-only embeddings.
     /// </param>
-    public SportsSeed(ICapturedEmbeddings fixtures)
+    /// <param name="source">
+    /// Validated seed documents for each sports collection.
+    /// </param>
+    public SportsSeed(ICapturedEmbeddings fixtures, ISeedSource source)
     {
         ArgumentNullException.ThrowIfNull(fixtures);
+        ArgumentNullException.ThrowIfNull(source);
         _fixtures = fixtures;
+        _source = source;
     }
 
     /// <inheritdoc/>
     public void Populate(IVectorCatalog catalog)
     {
-        const string CORPUS = "corpus.json";
         ArgumentNullException.ThrowIfNull(catalog);
-        using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, CORPUS));
-        var sports = SportsData.Read(file);
+        var sports = _source.Read();
         var teams = sports.Teams.Select(ToRecord).ToArray();
         var championships = sports.Championships.Select(ToRecord).ToArray();
         var players = sports.Players.Select(ToRecord).ToArray();
@@ -44,8 +46,9 @@ internal sealed class SportsSeed : ICatalogSeed
         index.UpsertBatch(rows);
     }
 
-    private VectorRecord ToRecord(CorpusRow row) =>
-        new(CorpusRow.Check(row.Id), row.Text, _fixtures.Require(row.Text), row.Metadata);
+    private VectorRecord ToRecord(VectorInput row) =>
+        row.Materialize(_fixtures.Require(row.Text));
 
+    private readonly ISeedSource _source;
     private readonly ICapturedEmbeddings _fixtures;
 }

@@ -4,7 +4,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 using Playground;
-using Playground.Infrastructure.Embedding;
+using Playground.Models.Embedding;
 
 using SealVector.Client;
 using SealVector.Models.Analysis;
@@ -25,7 +25,7 @@ public sealed class AnalysisRouteTests
         await using var application = new WebApplicationFactory<PlaygroundHost>();
         using var http = application.CreateClient();
         var client = new VectorClient(http);
-        await client.CreateAsync("clubs", new(new(TrigramProvider.MODEL, 64), Index: strategy));
+        await client.CreateAsync("clubs", new(new(EmbeddingSettings.LOCAL_MODEL, 64), Index: strategy));
         var senior = new Dictionary<string, string> { ["age"] = "Senior" };
         Document[] records =
         [

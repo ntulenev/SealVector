@@ -5,7 +5,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 using Playground;
-using Playground.Infrastructure.Embedding;
+using Playground.Models.Embedding;
 
 using SealVector.Client;
 using SealVector.Models.Search;
@@ -49,7 +49,7 @@ public sealed class HybridSearchTests
         await using var application = new WebApplicationFactory<PlaygroundHost>();
         using var http = application.CreateClient();
         var client = new VectorClient(http);
-        await client.CreateAsync("events", new(new(TrigramProvider.MODEL, 64)));
+        await client.CreateAsync("events", new(new(EmbeddingSettings.LOCAL_MODEL, 64)));
         var json = await File.ReadAllTextAsync(Path.Join(AppContext.BaseDirectory, "events.json"));
         var fixtures = JsonSerializer.Deserialize<Document[]>(json, JsonSerializerOptions.Web)!;
         await client.UpsertAsync("events", fixtures);
@@ -76,7 +76,7 @@ public sealed class HybridSearchTests
         await using var application = new WebApplicationFactory<PlaygroundHost>();
         using var http = application.CreateClient();
         var client = new VectorClient(http);
-        await client.CreateAsync("clubs", new(new(TrigramProvider.MODEL, 64), Index: index));
+        await client.CreateAsync("clubs", new(new(EmbeddingSettings.LOCAL_MODEL, 64), Index: index));
         var senior = new Dictionary<string, string> { ["age"] = "Senior" };
         await client.UpsertAsync("clubs", [new("academy", "York"), new("senior", "York", senior)]);
         var york = (await client.GetAsync("clubs", "senior")).Vector!;
