@@ -5,7 +5,6 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 
 using Playground.Models.Matching;
-using Playground.Logic.Matching;
 
 using SealVector.Models.Collections;
 using SealVector.Models.Search;
@@ -101,12 +100,26 @@ public sealed class ReviewTests
     }
 
     [Fact]
+    public void SampleRequiresAnAlignedRosterAndFreezesProviderOutput()
+    {
+        Example[] queries = [new(new("United", _squad), null)];
+        VectorRecord[] clubs = [new("mun", "Manchester United", [1, 0], _squad.Attributes())];
+        float[] vector = [1, 0];
+        var sample = new ExperimentSample(queries, clubs, [vector]);
+        vector[0] = 0;
+        Assert.Equal(1, sample.Queries[0][0]);
+        Assert.Throws<ArgumentException>(() => new ExperimentSample(queries, [], [vector]));
+        Assert.Throws<ArgumentException>(() => new ExperimentSample([], clubs, []));
+        Assert.Throws<ArgumentException>(() => new ExperimentSample(queries, clubs, []));
+    }
+
+    [Fact]
     public void AmbiguousFirstLabelShowsCandidatesWithoutConfirmingAnAlias()
     {
         Example[] queries = [new(new("United", _squad), null)];
         VectorRecord[] clubs = [new("mun", "Manchester United", [1, 0], _squad.Attributes())];
         using var output = new StringWriter();
-        Evaluation.ShowRankings(queries, clubs, [[1, 0]], true, ReportFactory.Create(output));
+        ReportFactory.EvaluationFor(output).ShowRankings(new(queries, clubs, [[1, 0]]), true);
         Assert.Contains("Manchester United", output.ToString());
         Assert.Contains("review", output.ToString());
         Assert.DoesNotContain("confirmed alias", output.ToString());
@@ -126,8 +139,8 @@ public sealed class ReviewTests
         ];
         VectorRecord[] clubs = [new("mun", "Manchester United", [1, 0], _squad.Attributes())];
         using var report = new StringWriter();
-        await ReviewReport.RunAsync(reviewer, cases, clubs, [[1, 0], [1, 0], [1, 0]],
-            ReportFactory.Create(report), default);
+        var sample = new ExperimentSample(cases, clubs, [[1, 0], [1, 0], [1, 0]]);
+        await ReportFactory.ReviewFor(reviewer, report).RunAsync(sample, false, default);
         Assert.DoesNotContain("Man Utd", report.ToString());
         Assert.Contains("Manchester Red -> mun", report.ToString());
         Assert.Contains("Harbor -> defer", report.ToString());
@@ -140,22 +153,21 @@ public sealed class ReviewTests
     [InlineData(false, "club-0")]
     public async Task ReviewShortlistFollowsTheChosenRankingModeAsync(bool hybrid, string first)
     {
-        var clubs = Enumerable.Range(0, Evaluation.K)
+        var clubs = Enumerable.Range(0, ReviewDecision.SHORTLIST)
             .Select(i => new VectorRecord($"club-{i}", $"Town {i}", [1, 0], _squad.Attributes()))
             .Append(new VectorRecord("york", "York City", [1, 1], _squad.Attributes())).ToArray();
         await using var container = Build(messages =>
         {
             using var document = JsonDocument.Parse(messages.Single(m => m.Role == ChatRole.User).Text);
             var candidates = document.RootElement.GetProperty("candidates");
-            Assert.Equal(Evaluation.K, candidates.GetArrayLength());
+            Assert.Equal(ReviewDecision.SHORTLIST, candidates.GetArrayLength());
             Assert.Equal(first, candidates[0].GetProperty("Id").GetString());
             return hybrid ? "club-4" : "york";
         });
         var reviewer = container.GetRequiredService<ITeamReviewPolicy>();
         Example[] queries = [new(new("York Cty", _squad), new("york"))];
         using var report = new StringWriter();
-        await ReviewReport.RunAsync(reviewer, queries, clubs, [[1, 0]],
-            ReportFactory.Create(report), default, hybrid);
+        await ReportFactory.ReviewFor(reviewer, report).RunAsync(new(queries, clubs, [[1, 0]]), hybrid, default);
         Assert.Contains("York Cty -> defer", report.ToString());
     }
 

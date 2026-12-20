@@ -3,8 +3,8 @@ using System.IO.Compression;
 using System.Text.Json;
 
 using Playground.Abstractions.Experiments;
-using Playground.Models.Experiments;
 using Playground.Infrastructure.Storage;
+using Playground.Models.Experiments;
 
 using SealVector.Models.Embeddings;
 
@@ -49,6 +49,24 @@ public sealed class ReplayStorageTests
         Assert.Equal("United", Assert.Single(await store.LoadTranslationsAsync(default)));
         _files.File.WriteAllText(Path.Combine(Root, "corpus.json"), "null");
         await Assert.ThrowsAsync<InvalidDataException>(() => store.LoadCorpusAsync(default));
+    }
+
+    [Fact]
+    public async Task CorpusReaderResolvesAPlayerAndKeepsTheAnswerKeyOutOfEmbeddingLabelsAsync()
+    {
+        var store = Create();
+        _files.File.WriteAllText(Path.Combine(Root, "corpus.json"), """
+            {
+              "teams": [{"id":"lee","text":"Leeds United","metadata":{
+                "sport":"Football","country":"England","gender":"Men","age":"Senior"}}],
+              "championships": [],
+              "players": [{"id":"p1","text":"Sam","metadata":{"team":"Leeds United","position":"Forward"}}],
+              "queries": [{"text":"Leeds Utd","expected":"lee","metadata":{}}]
+            }
+            """);
+
+        var corpus = await store.LoadCorpusAsync(default);
+        Assert.Equal(["Leeds United", "Sam", "Leeds Utd"], corpus.Labels());
     }
 
     [Fact]

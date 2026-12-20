@@ -58,6 +58,7 @@ public sealed class ProjectBoundaryTests
                 Assert.Contains(file.Directory.EnumerateFiles("*.cs"),
                     source => source.Name.EndsWith("Tests.cs"));
             }
+            Assert.Distinct(project.Descendants("ProjectReference").Select(Include));
             foreach (var item in project.Descendants("ProjectReference"))
             {
                 var path = Path.GetFullPath(Include(item), file.DirectoryName!);
@@ -92,6 +93,21 @@ public sealed class ProjectBoundaryTests
             {
                 Assert.Contains(target, boundary.Projects);
             }
+        }
+    }
+
+    [Fact]
+    public void PlaygroundWorkflowsOnlyInjectInterfaces()
+    {
+        var services = Assembly.Load(DEMO_LOGIC).GetTypes()
+            .Where(type => type.IsClass && !type.IsAbstract && type.GetInterfaces().Length > 0)
+            .Where(type => !type.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute)));
+        Assert.NotEmpty(services);
+        foreach (var service in services)
+        {
+            var constructor = Assert.Single(service.GetConstructors());
+            Assert.All(constructor.GetParameters(), parameter => Assert.True(parameter.ParameterType.IsInterface,
+                $"{service.Name} takes concrete dependency {parameter.ParameterType}"));
         }
     }
 

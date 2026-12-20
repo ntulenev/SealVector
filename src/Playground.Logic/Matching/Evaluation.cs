@@ -8,73 +8,63 @@ using SealVector.Models.Collections;
 using SealVector.Models.Embeddings;
 using SealVector.Models.Search;
 using SealVector.Resolution.Contracts.Matching;
-using SealVector.Resolution.Contracts.Roster;
 
 namespace Playground.Logic.Matching;
 
 /// <summary>
 /// Scores ranking independently of automatic identity decisions.
 /// </summary>
-internal static class Evaluation
+internal sealed class Evaluation : IExperimentEvaluation
 {
     /// <summary>
-    /// Prints identity matching results for players and championships in the corpus.
+    /// Uses the report destination selected by the host.
     /// </summary>
-    /// <param name="corpus">
-    /// Validated teams, competitions, players and example queries.
-    /// </param>
     /// <param name="report">
-    /// Presentation destination for the computed results.
+    /// Receives the measurements for this experiment.
     /// </param>
-    internal static void ShowIdentities(Corpus corpus, IExperimentReport report)
+    public Evaluation(IExperimentReport report)
     {
+        ArgumentNullException.ThrowIfNull(report);
+        _report = report;
+    }
+
+    /// <inheritdoc/>
+    public void ShowIdentities(Corpus corpus)
+    {
+        ArgumentNullException.ThrowIfNull(corpus);
         var players = corpus.Players.Count(p =>
             IdentityRules.ConfirmPlayer(p.Text, p.Team, p.Position, corpus.Players) == p.Id);
         var competitions = corpus.Championships.Count(c =>
             IdentityRules.ConfirmChampionship(c.Text, c.Sport, c.Format, corpus.Championships) == c.Id);
-        report.Roster(players, corpus.Players.Length, competitions, corpus.Championships.Length);
+        _report.Roster(players, corpus.Players.Length, competitions, corpus.Championships.Length);
     }
 
-    /// <summary>
-    /// Prints candidate ranks and squad conflicts for each labeled query.
-    /// </summary>
-    /// <param name="cases">
-    /// Feed labels paired with expected matches or abstentions.
-    /// </param>
-    /// <param name="teams">
-    /// Team records in embedding order.
-    /// </param>
-    /// <param name="queries">
-    /// Query vectors aligned with the evaluation cases.
-    /// </param>
-    /// <param name="hybrid">
-    /// Whether to combine text and vector scores.
-    /// </param>
-    /// <param name="report">
-    /// Presentation destination for the computed results.
-    /// </param>
-    internal static void ShowRankings(IReadOnlyList<Example> cases, IReadOnlyList<VectorRecord> teams,
-        float[][] queries, bool hybrid, IExperimentReport report)
+    /// <inheritdoc/>
+    public void ShowRankings(ExperimentSample sample, bool hybrid)
     {
-        for (var i = 0; i < cases.Count; i++)
+        ArgumentNullException.ThrowIfNull(sample);
+        var cases = sample.Cases;
+        var teams = sample.Teams;
+        var queries = sample.Queries;
+        for (var i = 0; i < cases.Length; i++)
         {
             var query = cases[i];
-            var hits = FlatIndex.Search(teams, queries[i], hybrid ? teams.Count : K);
+            var hits = FlatIndex.Search(teams, queries[i].AsSpan(), hybrid ? teams.Length : K);
             if (hybrid)
             {
                 hits = HybridRanking.Rank(query.Text, hits.Where(h => IdentityRules.Compatible(query.Source, h)),
                     DistanceMetric.Cosine, K);
                 if (hits.Length == 0)
                 {
-                    report.Deferred(query.Source);
+                    _report.Deferred(query.Source);
                     continue;
                 }
             }
             var rank = Array.FindIndex(hits, h => h.Id == query.Expected?.Value) + 1;
-            report.Rank(query, rank, hits[0]);
+            _report.Rank(query, rank, hits[0]);
             if (i == 0)
             {
-                ShowCandidates(query.Source, hits, report);
+                ShowCandidates(query.Source, hits, _report);
             }
         }
     }
@@ -90,43 +80,31 @@ internal static class Evaluation
         }
     }
 
-    /// <summary>
-    /// Compares metric rankings, reranking and deterministic decisions for one vector space.
-    /// </summary>
-    /// <param name="cases">
-    /// Feed labels paired with expected matches or abstentions.
-    /// </param>
-    /// <param name="teams">
-    /// Team records in embedding order.
-    /// </param>
-    /// <param name="queries">
-    /// Query vectors aligned with the evaluation cases.
-    /// </param>
-    /// <param name="space">
-    /// Model and vector width used by the experiment.
-    /// </param>
-    /// <param name="report">
-    /// Presentation destination for the computed results.
-    /// </param>
-    internal static void Report(IReadOnlyList<Example> cases, VectorRecord[] teams, float[][] queries,
-        VectorSpace space, IExperimentReport report)
+    /// <inheritdoc/>
+    public void Report(ExperimentSample sample, VectorSpace space)
     {
-        var cosine = queries.Select(q => FlatIndex.Search(teams, q, teams.Length)).ToArray();
-        var dot = queries.Select(q => FlatIndex.Search(teams, q, teams.Length, DistanceMetric.DotProduct)).ToArray();
+        ArgumentNullException.ThrowIfNull(space);
+        ArgumentNullException.ThrowIfNull(sample);
+        var cases = sample.Cases;
+        var teams = sample.Teams;
+        var queries = sample.Queries;
+        var cosine = queries.Select(q => FlatIndex.Search(teams, q.AsSpan(), teams.Length)).ToArray();
+        var dot = queries.Select(q => FlatIndex.Search(teams, q.AsSpan(), teams.Length,
+            DistanceMetric.DotProduct)).ToArray();
         var changed = cosine.Zip(dot).Count(p => !p.First.Take(K).Select(x => x.Id)
             .SequenceEqual(p.Second.Take(K).Select(x => x.Id)));
         var delta = cosine.Zip(dot).Max(pair => pair.First.Max(h =>
             Math.Abs(h.Score - pair.Second.Single(d => d.Id == h.Id).Score)));
-        report.Difference(delta, changed);
-        Ranks("Embeddings", cases, cosine, report);
-        Ranks("Levenshtein", cases, Rerank(cases, cosine, false), report);
-        Ranks("Hybrid", cases, Rerank(cases, cosine, true), report);
+        _report.Difference(delta, changed);
+        _report.Ranks("Embeddings", new RankingTotals(cases, cosine));
+        _report.Ranks("Levenshtein", new RankingTotals(cases, Rerank(cases, cosine, false)));
+        _report.Ranks("Hybrid", new RankingTotals(cases, Rerank(cases, cosine, true)));
         var reranked = cases.Zip(cosine).Select(pair =>
             HybridRanking.Rank(pair.First.Text, pair.Second, DistanceMetric.Cosine, K)).ToArray();
-        Ranks("Hybrid (normalized)", cases, reranked, report);
+        _report.Ranks("Hybrid (normalized)", new RankingTotals(cases, reranked));
         var decisions = cases.Zip(cosine)
             .Select(pair => IdentityRules.Confirm(pair.First.Source, pair.Second)).ToArray();
-        Decisions("Rules", cases, decisions, report);
+        _report.Decisions("Rules", new DecisionTotals(cases, decisions));
         foreach (var metric in new[] { DistanceMetric.Cosine, DistanceMetric.DotProduct })
         {
             var index = new VectorIndex(new CollectionSpec(space, metric));
@@ -137,54 +115,12 @@ internal static class Evaluation
             for (var i = 0; i < times.Length; i++)
             {
                 var start = Stopwatch.GetTimestamp();
-                _ = index.SearchVector(queries[i % queries.Length], K);
+                _ = index.SearchVector(queries[i % queries.Length].AsSpan(), K);
                 times[i] = Stopwatch.GetElapsedTime(start).TotalMicroseconds;
             }
             Array.Sort(times);
-            report.Latency(metric, times[(int)(TAIL * times.Length)]);
+            _report.Latency(metric, times[(int)(TAIL * times.Length)]);
         }
-    }
-
-    /// <summary>
-    /// Writes accepted, deferred and incorrect match counts for a decision strategy.
-    /// </summary>
-    /// <param name="name">
-    /// Name of the strategy shown in the report.
-    /// </param>
-    /// <param name="cases">
-    /// Feed labels paired with expected matches or abstentions.
-    /// </param>
-    /// <param name="predicted">
-    /// Selected team keys or abstentions in case order.
-    /// </param>
-    /// <param name="report">
-    /// Destination for the evaluation results.
-    /// </param>
-    internal static void Decisions(string name, IReadOnlyList<Example> cases, IReadOnlyList<TeamId?> predicted,
-        IExperimentReport report)
-    {
-        report.Decisions(name, new DecisionTotals(cases, predicted));
-    }
-
-    /// <summary>
-    /// Reports first-place and shortlist accuracy together with missed team labels.
-    /// </summary>
-    /// <param name="name">
-    /// Name of the strategy shown in the report.
-    /// </param>
-    /// <param name="cases">
-    /// Feed labels paired with expected matches or abstentions.
-    /// </param>
-    /// <param name="rankings">
-    /// Ordered search results for each case.
-    /// </param>
-    /// <param name="report">
-    /// Presentation destination for the computed results.
-    /// </param>
-    internal static void Ranks(string name, IReadOnlyList<Example> cases, Hit[][] rankings,
-        IExperimentReport report)
-    {
-        report.Ranks(name, new RankingTotals(cases, rankings));
     }
 
     private static Hit[][] Rerank(IReadOnlyList<Example> cases, Hit[][] rankings, bool hybrid) =>
@@ -195,5 +131,6 @@ internal static class Evaluation
     /// <summary>
     /// Sets the evaluation cutoff to the same candidate count used for review.
     /// </summary>
-    internal const int K = ReviewDecision.SHORTLIST;
+    private const int K = ReviewDecision.SHORTLIST;
+    private readonly IExperimentReport _report;
 }

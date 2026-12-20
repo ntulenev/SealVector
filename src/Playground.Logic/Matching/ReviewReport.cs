@@ -3,7 +3,6 @@ using System.Diagnostics;
 using Playground.Abstractions.Experiments;
 using Playground.Models.Matching;
 
-using SealVector.Models.Collections;
 using SealVector.Models.Search;
 using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;
@@ -13,57 +12,56 @@ namespace Playground.Logic.Matching;
 /// <summary>
 /// Reports accepted and deferred team links and the cost of the experiment.
 /// </summary>
-internal static class ReviewReport
+internal sealed class ReviewReport : IReviewEvaluation
 {
     /// <summary>
-    /// Evaluates review decisions and reports elapsed time and token consumption.
+    /// Uses the report destination selected by the host.
     /// </summary>
     /// <param name="reviewer">
-    /// Reviewer for cases left unresolved by the deterministic rules.
-    /// </param>
-    /// <param name="cases">
-    /// Feed labels paired with expected matches or abstentions.
-    /// </param>
-    /// <param name="teams">
-    /// Team records in embedding order.
-    /// </param>
-    /// <param name="queries">
-    /// Query vectors aligned with the evaluation cases.
+    /// Policy that limits review to eligible candidates.
     /// </param>
     /// <param name="report">
-    /// Destination for the evaluation results.
+    /// Receives the measurements for this experiment.
     /// </param>
-    /// <param name="token">
-    /// Cancellation token for the operation.
-    /// </param>
-    /// <param name="hybrid">
-    /// Whether to combine text and vector scores.
-    /// </param>
-    internal static async Task RunAsync(ITeamReviewPolicy reviewer, IReadOnlyList<Example> cases,
-        IReadOnlyList<VectorRecord> teams,
-        float[][] queries, IExperimentReport report, CancellationToken token, bool hybrid = false)
+    public ReviewReport(ITeamReviewPolicy reviewer, IExperimentReport report)
     {
+        ArgumentNullException.ThrowIfNull(reviewer);
+        ArgumentNullException.ThrowIfNull(report);
+        _reviewer = reviewer;
+        _report = report;
+    }
+
+    /// <inheritdoc/>
+    public async Task RunAsync(ExperimentSample sample, bool hybrid, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(sample);
+        var cases = sample.Cases;
+        var teams = sample.Teams;
+        var queries = sample.Queries;
         var decisions = new TeamId?[queries.Length];
         var usage = new ReviewUsage();
         var timer = Stopwatch.StartNew();
-        for (var i = 0; i < cases.Count; i++)
+        for (var i = 0; i < cases.Length; i++)
         {
             token.ThrowIfCancellationRequested();
             var source = cases[i].Source;
-            var ranked = FlatIndex.Search(teams, queries[i], teams.Count);
+            var ranked = FlatIndex.Search(teams, queries[i].AsSpan(), teams.Length);
             if (hybrid)
             {
-                ranked = HybridRanking.Rank(source.Text, ranked, DistanceMetric.Cosine, teams.Count, token);
+                ranked = HybridRanking.Rank(source.Text, ranked, DistanceMetric.Cosine, teams.Length, token);
             }
-            var decision = await reviewer.DecideAsync(source, ranked, token);
+            var decision = await _reviewer.DecideAsync(source, ranked, token);
             decisions[i] = decision.Team;
             if (decision.Requested)
             {
                 usage = usage.Add(decision.Usage);
-                report.Review(source, decision.Team);
+                _report.Review(source, decision.Team);
             }
         }
-        report.Usage(usage, timer.Elapsed);
-        Evaluation.Decisions("Rules with review", cases, decisions, report);
+        _report.Usage(usage, timer.Elapsed);
+        _report.Decisions("Rules with review", new DecisionTotals(cases, decisions));
     }
+
+    private readonly ITeamReviewPolicy _reviewer;
+    private readonly IExperimentReport _report;
 }

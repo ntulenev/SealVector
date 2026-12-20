@@ -185,6 +185,32 @@ The web host and sports CLI share the vector engine. The two shared Playground p
 only the library's domain values and shared sports contracts. [Playground.Abstractions](../src/Playground.Abstractions)
 defines the interfaces used to connect the hosts to those values.
 
+```mermaid
+flowchart LR
+    Web[Playground web host] --> Seed[ICatalogSeed]
+    Web --> Router[IEmbeddingProvider]
+    Seed --> Source[ISeedSource]
+    Seed --> Replay[ICapturedEmbeddings]
+    Router --> Replay
+    Router --> Local[Local trigrams]
+    Router --> Hosted[Cached live provider or offline refusal]
+    CLI[Playground.Sports] --> Runner[IExperimentRunner]
+    Runner --> Store[ISportsStore]
+    Runner --> Evaluation[IExperimentEvaluation]
+    Runner --> Study[IExperimentStudy]
+    Runner --> Review[IReviewEvaluation]
+    Review --> Policy[ITeamReviewPolicy]
+    Evaluation --> Output[IExperimentReport]
+    Study --> Output
+    Review --> Output
+```
+
+The arrows show runtime calls through interfaces. The application project references only models,
+contracts and the options package. Both hosts choose the implementations during composition.
+[Composition tests](../src/SealVector.Tests/Architecture/CompositionTests.cs) check the owning assembly,
+registration by interface, optional providers and per-host lifetimes. The build rejects direct adapter
+dependencies in Logic even if they appear only in a parameter or a nested generic argument.
+
 * The web host registers `ICatalogSeed` in Logic. It reads immutable inputs through `ISeedSource`
   and resolves all three collections through `ICapturedEmbeddings` before writing any records.
   Required seed labels must have vectors. An optional lookup allows new search labels to use a live provider.
@@ -192,7 +218,10 @@ defines the interfaces used to connect the hosts to those values.
   [Playground.Logic](../src/Playground.Logic) runs studies and evaluations without referencing either host,
   the storage implementation or the OpenAI adapter. Both hosts share the same `ITeamReviewPolicy` for
   confirming candidates and validating optional AI suggestions.
-  The runner reads through `ISportsStore` and passes evaluation results to `IExperimentReport`.
+  The runner loads batches through `ISportsStore`. An immutable `ExperimentSample` pairs each labeled
+  example with a snapshot of its query vector and the candidate teams. The runner delegates ranking
+  to `IExperimentEvaluation`, index and translation comparisons to `IExperimentStudy` and optional review
+  to `IReviewEvaluation`. Each service sends results through `IExperimentReport`.
   The storage adapter owns file formats. The report adapter owns console formatting.
 * Team, player and championship identities belong to `SealVector.Resolution.Contracts`.
   This lets the demo verify references without depending on the matching implementation.
@@ -375,7 +404,7 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 | SV017 | Construct registered services in composition or factories, including the sports replay store in tests |
 | SV018 | Isolate I/O and binary codecs and reject JSON serialization attributes in domain assemblies, including Playground.Models and Playground.Abstractions |
 | SV019 | Name application diagnostic codes |
-| SV020 | Isolate infrastructure, DI, storage records, console output and provider options from workflows including all of Playground.Logic |
+| SV020 | Isolate infrastructure, DI, storage records, console output and provider options from workflows, including signatures and generic arguments in Playground.Logic |
 | SV021 | Cancel a supported asynchronous text read directly |
 | SV022 | Restrict routes to approved application ports and keep index and ranking implementations out |
 | SV023 | Use wire payloads in the HTTP SDK's generic JSON calls |

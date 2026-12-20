@@ -4,7 +4,6 @@ using SealVector.Models.Search;
 using SealVector.Resolution.Contracts.Competitions;
 using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;
-using SealVector.Resolution.Matching;
 
 namespace SealVector.Tests.Sports;
 

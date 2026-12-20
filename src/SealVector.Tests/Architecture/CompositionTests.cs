@@ -11,6 +11,7 @@ using Playground.Sports;
 using SealVector.Abstractions.Collections;
 using SealVector.Abstractions.Embeddings;
 using SealVector.Embeddings.Protocol;
+using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Matching;
 
 namespace SealVector.Tests.Architecture;
@@ -51,6 +52,12 @@ public sealed class CompositionTests
             Assert.Equal(embeddings, services.GetServices<IEmbeddingDecoder>().Any());
             Assert.Equal(chat, services.GetServices<IChatClient>().Any());
             Assert.Equal(chat, services.GetServices<ITeamReviewer>().Any());
+            Assert.Equal(chat, services.GetServices<ITeamReviewPolicy>().Any());
+            Assert.Equal(chat, services.GetServices<IReviewEvaluation>().Any());
+            AssertOwner<IExperimentEvaluation>(services, LOGIC);
+            AssertOwner<IExperimentStudy>(services, LOGIC);
+            AssertOwner<IExperimentRunner>(services, LOGIC);
+            AssertOwner<ISportsStore>(services, INFRASTRUCTURE);
             Assert.Same(services.GetRequiredService<ISportsStore>(), services.GetRequiredService<ISportsStore>());
             Assert.NotSame(services.GetRequiredService<IExperimentRunner>(),
                 services.GetRequiredService<IExperimentRunner>());
@@ -79,6 +86,10 @@ public sealed class CompositionTests
         await using var first = OfflineWebHost();
         await using var second = OfflineWebHost();
         using var scope = first.Services.CreateScope();
+        AssertOwner<IEmbeddingProvider>(first.Services, LOGIC);
+        AssertOwner<ICatalogSeed>(first.Services, LOGIC);
+        AssertOwner<ISeedSource>(first.Services, INFRASTRUCTURE);
+        AssertOwner<ICapturedEmbeddings>(first.Services, INFRASTRUCTURE);
         var catalog = first.Services.GetRequiredService<IVectorCatalog>();
         Assert.Same(catalog, scope.ServiceProvider.GetRequiredService<IIndexLookup>());
         Assert.NotSame(catalog, second.Services.GetRequiredService<IVectorCatalog>());
@@ -107,4 +118,14 @@ public sealed class CompositionTests
         global::Playground.Hosting.Composition.Register(builder);
         return builder.Build();
     }
+
+    private static void AssertOwner<T>(IServiceProvider services, string assembly) where T : class
+    {
+        var instance = Assert.Single(services.GetServices<T>());
+        Assert.Equal(assembly, instance.GetType().Assembly.GetName().Name);
+        Assert.Null(services.GetService(instance.GetType()));
+    }
+
+    private const string LOGIC = "Playground.Logic";
+    private const string INFRASTRUCTURE = "Playground.Infrastructure";
 }

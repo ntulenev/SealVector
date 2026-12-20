@@ -4,6 +4,20 @@ namespace SealVector.Rules.Tests;
 public sealed class BoundaryRuleTests
 {
     [Theory]
+    [InlineData("IReadOnlyList<FileInfo>", true)]
+    [InlineData("IServiceProvider", true)]
+    [InlineData("HttpClient", true)]
+    [InlineData("SealVector.Embeddings.OpenAiOptions", true)]
+    [InlineData("SealVector.Logic.Search.SearchService", true)]
+    [InlineData("SealVector.Transport.Wire.Document", true)]
+    [InlineData("SealVector.Abstractions.Search.ISearchService", false)]
+    [InlineData("SealVector.Models.Collections.RecordId", false)]
+    [InlineData("MemoryStream", false)]
+    public Task LogicCannotHideAdaptersInSignaturesAsync(string type, bool forbidden) =>
+        AnalyzerTests.CheckAsync("SV020", forbidden, $"class Club {{ void Load({type} data) {{ }} }}",
+            "Playground.Logic", "Seeding");
+
+    [Theory]
     [InlineData("Playground.Models")]
     [InlineData("Playground.Abstractions")]
     public async Task PlaygroundDomainCannotReadItsOwnFilesAsync(string project)

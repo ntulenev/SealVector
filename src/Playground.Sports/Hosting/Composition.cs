@@ -4,10 +4,11 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 using Playground.Abstractions.Experiments;
-using Playground.Models.Experiments;
-using Playground.Logic.Experiments;
-using Playground.Sports.Reporting;
 using Playground.Infrastructure.Storage;
+using Playground.Logic.Experiments;
+using Playground.Logic.Matching;
+using Playground.Models.Experiments;
+using Playground.Sports.Reporting;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Embeddings;
@@ -59,6 +60,8 @@ internal static class Composition
                 new(OpenAiOptions.LARGE, COMPACT)]);
         services.AddSingleton(Options.Create(spaces));
         services.AddSingleton<IExperimentReport>(_ => new TextExperimentReport(Console.Out));
+        services.AddSingleton<IExperimentEvaluation, Evaluation>();
+        services.AddSingleton<IExperimentStudy, Study>();
         services.AddTransient<IExperimentRunner, ExperimentRunner>();
         if (plan.RequiresEmbeddings || plan.Review)
         {
@@ -72,6 +75,7 @@ internal static class Composition
         if (plan.Review)
         {
             services.AddTeamReview();
+            services.AddSingleton<IReviewEvaluation, ReviewReport>();
         }
     }
 }

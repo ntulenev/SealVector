@@ -344,14 +344,15 @@ directories alone. Deletion bypasses the recycle bin. The next build recreates t
 | [SealVector.Embeddings](src/SealVector.Embeddings) | HTTP transport and indexed OpenAI response validation |
 | [SealVector.Client](src/SealVector.Client) | Typed SDK for the HTTP API |
 | [SealVector.Transport](src/SealVector.Transport) | Wire records shared by the SDK and server |
-| [SealVector.Resolution.Contracts](src/SealVector.Resolution.Contracts) | Shared player, team and championship identities and resolution contracts |
-| [SealVector.Resolution](src/SealVector.Resolution) | Matching rules, conflict checks and optional chat review |
+| [SealVector.Resolution.Contracts](src/SealVector.Resolution.Contracts) | Shared identities, deterministic matching rules and resolution contracts |
+| [SealVector.Resolution](src/SealVector.Resolution) | Team resolution, shortlist validation and optional chat review |
 | [Playground.Models](src/Playground.Models) | Sports corpus, team translations, experiment settings and evaluation results |
 | [Playground.Abstractions](src/Playground.Abstractions) | Contracts for catalog seeding, captured vectors, sports storage, experiments and reporting |
+| [Playground.Logic](src/Playground.Logic) | Experiment orchestration, evaluation, studies, embedding selection and catalog initialization |
 | [Playground.Routing](src/Playground.Routing) | HTTP endpoints and request and response mappings |
-| [Playground.Infrastructure](src/Playground.Infrastructure) | Seed data, captured embeddings and provider adapters |
+| [Playground.Infrastructure](src/Playground.Infrastructure) | Corpus and replay storage, captured embeddings and provider adapters |
 | [Playground](src/Playground) | Web host, DI composition, telemetry and browser modules |
-| [Playground.Sports](src/Playground.Sports) | Labeled corpus, replay, study and review evaluation |
+| [Playground.Sports](src/Playground.Sports) | CLI arguments, host composition, bundled sports data and console reporting |
 | [SealVector.Benchmarks](src/SealVector.Benchmarks) | BenchmarkDotNet scans and allocation diagnostics |
 | [SealVector.Rules](src/SealVector.Rules) | Shared Roslyn errors, adapted from SimpleAgent |
 | `<Project>.Tests` | Unit tests for each library, host, analyzer and benchmark project |
@@ -505,7 +506,7 @@ encapsulate the options validation, HTTP factory and decoder setup shown above.
 by the CLI flags. A replay-only run creates neither a live embedding provider nor a chat client.
 
 The Playground.Sports experiment adds a separate, optional identity check. A high score alone could link
-a youth squad to the senior side. [IdentityRules](src/SealVector.Resolution/Matching/IdentityRules.cs) checks
+a youth squad to the senior side. [IdentityRules](src/SealVector.Resolution.Contracts/Matching/IdentityRules.cs) checks
 sport, country, age and gender and looks for a unique exact name or confirmed alias.
 When `--review` is enabled and a case is unresolved, [Review](src/SealVector.Resolution/Matching/Review.cs)
 passes the first five compatible candidates to

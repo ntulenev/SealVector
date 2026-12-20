@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Playground.Abstractions.Experiments;
 using Playground.Models.Experiments;
 using Playground.Sports;
-using Playground.Logic.Matching;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Embeddings;
@@ -61,7 +60,7 @@ public sealed class ExperimentIntegrationTests : IDisposable
         var translations = corpus.Teams.Select(team => $"Private label {team.Id.Value}").ToArray();
         await File.WriteAllTextAsync(Translations, JsonSerializer.Serialize(translations));
         await container.GetRequiredService<IExperimentRunner>().RunAsync(plan, default);
-        var context = Study.ContextLabels(corpus);
+        var context = corpus.ContextLabels();
         Assert.Equal(context.Concat(translations), provider.Inputs);
         var space = new VectorSpace(OpenAiOptions.SMALL, 256);
         Assert.Equal(space, provider.Last);

@@ -1,9 +1,8 @@
-using Playground.Logic.Matching;
 using Playground.Models.Roster;
 
 using SealVector.Resolution.Contracts.Roster;
 
-namespace Playground.Logic.Tests;
+namespace Playground.Models.Tests;
 
 [Trait("Category", "Unit")]
 public sealed class StudyTests
@@ -20,6 +19,6 @@ public sealed class StudyTests
             "Manchester United | Senior | England | Men | Football",
             "Man Utd | England | Men | Football",
             "City | Senior | England | Men | Football"
-        ], Study.ContextLabels(corpus));
+        ], corpus.ContextLabels());
     }
 }

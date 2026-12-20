@@ -1,12 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
 
 using Playground.Abstractions.Experiments;
+using Playground.Infrastructure.Storage;
 using Playground.Sports.Hosting;
 using Playground.Sports.Reporting;
-using Playground.Infrastructure.Storage;
 
 using SealVector.Abstractions.Embeddings;
-using SealVector.Resolution.Matching;
 
 namespace Playground.Sports.Tests;
 

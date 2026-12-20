@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 using Playground;
 using Playground.Abstractions.Fixtures;
-using Playground.Logic.Embedding;
 using Playground.Infrastructure.Fixtures;
+using Playground.Logic.Embedding;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Client;

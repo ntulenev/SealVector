@@ -158,6 +158,12 @@ internal static class RegistrationRules
             "Playground.Abstractions.Fixtures.ICatalogSeed");
         Include("Playground.Logic.Embedding.SportsProvider",
             "SealVector.Abstractions.Embeddings.IEmbeddingProvider");
+        Include("Playground.Logic.Matching.Evaluation",
+            "Playground.Abstractions.Experiments.IExperimentEvaluation");
+        Include("Playground.Logic.Matching.ReviewReport",
+            "Playground.Abstractions.Experiments.IReviewEvaluation");
+        Include("Playground.Logic.Matching.Study",
+            "Playground.Abstractions.Experiments.IExperimentStudy");
         Include("Playground.Logic.Experiments.ExperimentRunner",
             "Playground.Abstractions.Experiments.IExperimentRunner");
         Include("Playground.Infrastructure.Storage.SportsStore",

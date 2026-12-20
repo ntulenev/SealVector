@@ -6,9 +6,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 using Playground.Abstractions.Experiments;
 using Playground.Sports;
-using Playground.Logic.Matching;
 
 using SealVector.Abstractions.Embeddings;
+using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;
 using SealVector.Tests.Hosting;
 
@@ -54,7 +54,7 @@ public sealed class ReviewIntegrationTests
             var squad = Squad.From(prompt.GetProperty("Metadata").Deserialize<Dictionary<string, string>>()!);
             Assert.True(squad.Complete);
             var candidates = prompt.GetProperty("candidates");
-            Assert.InRange(candidates.GetArrayLength(), 1, Evaluation.K);
+            Assert.InRange(candidates.GetArrayLength(), 1, ReviewDecision.SHORTLIST);
             foreach (var candidate in candidates.EnumerateArray())
             {
                 var id = candidate.GetProperty("Id").GetString();
