@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using Playground.Abstractions.Fixtures;
 using Playground.Infrastructure.Fixtures;
+using Playground.Infrastructure.Storage;
 
 using SealVector.Abstractions.Collections;
 using SealVector.Collections;
@@ -26,6 +27,18 @@ public sealed class FixtureTests
         var seed = container.GetRequiredService<ICatalogSeed>();
         Assert.Throws<InvalidDataException>(() => seed.Populate(catalog));
         Assert.Empty(catalog.List());
+    }
+
+    [Fact]
+    public void SeedReadsCanonicalRowsWithoutRequiringExperimentLabelsOrSquadMetadata()
+    {
+        const string JSON = """
+            {"teams":[{"id":"mun","text":"Manchester United"}],"championships":[],"players":[]}
+            """;
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(JSON));
+        var team = Assert.Single(SportsData.Read(stream).Teams);
+        Assert.Equal("mun", team.Id);
+        Assert.Equal("Manchester United", team.Text);
     }
 
     [Theory]

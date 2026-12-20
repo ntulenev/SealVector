@@ -303,7 +303,7 @@ internal static class ReviewConsumer
     Test-Rule SealVector.Tests ($review.Replace('ReviewConsumer', 'ReviewFactory')) @()
     $store = @'
 using Playground.Abstractions.Experiments;
-using Playground.Sports.Storage;
+using Playground.Infrastructure.Storage;
 
 internal static class ReplayConsumer
 {
@@ -450,7 +450,7 @@ internal static class TeamSource
         'System.Text.Json.JsonSerializer.Serialize(path)')) @('SV018')
     Test-Rule Playground.Logic $read @('SV020') 'Matching'
     Test-Rule Playground.Models $read @('SV018') 'Roster'
-    Test-Rule Playground.Sports $read @() 'Storage'
+    Test-Rule Playground.Infrastructure $read @() 'Storage'
     Test-Rule SealVector.Resolution $read @('SV020') 'Matching'
     Test-Rule SealVector.Resolution $read @() 'Adapters'
     Test-Rule SealVector.Logic ($read.Replace('System.IO.File.ReadAllText(path)',

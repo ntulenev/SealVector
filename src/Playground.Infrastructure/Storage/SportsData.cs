@@ -1,9 +1,9 @@
 using System.Text.Json;
 
-namespace Playground.Infrastructure.Fixtures;
+namespace Playground.Infrastructure.Storage;
 
 /// <summary>
-/// Seed collections.
+/// Canonical collection rows shared by the web seed and experiment fixtures.
 /// </summary>
 /// <param name="Teams">
 /// Football and basketball clubs.
@@ -14,10 +14,10 @@ namespace Playground.Infrastructure.Fixtures;
 /// <param name="Players">
 /// Fictional players.
 /// </param>
-internal sealed record SportsData(
-    SeedRecord[] Teams,
-    SeedRecord[] Championships,
-    SeedRecord[] Players)
+internal record SportsData(
+    CorpusRow[] Teams,
+    CorpusRow[] Championships,
+    CorpusRow[] Players)
 {
     /// <summary>
     /// Reads the sports seed records from a corpus stream.
@@ -28,18 +28,27 @@ internal sealed record SportsData(
     internal static SportsData Read(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
-        var data = JsonSerializer.Deserialize<SportsData>(stream, JsonSerializerOptions.Web);
-        if (data?.Teams is null || data.Championships is null || data.Players is null)
+        var data = JsonSerializer.Deserialize<SportsData>(stream, JsonSerializerOptions.Web)
+            ?? throw new InvalidDataException("Empty sports dataset.");
+        data.ValidateCollections();
+        return data;
+    }
+
+    /// <summary>
+    /// Checks the sections and document keys required by both hosts.
+    /// </summary>
+    protected void ValidateCollections()
+    {
+        if (Teams is null || Championships is null || Players is null)
         {
             throw new InvalidDataException("Missing sports dataset sections.");
         }
-        foreach (var row in data.Teams.Concat(data.Championships).Concat(data.Players))
+        foreach (var row in Teams.Concat(Championships).Concat(Players))
         {
             if (row is null || string.IsNullOrWhiteSpace(row.Id) || string.IsNullOrWhiteSpace(row.Text))
             {
                 throw new InvalidDataException("Missing sports document identity or label.");
             }
         }
-        return data;
     }
 }

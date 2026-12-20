@@ -8,7 +8,7 @@ using Playground.Models.Roster;
 
 using SealVector.Models.Embeddings;
 
-namespace Playground.Sports.Storage;
+namespace Playground.Infrastructure.Storage;
 
 /// <summary>
 /// Handles both the original local JSON cache and the compressed release fixtures.

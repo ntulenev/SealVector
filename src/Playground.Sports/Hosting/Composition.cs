@@ -7,7 +7,7 @@ using Playground.Abstractions.Experiments;
 using Playground.Models.Experiments;
 using Playground.Logic.Experiments;
 using Playground.Sports.Reporting;
-using Playground.Sports.Storage;
+using Playground.Infrastructure.Storage;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Embeddings;

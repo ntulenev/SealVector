@@ -118,9 +118,9 @@ Namespaces follow the project name and relative folder path. See the [2.0 migrat
 | Playground.Abstractions | Playground.Models, Models, Abstractions, Resolution.Contracts | Replay lookup, catalog seed, store, runner and reporting contracts |
 | Playground.Logic | Playground.Models, Playground.Abstractions, Models, Abstractions, Resolution.Contracts | Experiment orchestration, evaluation, ranking studies and review reporting |
 | Playground.Routing | Models, Abstractions, Transport, Resolution.Contracts | HTTP endpoints and payload mapping |
-| Playground.Infrastructure | Playground.Models, Playground.Abstractions, Models, Abstractions, Embeddings | Seed data, replay and provider adapters |
+| Playground.Infrastructure | Playground.Models, Playground.Abstractions, Models, Abstractions, Embeddings, Resolution.Contracts | Corpus files, replay storage, seed data and provider adapters |
 | Playground | Playground.Models, Playground.Abstractions, SealVector, Models, Abstractions, Logic, Playground.Routing, Playground.Infrastructure, Embeddings, Resolution, Resolution.Contracts | Web composition, telemetry and UI |
-| Playground.Sports | Playground.Logic, Playground.Models, Playground.Abstractions, Models, Abstractions, Embeddings, Resolution, Resolution.Contracts | CLI composition, reporting and corpus storage |
+| Playground.Sports | Playground.Infrastructure, Playground.Logic, Playground.Models, Playground.Abstractions, Models, Abstractions, Embeddings, Resolution, Resolution.Contracts | CLI arguments, composition and text reporting |
 | SealVector.Benchmarks | Models | BenchmarkDotNet harness |
 | SealVector.Rules | None | Private compiler analyzer attached through shared build targets |
 | SealVector.Tests | Runtime projects | Facade, integration, architecture and cross-project tests |
@@ -196,7 +196,10 @@ defines the five interfaces used to connect the hosts to those values.
 * Team, player and championship identities belong to `SealVector.Resolution.Contracts`.
   This lets the demo verify references without depending on the matching implementation.
 
-[CorpusFile](../src/Playground.Sports/Storage/CorpusFile.cs) resolves a player's team name to exactly one
+[SportsData](../src/Playground.Infrastructure/Storage/SportsData.cs) checks the three canonical sections
+and their document identities for both hosts. The web seed accepts rows without evaluation queries.
+[CorpusFile](../src/Playground.Infrastructure/Storage/CorpusFile.cs) additionally requires query labels
+and roster metadata. It resolves a player's team name to exactly one
 `TeamId` when reading the original JSON. [Corpus](../src/Playground.Models/Roster/Corpus.cs) checks uniqueness,
 complete canonical squads and references. Players, teams and championships have distinct keys.
 An incomplete incoming `Squad` can still be ranked but cannot confirm a match. Only a
@@ -304,7 +307,7 @@ See [the API guide](api.md) for the file format and recovery limits.
 
 The runner passes a vector space, public labels and an embedding batch to
 [ISportsStore](../src/Playground.Abstractions/Experiments/ISportsStore.cs).
-[SportsStore](../src/Playground.Sports/Storage/SportsStore.cs) owns the replay file representation
+[SportsStore](../src/Playground.Infrastructure/Storage/SportsStore.cs) owns the replay file representation
 and snapshots labels and coordinates before writing. A local cache takes precedence over bundled compressed
 fixtures. A mismatched cache fails explicitly. Reads verify the model, width, ordered labels and
 batch shape. Translated labels stay private, so the extra replay checks their count and dimensions.

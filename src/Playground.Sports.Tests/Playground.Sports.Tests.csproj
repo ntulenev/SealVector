@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="../UnitTests.props" />
   <ItemGroup>
-    <PackageReference Include="System.IO.Abstractions.TestingHelpers" />
     <ProjectReference Include="../Playground.Sports/Playground.Sports.csproj" />
   </ItemGroup>
 </Project>

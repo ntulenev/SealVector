@@ -13,7 +13,7 @@ public sealed class ProjectBoundaryTests
             string[] packages = name switch
             {
                 "SealVector.Rules" => ["Microsoft.CodeAnalysis.CSharp"],
-                STORE or "Playground.Sports" => ["System.IO.Abstractions.TestingHelpers"],
+                STORE or ADAPTERS => ["System.IO.Abstractions.TestingHelpers"],
                 _ => []
             };
             string[] targets = name == "SealVector.Rules" ?
@@ -159,14 +159,15 @@ public sealed class ProjectBoundaryTests
         [DEMO_MODELS] = ([MODELS, CONTRACTS], []),
         [DEMO_PORTS] = ([DEMO_MODELS, MODELS, PORTS, CONTRACTS], []),
         [DEMO_LOGIC] = ([DEMO_MODELS, DEMO_PORTS, MODELS, PORTS, CONTRACTS], ["Microsoft.Extensions.Options"]),
-        [ADAPTERS] = ([DEMO_MODELS, DEMO_PORTS, MODELS, PORTS, EMBEDDINGS], ["Microsoft.Extensions.Options"]),
+        [ADAPTERS] = ([DEMO_MODELS, DEMO_PORTS, MODELS, PORTS, EMBEDDINGS, CONTRACTS],
+            ["Microsoft.Extensions.Options", "System.IO.Abstractions"]),
         [RESOLUTION] = ([MODELS, PORTS, EMBEDDINGS, CONTRACTS], ["Microsoft.Extensions.AI.OpenAI"]),
         ["Playground"] = ([DEMO_MODELS, DEMO_PORTS, CORE, MODELS, PORTS, LOGIC, ADAPTERS, ROUTES,
             EMBEDDINGS, RESOLUTION, CONTRACTS],
             ["OpenTelemetry.Extensions.Hosting", "OpenTelemetry.Exporter.OpenTelemetryProtocol"]),
-        ["Playground.Sports"] = ([DEMO_LOGIC, DEMO_MODELS, DEMO_PORTS, MODELS, PORTS, EMBEDDINGS,
-            RESOLUTION, CONTRACTS],
-            ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting", "System.IO.Abstractions"]),
+        ["Playground.Sports"] = ([DEMO_LOGIC, ADAPTERS, DEMO_MODELS, DEMO_PORTS, MODELS, PORTS,
+            EMBEDDINGS, RESOLUTION, CONTRACTS],
+            ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting"]),
         ["SealVector.Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
         ["SealVector.Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),
         ["SealVector.Tests"] = ([CORE, MODELS, PORTS, LOGIC, STORE, TRANSPORT, EMBEDDINGS, CLIENT,

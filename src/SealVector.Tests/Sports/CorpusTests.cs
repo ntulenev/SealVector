@@ -1,5 +1,5 @@
 using Playground.Models.Roster;
-using Playground.Sports.Storage;
+using Playground.Infrastructure.Storage;
 
 using SealVector.Resolution.Contracts.Roster;
 
@@ -26,6 +26,8 @@ public sealed class CorpusTests
             file with { Championships = null! },
             file with { Players = null! },
             file with { Queries = null! },
+            file with { Queries = [null!] },
+            file with { Queries = [file.Queries[0] with { Text = " " }] },
             file with { Teams = [null!] },
             file with { Teams = [team with { Metadata = null! }] },
             file with { Teams = [team with { Text = " " }] },
