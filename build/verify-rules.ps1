@@ -7,6 +7,9 @@ $PSNativeCommandUseErrorActionPreference = $false
 # Compile probes in the real projects so MSBuild, folder boundaries and test exemptions all apply.
 function Test-Rule([string]$Project, [string[]]$Sources, [string[]]$Expected, [string]$Folder = '.',
                    [string[]]$MissingMembers = @()) {
+    if (!(Test-Path -LiteralPath "$Project/$Folder" -PathType Container)) {
+        throw "Missing compiler probe directory $Project/$Folder."
+    }
     if ($CaseFile) {
         if ($isolated) {
             $cases.Add(@{ Project = $Project; Folder = $Folder; Sources = $Sources; Expected = $Expected })
@@ -435,7 +438,7 @@ internal static class TeamSource
     Test-Rule SealVector.Transport ($read.Replace('System.IO.File.ReadAllText(path)',
         'System.Text.Json.JsonSerializer.Serialize(path)')) @('SV018')
     Test-Rule Playground.Sports $read @('SV020') 'Matching'
-    Test-Rule Playground.Sports $read @('SV020') 'Roster'
+    Test-Rule Playground.Models $read @('SV018') 'Roster'
     Test-Rule Playground.Sports $read @() 'Storage'
     Test-Rule SealVector.Resolution $read @('SV020') 'Matching'
     Test-Rule SealVector.Resolution $read @() 'Adapters'
