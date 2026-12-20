@@ -19,7 +19,7 @@ internal sealed class TeamResolver : ITeamResolution
     /// <param name="reviewers">
     /// Empty offline or one configured team reviewer.
     /// </param>
-    public TeamResolver(ISearchService search, IEnumerable<ITeamReviewer> reviewers)
+    public TeamResolver(ISearchService search, IEnumerable<ITeamReviewPolicy> reviewers)
     {
         ArgumentNullException.ThrowIfNull(search);
         ArgumentNullException.ThrowIfNull(reviewers);
@@ -49,7 +49,7 @@ internal sealed class TeamResolver : ITeamResolution
         ReviewDecision? proposal = null;
         if (review && confirmed is null)
         {
-            proposal = await Review.DecideAsync(_reviewer!, source, ranked.Hits, token);
+            proposal = await _reviewer!.DecideAsync(source, ranked.Hits, token);
         }
         return new TeamResolution(confirmed, [.. candidates], proposal, ranked.Tokens);
     }
@@ -57,5 +57,5 @@ internal sealed class TeamResolver : ITeamResolution
     private const int LIMIT = 100;
     private static readonly CollectionName _teams = new("teams");
     private readonly ISearchService _search;
-    private readonly ITeamReviewer? _reviewer;
+    private readonly ITeamReviewPolicy? _reviewer;
 }

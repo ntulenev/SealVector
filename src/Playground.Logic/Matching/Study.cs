@@ -8,7 +8,7 @@ using SealVector.Models.Embeddings;
 using SealVector.Models.Search;
 using SealVector.Resolution.Contracts.Matching;
 
-namespace Playground.Sports.Matching;
+namespace Playground.Logic.Matching;
 
 /// <summary>
 /// Replays context, translation, projection and index experiments independently of model training.

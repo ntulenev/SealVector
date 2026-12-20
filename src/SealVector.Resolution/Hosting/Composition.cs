@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 
 using SealVector.Embeddings;
 using SealVector.Resolution.Adapters;
+using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Matching;
 
 namespace SealVector.Resolution.Hosting;
@@ -22,6 +23,7 @@ internal static class Composition
     internal static void AddTeamReview(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.AddSingleton<ITeamReviewPolicy, Review>();
         services.AddSingleton<ITeamReviewer, ChatTeamReviewer>();
         services.AddSingleton<IChatClient>(sp =>
         {

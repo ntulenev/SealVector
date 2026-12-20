@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 using Playground.Abstractions.Experiments;
 using Playground.Sports;
-using Playground.Sports.Matching;
+using Playground.Logic.Matching;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Resolution.Contracts.Roster;

@@ -3,14 +3,14 @@ using Microsoft.Extensions.Options;
 using Playground.Abstractions.Experiments;
 using Playground.Models.Experiments;
 using Playground.Models.Roster;
-using Playground.Sports.Matching;
+using Playground.Logic.Matching;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Models.Collections;
 using SealVector.Models.Embeddings;
-using SealVector.Resolution.Matching;
+using SealVector.Resolution.Contracts.Matching;
 
-namespace Playground.Sports.Experiments;
+namespace Playground.Logic.Experiments;
 
 /// <summary>
 /// Executes one sports experiment without resolving services inside the workflow.
@@ -36,7 +36,7 @@ internal sealed class ExperimentRunner : IExperimentRunner
     /// Vector spaces selected at host composition.
     /// </param>
     public ExperimentRunner(ISportsStore store, IEnumerable<IEmbeddingProvider> providers,
-        IEnumerable<ITeamReviewer> reviewers, IExperimentReport report, IOptions<ExperimentSpaces> spaces)
+        IEnumerable<ITeamReviewPolicy> reviewers, IExperimentReport report, IOptions<ExperimentSpaces> spaces)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(providers);
@@ -133,5 +133,5 @@ internal sealed class ExperimentRunner : IExperimentRunner
     private readonly ExperimentSpaces _spaces;
     private readonly ISportsStore _store;
     private readonly IEmbeddingProvider? _provider;
-    private readonly ITeamReviewer? _reviewer;
+    private readonly ITeamReviewPolicy? _reviewer;
 }

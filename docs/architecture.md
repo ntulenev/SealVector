@@ -15,7 +15,7 @@ flowchart TD
     Browser[Sports portal] --> HTTP[Playground HTTP routes]
     SDK[Typed .NET client] --> HTTP
     HTTP --> Resolution[Team resolution]
-    CLI[Playground.Sports CLI] --> Rules[Shared identity rules]
+    CLI[Playground.Sports CLI] --> Runner[Playground.Logic experiment runner] --> Rules[Shared identity rules]
     Resolution --> Rules
     Resolution --> Search[Measured search]
     HTTP --> Search
@@ -112,14 +112,15 @@ Namespaces follow the project name and relative folder path. See the [2.0 migrat
 | SealVector | Models, Abstractions, Logic, Persistence | Embedded API, in-memory catalog and snapshot entry points |
 | Client | Models, Transport | Typed HTTP operations |
 | Embeddings | Models, Abstractions | OpenAI transport and indexed response decoding |
-| Resolution.Contracts | Models | Player, championship and team identities, resolution inputs, decisions and service interface |
-| Resolution | Models, Abstractions, Embeddings, Resolution.Contracts | Eligibility, matching and chat adapter |
+| Resolution.Contracts | Models | Identity rules, player, championship and team identities, resolution inputs, decisions and service interface |
+| Resolution | Models, Abstractions, Embeddings, Resolution.Contracts | Team resolution, constrained review and chat adapter |
 | Playground.Models | Models, Resolution.Contracts | Sports corpus, experiment values, embedding settings, translation validation and evaluation results |
 | Playground.Abstractions | Playground.Models, Models, Abstractions, Resolution.Contracts | Replay lookup, catalog seed, store, runner and reporting contracts |
+| Playground.Logic | Playground.Models, Playground.Abstractions, Models, Abstractions, Resolution.Contracts | Experiment orchestration, evaluation, ranking studies and review reporting |
 | Playground.Routing | Models, Abstractions, Transport, Resolution.Contracts | HTTP endpoints and payload mapping |
 | Playground.Infrastructure | Playground.Models, Playground.Abstractions, Models, Abstractions, Embeddings | Seed data, replay and provider adapters |
 | Playground | Playground.Models, Playground.Abstractions, SealVector, Models, Abstractions, Logic, Playground.Routing, Playground.Infrastructure, Embeddings, Resolution, Resolution.Contracts | Web composition, telemetry and UI |
-| Playground.Sports | Playground.Models, Playground.Abstractions, Models, Abstractions, Embeddings, Resolution, Resolution.Contracts | Corpus, evaluation and replay studies |
+| Playground.Sports | Playground.Logic, Playground.Models, Playground.Abstractions, Models, Abstractions, Embeddings, Resolution, Resolution.Contracts | CLI composition, reporting and corpus storage |
 | SealVector.Benchmarks | Models | BenchmarkDotNet harness |
 | SealVector.Rules | None | Private compiler analyzer attached through shared build targets |
 | SealVector.Tests | Runtime projects | Facade, integration, architecture and cross-project tests |
@@ -187,6 +188,9 @@ defines the five interfaces used to connect the hosts to those values.
 * The web host connects `ICatalogSeed` and `ICapturedEmbeddings` to the fixture adapters.
   Required seed labels must have vectors. An optional lookup allows new search labels to use a live provider.
 * The CLI parses switches into an `ExperimentPlan` and invokes `IExperimentRunner`.
+  [Playground.Logic](../src/Playground.Logic) runs studies and evaluations without referencing either host,
+  the storage implementation or the OpenAI adapter. Both hosts share the same `ITeamReviewPolicy` for
+  confirming candidates and validating optional AI suggestions.
   The runner reads through `ISportsStore` and passes evaluation results to `IExperimentReport`.
   The storage adapter owns file formats. The report adapter owns console formatting.
 * Team, player and championship identities belong to `SealVector.Resolution.Contracts`.
@@ -367,7 +371,7 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 | SV017 | Construct registered services in composition or factories, including the sports replay store in tests |
 | SV018 | Isolate I/O and binary codecs and reject JSON serialization attributes in domain assemblies, including Playground.Models and Playground.Abstractions |
 | SV019 | Name application diagnostic codes |
-| SV020 | Isolate infrastructure, DI, storage records, console output and provider options from workflows |
+| SV020 | Isolate infrastructure, DI, storage records, console output and provider options from workflows including all of Playground.Logic |
 | SV021 | Cancel a supported asynchronous text read directly |
 | SV022 | Restrict routes to approved application ports and keep index and ranking implementations out |
 | SV023 | Use wire payloads in the HTTP SDK's generic JSON calls |

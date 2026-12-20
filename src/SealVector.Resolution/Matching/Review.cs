@@ -9,7 +9,7 @@ namespace SealVector.Resolution.Matching;
 /// <summary>
 /// Evaluates a constrained second opinion over compatible shortlist entries only.
 /// </summary>
-internal static class Review
+internal sealed class Review : ITeamReviewPolicy
 {
     /// <summary>
     /// Applies deterministic matching before requesting a review of compatible candidates.
@@ -17,19 +17,16 @@ internal static class Review
     /// <param name="reviewer">
     /// Reviewer for cases left unresolved by the deterministic rules.
     /// </param>
-    /// <param name="source">
-    /// Incoming team label and any known squad attributes.
-    /// </param>
-    /// <param name="ranked">
-    /// Search results ordered from strongest to weakest match.
-    /// </param>
-    /// <param name="token">
-    /// Cancellation token for the operation.
-    /// </param>
-    internal static async Task<ReviewDecision> DecideAsync(ITeamReviewer reviewer, TeamLabel source,
-        IReadOnlyList<Hit> ranked, CancellationToken token)
+    public Review(ITeamReviewer reviewer)
     {
         ArgumentNullException.ThrowIfNull(reviewer);
+        _reviewer = reviewer;
+    }
+
+    /// <inheritdoc/>
+    public async Task<ReviewDecision> DecideAsync(TeamLabel source,
+        IReadOnlyList<Hit> ranked, CancellationToken token)
+    {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(ranked);
         token.ThrowIfCancellationRequested();
@@ -48,7 +45,7 @@ internal static class Review
         {
             return new ReviewDecision(null, false, default);
         }
-        var response = await reviewer.ReviewAsync(source, shortlist, token);
+        var response = await _reviewer.ReviewAsync(source, shortlist, token);
         token.ThrowIfCancellationRequested();
         return new ReviewDecision(AcceptedId(shortlist, response), true, response.Usage);
     }
@@ -64,4 +61,6 @@ internal static class Review
     /// </param>
     internal static TeamId? AcceptedId(IReadOnlyList<Hit> candidates, ReviewAnswer response) =>
         candidates.SingleOrDefault(h => h.Id == response.Id) is { } hit ? new TeamId(hit.Id) : null;
+
+    private readonly ITeamReviewer _reviewer;
 }

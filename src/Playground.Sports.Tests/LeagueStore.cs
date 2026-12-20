@@ -9,11 +9,10 @@ using SealVector.Models.Search;
 using SealVector.Resolution.Contracts.Competitions;
 using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;
-using SealVector.Resolution.Matching;
 
 namespace Playground.Sports.Tests;
 
-internal sealed class LeagueStore : ISportsStore, IEmbeddingProvider, ITeamReviewer
+internal sealed class LeagueStore : ISportsStore, IEmbeddingProvider, ITeamReviewPolicy
 {
     public Task<Corpus> LoadCorpusAsync(CancellationToken token)
     {
@@ -51,8 +50,8 @@ internal sealed class LeagueStore : ISportsStore, IEmbeddingProvider, ITeamRevie
     public Task<EmbeddingBatch> GenerateBatchAsync(VectorSpace space, IReadOnlyList<string> texts,
         CancellationToken token) => Task.FromResult(Batch(texts.Count));
 
-    public Task<ReviewAnswer> ReviewAsync(TeamLabel source, IReadOnlyList<Hit> candidates,
-        CancellationToken token) => Task.FromResult(new ReviewAnswer(null, new(7, 1)));
+    public Task<ReviewDecision> DecideAsync(TeamLabel source, IReadOnlyList<Hit> candidates,
+        CancellationToken token) => Task.FromResult(new ReviewDecision(null, true, new(7, 1)));
 
     private static EmbeddingBatch Batch(int count) =>
         new(Enumerable.Range(0, count).Select(i => new float[] { 1, i }).ToArray(), count);

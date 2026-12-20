@@ -85,6 +85,7 @@ public sealed class OptionsAndContractTests
     [InlineData("SealVector.Abstractions.Analysis.IInteractiveAnalysis", false)]
     [InlineData("SealVector.Models.Collections.VectorIndex", true)]
     [InlineData("SealVector.Models.Collections.RecordId", false)]
+    [InlineData("SealVector.Resolution.Contracts.Matching.ITeamReviewPolicy", true)]
     [InlineData("SealVector.Resolution.Contracts.Matching.ITeamResolution", false)]
     [InlineData("SealVector.Resolution.Contracts.Matching.TeamLabel", false)]
     public Task RoutingMayUseOnlyApplicationPortsAndValuesAsync(string type, bool invalid) =>

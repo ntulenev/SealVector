@@ -7,9 +7,8 @@ using SealVector.Models.Collections;
 using SealVector.Models.Search;
 using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;
-using SealVector.Resolution.Matching;
 
-namespace Playground.Sports.Matching;
+namespace Playground.Logic.Matching;
 
 /// <summary>
 /// Reports accepted and deferred team links and the cost of the experiment.
@@ -40,7 +39,7 @@ internal static class ReviewReport
     /// <param name="hybrid">
     /// Whether to combine text and vector scores.
     /// </param>
-    internal static async Task RunAsync(ITeamReviewer reviewer, IReadOnlyList<Example> cases,
+    internal static async Task RunAsync(ITeamReviewPolicy reviewer, IReadOnlyList<Example> cases,
         IReadOnlyList<VectorRecord> teams,
         float[][] queries, IExperimentReport report, CancellationToken token, bool hybrid = false)
     {
@@ -56,7 +55,7 @@ internal static class ReviewReport
             {
                 ranked = HybridRanking.Rank(source.Text, ranked, DistanceMetric.Cosine, teams.Count, token);
             }
-            var decision = await Review.DecideAsync(reviewer, source, ranked, token);
+            var decision = await reviewer.DecideAsync(source, ranked, token);
             decisions[i] = decision.Team;
             if (decision.Requested)
             {

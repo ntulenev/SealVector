@@ -9,9 +9,8 @@ using SealVector.Models.Embeddings;
 using SealVector.Models.Search;
 using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;
-using SealVector.Resolution.Matching;
 
-namespace Playground.Sports.Matching;
+namespace Playground.Logic.Matching;
 
 /// <summary>
 /// Scores ranking independently of automatic identity decisions.
