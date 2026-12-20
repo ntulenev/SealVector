@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 using SealVector.Models.Embeddings;
 
-namespace Playground.Sports.Experiments;
+namespace Playground.Models.Experiments;
 
 /// <summary>
 /// Defines the vector spaces available to the sports experiment.

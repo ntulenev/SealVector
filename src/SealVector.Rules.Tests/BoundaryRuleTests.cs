@@ -4,6 +4,17 @@ namespace SealVector.Rules.Tests;
 public sealed class BoundaryRuleTests
 {
     [Theory]
+    [InlineData("Playground.Models")]
+    [InlineData("Playground.Abstractions")]
+    public async Task PlaygroundDomainCannotReadItsOwnFilesAsync(string project)
+    {
+        await AnalyzerTests.CheckAsync("SV018", false,
+            "class Club { string Label(string name) => name.Trim(); }", project);
+        await AnalyzerTests.CheckAsync("SV018", true,
+            "class Club { string Label(string name) => File.ReadAllText(name); }", project);
+    }
+
+    [Theory]
     [InlineData("Console.WriteLine(path)")]
     [InlineData("Directory.GetFiles(path)")]
     [InlineData("new FileInfo(path).OpenRead()")]

@@ -1,4 +1,4 @@
-namespace SealVector.Resolution.Roster;
+namespace SealVector.Resolution.Contracts.Roster;
 
 /// <summary>
 /// Playing role within one team.

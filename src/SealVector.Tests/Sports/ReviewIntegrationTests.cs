@@ -4,7 +4,8 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-using Playground.Sports.Experiments;
+using Playground.Abstractions.Experiments;
+using Playground.Sports;
 using Playground.Sports.Matching;
 
 using SealVector.Abstractions.Embeddings;
@@ -21,7 +22,7 @@ public sealed class ReviewIntegrationTests
     [InlineData(true)]
     public async Task BundledReplaySendsOnlyCompatibleCandidatesThroughTheHostAsync(bool hybrid)
     {
-        var plan = ExperimentPlan.Parse(hybrid ? ["--review", "--hybrid"] : ["--review"]);
+        var plan = ExperimentArguments.Parse(hybrid ? ["--review", "--hybrid"] : ["--review"]);
         Assert.Equal(hybrid, plan.Hybrid);
         var cache = Path.Join(Path.GetTempPath(), Path.GetRandomFileName());
         var services = new ServiceCollection();

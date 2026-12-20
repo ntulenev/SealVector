@@ -1,8 +1,9 @@
 using System.Collections.Immutable;
 
 using SealVector.Models.Search;
+using SealVector.Resolution.Contracts.Matching;
 
-namespace Playground.Sports.Matching;
+namespace Playground.Models.Matching;
 
 /// <summary>
 /// Shortlist accuracy for known teams and the nearest result for each first-place miss.
@@ -34,7 +35,7 @@ internal sealed class RankingTotals
         }
         Total = mapped.Length;
         First = mapped.Count(pair => pair.Hits[0].Id == pair.Expected);
-        Top = mapped.Count(pair => pair.Hits.Take(Evaluation.K).Any(hit => hit.Id == pair.Expected));
+        Top = mapped.Count(pair => pair.Hits.Take(ReviewDecision.SHORTLIST).Any(hit => hit.Id == pair.Expected));
         Mistakes = [.. mapped.Where(pair => pair.Hits[0].Id != pair.Expected)
             .Select(pair => (pair.Case, pair.Hits[0]))];
     }

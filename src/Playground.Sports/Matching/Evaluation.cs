@@ -1,7 +1,8 @@
 using System.Diagnostics;
 
-using Playground.Sports.Experiments;
-using Playground.Sports.Roster;
+using Playground.Abstractions.Experiments;
+using Playground.Models.Matching;
+using Playground.Models.Roster;
 
 using SealVector.Models.Collections;
 using SealVector.Models.Embeddings;
@@ -195,5 +196,5 @@ internal static class Evaluation
     /// <summary>
     /// Sets the evaluation cutoff to the same candidate count used for review.
     /// </summary>
-    internal const int K = Review.SHORTLIST;
+    internal const int K = ReviewDecision.SHORTLIST;
 }

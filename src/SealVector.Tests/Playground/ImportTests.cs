@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
 using Playground;
+using Playground.Abstractions.Fixtures;
 using Playground.Infrastructure.Embedding;
 using Playground.Infrastructure.Fixtures;
 

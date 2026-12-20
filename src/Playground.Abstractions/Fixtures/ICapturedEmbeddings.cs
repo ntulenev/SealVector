@@ -1,6 +1,6 @@
 using SealVector.Models.Embeddings;
 
-namespace Playground.Infrastructure.Fixtures;
+namespace Playground.Abstractions.Fixtures;
 
 /// <summary>
 /// Provides read-only access to the captured model outputs.
@@ -30,4 +30,19 @@ internal interface ICapturedEmbeddings
     /// Read-only coordinates on success.
     /// </param>
     bool TryGet(VectorSpace space, string label, out ReadOnlySpan<float> vector);
+
+    /// <summary>
+    /// Resolves a mandatory seed label in the captured vector space.
+    /// </summary>
+    /// <param name="label">
+    /// Team, player or championship name from the seed data.
+    /// </param>
+    ReadOnlySpan<float> Require(string label)
+    {
+        if (!TryGet(Space, label, out var vector))
+        {
+            throw new InvalidDataException("Missing vector for a sports document.");
+        }
+        return vector;
+    }
 }

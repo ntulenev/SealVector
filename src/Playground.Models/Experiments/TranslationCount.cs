@@ -1,4 +1,4 @@
-namespace Playground.Sports.Experiments;
+namespace Playground.Models.Experiments;
 
 /// <summary>
 /// Number of translated labels appended to a replay batch.

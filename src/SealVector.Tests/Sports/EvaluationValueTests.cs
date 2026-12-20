@@ -1,4 +1,4 @@
-using Playground.Sports.Matching;
+using Playground.Models.Matching;
 
 using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;

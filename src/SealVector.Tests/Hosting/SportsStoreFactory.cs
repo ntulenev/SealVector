@@ -1,4 +1,4 @@
-using Playground.Sports.Experiments;
+using Playground.Abstractions.Experiments;
 using Playground.Sports.Storage;
 
 namespace SealVector.Tests.Hosting;

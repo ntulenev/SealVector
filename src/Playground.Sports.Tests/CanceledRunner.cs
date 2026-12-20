@@ -1,4 +1,5 @@
-using Playground.Sports.Experiments;
+using Playground.Abstractions.Experiments;
+using Playground.Models.Experiments;
 
 namespace Playground.Sports.Tests;
 

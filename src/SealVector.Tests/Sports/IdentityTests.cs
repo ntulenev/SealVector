@@ -1,11 +1,10 @@
 using System.Collections.Immutable;
 
 using SealVector.Models.Search;
-using SealVector.Resolution.Competitions;
+using SealVector.Resolution.Contracts.Competitions;
 using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;
 using SealVector.Resolution.Matching;
-using SealVector.Resolution.Roster;
 
 namespace SealVector.Tests.Sports;
 

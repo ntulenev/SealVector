@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-using Playground.Sports.Experiments;
+using Playground.Sports;
 
 namespace SealVector.Tests.Sports;
 
@@ -39,7 +39,7 @@ public sealed class CommandLineTests
     [Fact]
     public async Task ShutdownAtStartupCancelsTheExperimentAndStopsTheHostAsync()
     {
-        var plan = ExperimentPlan.Parse([]);
+        var plan = ExperimentArguments.Parse([]);
         using var host = global::Playground.Sports.Hosting.Composition.Build(plan);
         var lifetime = host.Services.GetRequiredService<IHostApplicationLifetime>();
         using var registration = lifetime.ApplicationStarted.Register(lifetime.StopApplication);

@@ -1,3 +1,5 @@
+using Playground.Abstractions.Fixtures;
+
 using SealVector.Abstractions.Collections;
 using SealVector.Models.Collections;
 
@@ -41,14 +43,8 @@ internal sealed class SportsSeed : ICatalogSeed
         index.UpsertBatch(rows);
     }
 
-    private VectorRecord ToRecord(SeedRecord row)
-    {
-        if (!_fixtures.TryGet(_fixtures.Space, row.Text, out var vector))
-        {
-            throw new InvalidDataException("Missing vector for a sports document.");
-        }
-        return new VectorRecord(row.Id, row.Text, vector, row.Metadata);
-    }
+    private VectorRecord ToRecord(SeedRecord row) =>
+        new(row.Id, row.Text, _fixtures.Require(row.Text), row.Metadata);
 
     private readonly ICapturedEmbeddings _fixtures;
 }

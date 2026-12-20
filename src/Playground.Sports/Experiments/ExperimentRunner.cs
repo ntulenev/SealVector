@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Options;
 
+using Playground.Abstractions.Experiments;
+using Playground.Models.Experiments;
+using Playground.Models.Roster;
 using Playground.Sports.Matching;
-using Playground.Sports.Roster;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Models.Collections;
@@ -61,7 +63,7 @@ internal sealed class ExperimentRunner : IExperimentRunner
         token.ThrowIfCancellationRequested();
         var corpus = await _store.LoadCorpusAsync(token);
         var extra = plan.Study && refresh is not null
-            ? new TranslationRefresh(refresh, await LoadTranslationsAsync(corpus.Teams.Length, token))
+            ? new TeamTranslations(corpus.Teams.Length, await _store.LoadTranslationsAsync(token))
             : null;
         if (plan.Hybrid)
         {
@@ -99,7 +101,7 @@ internal sealed class ExperimentRunner : IExperimentRunner
     }
 
     private async Task StudyPrimaryAsync(Corpus corpus, VectorRecord[] teams, float[][] queries,
-        TranslationRefresh? refresh, CancellationToken token)
+        TeamTranslations? translations, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var space = _spaces.Primary;
@@ -108,32 +110,22 @@ internal sealed class ExperimentRunner : IExperimentRunner
         Study.Synthetic(_report);
         token.ThrowIfCancellationRequested();
         var inputs = Study.ContextLabels(corpus);
-        var extra = refresh is null
+        var extra = translations is null
             ? await _store.ReadAsync(space, inputs, new TranslationCount(teams.Length), token)
-            : await RefreshAsync(refresh.Provider, space, inputs, refresh.Translations, token);
+            : await RefreshAsync(RequireProvider(), space, inputs, translations.Names, token);
         token.ThrowIfCancellationRequested();
         Study.Extras(corpus, teams, inputs.Length, extra, _report);
-    }
-
-    private async Task<string[]> LoadTranslationsAsync(int teamCount, CancellationToken token)
-    {
-        var translations = await _store.LoadTranslationsAsync(token);
-        if (translations.Length != teamCount || translations.Any(string.IsNullOrWhiteSpace))
-        {
-            throw new InvalidDataException("One nonblank translated name per team is required.");
-        }
-        return translations;
     }
 
     private IEmbeddingProvider RequireProvider() =>
         _provider ?? throw new InvalidOperationException("Live embeddings are disabled.");
 
     private async Task<EmbeddingBatch> RefreshAsync(IEmbeddingProvider provider, VectorSpace space,
-        string[] labels, string[] translations, CancellationToken token)
+        string[] labels, IReadOnlyList<string> translations, CancellationToken token)
     {
         var batch = await provider.GenerateBatchAsync(space, [.. labels, .. translations], token);
         token.ThrowIfCancellationRequested();
-        await _store.SaveAsync(space, labels, batch, new TranslationCount(translations.Length), token);
+        await _store.SaveAsync(space, labels, batch, new TranslationCount(translations.Count), token);
         return batch;
     }
 

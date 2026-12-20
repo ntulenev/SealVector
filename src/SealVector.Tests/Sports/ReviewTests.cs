@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 
+using Playground.Models.Matching;
 using Playground.Sports.Matching;
 
 using SealVector.Models.Collections;

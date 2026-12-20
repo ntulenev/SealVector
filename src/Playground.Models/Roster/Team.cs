@@ -1,6 +1,6 @@
 using SealVector.Resolution.Contracts.Roster;
 
-namespace Playground.Sports.Roster;
+namespace Playground.Models.Roster;
 
 /// <summary>
 /// A canonical squad with a stable identity.

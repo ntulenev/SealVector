@@ -1,8 +1,7 @@
-using Playground.Sports.Experiments;
+using Playground.Models.Experiments;
 
-using SealVector.Resolution.Competitions;
+using SealVector.Resolution.Contracts.Competitions;
 using SealVector.Resolution.Contracts.Roster;
-using SealVector.Resolution.Roster;
 
 namespace SealVector.Tests.Sports;
 

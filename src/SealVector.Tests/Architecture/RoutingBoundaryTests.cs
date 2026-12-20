@@ -37,6 +37,8 @@ public sealed class RoutingBoundaryTests
     }
 
     [Theory]
+    [InlineData("Playground.Models")]
+    [InlineData("Playground.Abstractions")]
     [InlineData("SealVector.Models")]
     [InlineData("SealVector.Abstractions")]
     [InlineData("SealVector.Resolution.Contracts")]

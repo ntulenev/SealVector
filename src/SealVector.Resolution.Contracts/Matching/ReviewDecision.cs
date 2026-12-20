@@ -14,4 +14,10 @@ namespace SealVector.Resolution.Contracts.Matching;
 /// <param name="Usage">
 /// Prompt and completion counts, including abstentions.
 /// </param>
-internal sealed record ReviewDecision(TeamId? Team, bool Requested, ReviewUsage Usage);
+internal sealed record ReviewDecision(TeamId? Team, bool Requested, ReviewUsage Usage)
+{
+    /// <summary>
+    /// Limits the number of ranked candidates presented for review.
+    /// </summary>
+    internal const int SHORTLIST = 5;
+}

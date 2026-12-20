@@ -1,6 +1,6 @@
 using SealVector.Resolution.Contracts.Roster;
 
-namespace Playground.Sports.Matching;
+namespace Playground.Models.Matching;
 
 /// <summary>
 /// Outcome counts for one set of predictions against a complete answer key.

@@ -42,7 +42,8 @@ internal static class Review
         {
             return new ReviewDecision(confirmed, false, default);
         }
-        var shortlist = ranked.Where(h => IdentityRules.Compatible(source, h)).Take(SHORTLIST).ToImmutableArray();
+        var shortlist = ranked.Where(h => IdentityRules.Compatible(source, h))
+            .Take(ReviewDecision.SHORTLIST).ToImmutableArray();
         if (shortlist.IsEmpty)
         {
             return new ReviewDecision(null, false, default);
@@ -63,9 +64,4 @@ internal static class Review
     /// </param>
     internal static TeamId? AcceptedId(IReadOnlyList<Hit> candidates, ReviewAnswer response) =>
         candidates.SingleOrDefault(h => h.Id == response.Id) is { } hit ? new TeamId(hit.Id) : null;
-
-    /// <summary>
-    /// Limits the number of ranked candidates presented for review.
-    /// </summary>
-    internal const int SHORTLIST = 5;
 }

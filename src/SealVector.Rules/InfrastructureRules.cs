@@ -32,7 +32,7 @@ internal static class InfrastructureRules
         if (project is not ("SealVector" or "SealVector.Transport" or "SealVector.Models"
             or "SealVector.Resolution.Contracts" or "Playground.Routing"
             or "SealVector.Abstractions" or "SealVector.Logic" or "Playground.Sports"
-            or "SealVector.Resolution" or "Playground"))
+            or "SealVector.Resolution" or "Playground" or "Playground.Models" or "Playground.Abstractions"))
         {
             return;
         }
@@ -44,7 +44,8 @@ internal static class InfrastructureRules
                 && (Inside(path, "Matching") || Inside(path, "Roster") || Inside(path, "Competitions")
                     || Inside(path, "Experiments"));
         bool model = project is "SealVector" or "SealVector.Models" or "SealVector.Abstractions"
-            or "SealVector.Transport" or "SealVector.Resolution.Contracts";
+            or "SealVector.Transport" or "SealVector.Resolution.Contracts" or "Playground.Models"
+            or "Playground.Abstractions";
 
         if (project == "Playground.Routing")
         {

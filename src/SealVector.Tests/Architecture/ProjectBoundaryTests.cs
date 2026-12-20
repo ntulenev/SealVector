@@ -138,6 +138,8 @@ public sealed class ProjectBoundaryTests
     private const string EMBEDDINGS = "SealVector.Embeddings";
     private const string RESOLUTION = "SealVector.Resolution";
     private const string CONTRACTS = "SealVector.Resolution.Contracts";
+    private const string DEMO_MODELS = "Playground.Models";
+    private const string DEMO_PORTS = "Playground.Abstractions";
     private const string ROUTES = "Playground.Routing";
     private const string ADAPTERS = "Playground.Infrastructure";
     private const string CLIENT = "SealVector.Client";
@@ -153,16 +155,19 @@ public sealed class ProjectBoundaryTests
         [EMBEDDINGS] = ([MODELS, PORTS], ["Microsoft.Extensions.Http", "Microsoft.Extensions.Options"]),
         [CONTRACTS] = ([MODELS], []),
         [ROUTES] = ([MODELS, PORTS, TRANSPORT, CONTRACTS], []),
-        [ADAPTERS] = ([MODELS, PORTS, EMBEDDINGS], ["Microsoft.Extensions.Options"]),
+        [DEMO_MODELS] = ([MODELS, CONTRACTS], []),
+        [DEMO_PORTS] = ([DEMO_MODELS, MODELS, PORTS, CONTRACTS], []),
+        [ADAPTERS] = ([DEMO_MODELS, DEMO_PORTS, MODELS, PORTS, EMBEDDINGS], ["Microsoft.Extensions.Options"]),
         [RESOLUTION] = ([MODELS, PORTS, EMBEDDINGS, CONTRACTS], ["Microsoft.Extensions.AI.OpenAI"]),
-        ["Playground"] = ([CORE, MODELS, PORTS, LOGIC, ADAPTERS, ROUTES, EMBEDDINGS, RESOLUTION, CONTRACTS],
+        ["Playground"] = ([DEMO_MODELS, DEMO_PORTS, CORE, MODELS, PORTS, LOGIC, ADAPTERS, ROUTES,
+            EMBEDDINGS, RESOLUTION, CONTRACTS],
             ["OpenTelemetry.Extensions.Hosting", "OpenTelemetry.Exporter.OpenTelemetryProtocol"]),
-        ["Playground.Sports"] = ([MODELS, PORTS, EMBEDDINGS, RESOLUTION, CONTRACTS],
+        ["Playground.Sports"] = ([DEMO_MODELS, DEMO_PORTS, MODELS, PORTS, EMBEDDINGS, RESOLUTION, CONTRACTS],
             ["Microsoft.Extensions.AI.OpenAI", "Microsoft.Extensions.Hosting", "System.IO.Abstractions"]),
         ["SealVector.Rules"] = ([], ["Microsoft.CodeAnalysis.CSharp"]),
         ["SealVector.Benchmarks"] = ([MODELS], ["BenchmarkDotNet"]),
         ["SealVector.Tests"] = ([CORE, MODELS, PORTS, LOGIC, STORE, TRANSPORT, EMBEDDINGS, CLIENT,
-            "Playground", "Playground.Sports", RESOLUTION, CONTRACTS, ADAPTERS, ROUTES],
+            DEMO_MODELS, DEMO_PORTS, "Playground", "Playground.Sports", RESOLUTION, CONTRACTS, ADAPTERS, ROUTES],
             ["coverlet.collector", "Microsoft.AspNetCore.Mvc.Testing", "Microsoft.NET.Test.Sdk",
                 "xunit", "xunit.runner.visualstudio"])
     };

@@ -55,9 +55,8 @@ function Test-Rule([string]$Project, [string[]]$Sources, [string[]]$Expected, [s
 Push-Location "$PSScriptRoot/../src"
 try {
     $identity = @'
-using Playground.Sports.Roster;
+using Playground.Models.Roster;
 using SealVector.Resolution.Contracts.Roster;
-using SealVector.Resolution.Roster;
 
 namespace Playground.Sports;
 
@@ -180,6 +179,11 @@ internal sealed class ChampionshipLabel
     internal string Name => "Premier League";
 }
 '@
+    foreach ($domain in 'Playground.Models', 'Playground.Abstractions') {
+        Test-Rule $domain ($serialization.Replace('[System.Text.Json.Serialization.JsonIgnore]', '')) @()
+    }
+    Test-Rule Playground.Models $serialization @('SV018')
+    Test-Rule Playground.Abstractions $serialization @('SV018')
     Test-Rule SealVector.Models $serialization @('SV018')
     Test-Rule SealVector.Transport $serialization @()
 
@@ -284,7 +288,7 @@ internal static class SearchConsumer
     Test-Rule SealVector.Tests ($manual.Replace('SearchConsumer', 'SearchFactory')) @()
     $isolated = $false
     $store = @'
-using Playground.Sports.Experiments;
+using Playground.Abstractions.Experiments;
 using Playground.Sports.Storage;
 
 internal static class ReplayConsumer

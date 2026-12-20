@@ -35,6 +35,10 @@
     <Project Path="SealVector.Rules/SealVector.Rules.csproj" />
   </Folder>
   <Folder Name="/Playground/" />
+  <Folder Name="/Playground/Domain/">
+    <Project Path="Playground.Models/Playground.Models.csproj" />
+    <Project Path="Playground.Abstractions/Playground.Abstractions.csproj" />
+  </Folder>
   <Folder Name="/Playground/Adapters/">
     <Project Path="Playground.Infrastructure/Playground.Infrastructure.csproj" />
     <Project Path="Playground.Routing/Playground.Routing.csproj" />
@@ -44,6 +48,8 @@
     <Project Path="Playground.Sports/Playground.Sports.csproj" />
   </Folder>
   <Folder Name="/Playground/Unit tests/">
+    <Project Path="Playground.Models.Tests/Playground.Models.Tests.csproj" />
+    <Project Path="Playground.Abstractions.Tests/Playground.Abstractions.Tests.csproj" />
     <Project Path="Playground.Tests/Playground.Tests.csproj" />
     <Project Path="Playground.Infrastructure.Tests/Playground.Infrastructure.Tests.csproj" />
     <Project Path="Playground.Routing.Tests/Playground.Routing.Tests.csproj" />

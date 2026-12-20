@@ -151,17 +151,17 @@ internal static class RegistrationRules
         Include("SealVector.Logic.Analysis.CollectionAnalysis",
             "SealVector.Abstractions.Analysis.ICollectionAnalysis");
         Include("Playground.Infrastructure.Fixtures.CapturedEmbeddings",
-            "Playground.Infrastructure.Fixtures.ICapturedEmbeddings");
+            "Playground.Abstractions.Fixtures.ICapturedEmbeddings");
         Include("Playground.Infrastructure.Fixtures.SportsSeed",
-            "Playground.Infrastructure.Fixtures.ICatalogSeed");
+            "Playground.Abstractions.Fixtures.ICatalogSeed");
         Include("Playground.Infrastructure.Embedding.SportsProvider",
             "SealVector.Abstractions.Embeddings.IEmbeddingProvider");
         Include("Playground.Sports.Experiments.ExperimentRunner",
-            "Playground.Sports.Experiments.IExperimentRunner");
+            "Playground.Abstractions.Experiments.IExperimentRunner");
         Include("Playground.Sports.Storage.SportsStore",
-            "Playground.Sports.Experiments.ISportsStore");
+            "Playground.Abstractions.Experiments.ISportsStore");
         Include("Playground.Sports.Reporting.TextExperimentReport",
-            "Playground.Sports.Experiments.IExperimentReport");
+            "Playground.Abstractions.Experiments.IExperimentReport");
         Include("SealVector.Resolution.Matching.TeamResolver",
             "SealVector.Resolution.Contracts.Matching.ITeamResolution");
         Include("SealVector.Resolution.Adapters.ChatTeamReviewer",

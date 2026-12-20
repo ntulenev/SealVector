@@ -3,8 +3,10 @@ using Microsoft.Extensions.Options;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
+using Playground.Abstractions.Fixtures;
 using Playground.Infrastructure.Embedding;
 using Playground.Infrastructure.Fixtures;
+using Playground.Models.Embedding;
 using Playground.Routing.Routes;
 
 using SealVector.Abstractions.Analysis;
