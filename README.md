@@ -344,7 +344,10 @@ directories alone. Deletion bypasses the recycle bin. The next build recreates t
 | [SealVector.Embeddings](src/SealVector.Embeddings) | HTTP transport and indexed OpenAI response validation |
 | [SealVector.Client](src/SealVector.Client) | Typed SDK for the HTTP API |
 | [SealVector.Transport](src/SealVector.Transport) | Wire records shared by the SDK and server |
-| [SealVector.Resolution](src/SealVector.Resolution) | Shared sports identities, conflict checks and optional chat review |
+| [SealVector.Resolution.Contracts](src/SealVector.Resolution.Contracts) | Shared player, team and championship identities and resolution contracts |
+| [SealVector.Resolution](src/SealVector.Resolution) | Matching rules, conflict checks and optional chat review |
+| [Playground.Models](src/Playground.Models) | Sports corpus, team translations, experiment settings and evaluation results |
+| [Playground.Abstractions](src/Playground.Abstractions) | Contracts for catalog seeding, captured vectors, sports storage, experiments and reporting |
 | [Playground.Routing](src/Playground.Routing) | HTTP endpoints and request and response mappings |
 | [Playground.Infrastructure](src/Playground.Infrastructure) | Seed data, captured embeddings and provider adapters |
 | [Playground](src/Playground) | Web host, DI composition, telemetry and browser modules |

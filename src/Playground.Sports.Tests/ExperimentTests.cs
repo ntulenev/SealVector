@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-using Playground.Sports.Experiments;
+using Playground.Abstractions.Experiments;
 using Playground.Sports.Hosting;
 using Playground.Sports.Reporting;
 using Playground.Sports.Storage;
@@ -19,7 +19,7 @@ public sealed class ExperimentTests
     [InlineData("--live", 0, 1)]
     public async Task StudyUsesOnlyTheRequestedSourcesAsync(string flags, int reads, int writes)
     {
-        var plan = ExperimentPlan.Parse(flags.Split(' '));
+        var plan = ExperimentArguments.Parse(flags.Split(' '));
         var store = new LeagueStore();
         using var output = new StringWriter();
         await ExperimentFactory.Create(store, output, plan).RunAsync(plan, default);
@@ -47,8 +47,8 @@ public sealed class ExperimentTests
     public async Task HostCapabilityMismatchesStopBeforeReadingTheCorpusAsync()
     {
         var store = new LeagueStore();
-        var offline = ExperimentPlan.Parse([]);
-        var live = ExperimentPlan.Parse(["--live"]);
+        var offline = ExperimentArguments.Parse([]);
+        var live = ExperimentArguments.Parse(["--live"]);
         var runner = ExperimentFactory.Create(store, TextWriter.Null, offline);
         await Assert.ThrowsAsync<InvalidOperationException>(() => runner.RunAsync(live, default));
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
@@ -64,7 +64,7 @@ public sealed class ExperimentTests
     [InlineData("One| ")]
     public async Task TranslationAlignmentIsValidatedBeforeAnyPaidWorkAsync(string translations)
     {
-        var plan = ExperimentPlan.Parse(["--study", "--refresh-extra"]);
+        var plan = ExperimentArguments.Parse(["--study", "--refresh-extra"]);
         var store = new LeagueStore { Translations = translations.Split('|') };
         var runner = ExperimentFactory.Create(store, TextWriter.Null, plan);
         await Assert.ThrowsAsync<InvalidDataException>(() => runner.RunAsync(plan, default));
@@ -78,7 +78,7 @@ public sealed class ExperimentTests
     [InlineData("--study", false)]
     public void RegistrationSelectsOnlyTheRequiredProvider(string argument, bool embeddings)
     {
-        using var host = Composition.Build(ExperimentPlan.Parse([argument]));
+        using var host = Composition.Build(ExperimentArguments.Parse([argument]));
         var services = host.Services.GetRequiredService<IServiceProviderIsService>();
         Assert.Equal(embeddings, services.IsService(typeof(IEmbeddingProvider)));
         Assert.IsType<SportsStore>(host.Services.GetRequiredService<ISportsStore>());

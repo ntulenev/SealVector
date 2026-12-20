@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 
-using Playground.Infrastructure.Fixtures;
+using Playground.Abstractions.Fixtures;
+using Playground.Models.Embedding;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Embeddings;

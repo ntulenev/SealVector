@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 using System.IO.Compression;
 
+using Playground.Abstractions.Fixtures;
+
 using SealVector.Models.Embeddings;
 
 namespace Playground.Infrastructure.Fixtures;

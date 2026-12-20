@@ -1,7 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-using Playground.Sports.Experiments;
+using Playground.Abstractions.Experiments;
+using Playground.Models.Experiments;
 using Playground.Sports.Hosting;
 
 namespace Playground.Sports;
@@ -19,7 +20,7 @@ internal static class Program
     /// </param>
     internal static async Task Main(string[] args)
     {
-        var plan = ExperimentPlan.Parse(args);
+        var plan = ExperimentArguments.Parse(args);
         using var host = Composition.Build(plan);
         await RunAsync(host, plan);
     }

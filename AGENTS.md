@@ -25,10 +25,13 @@ documentation, screenshots and commit messages. Use teams, championships and pla
   owns embedded entry points, the catalog and snapshot entry points.
 - Use `VectorIndex` operations for record changes. Give application services `IIndexLookup`
   unless they manage catalog membership. Keep distinct identifiers through every service and
-  storage boundary. Convert to text in adapters. Use the shared `SealVector.Resolution` roster's typed keys for team,
+  storage boundary. Convert to text in adapters. Use the shared `SealVector.Resolution.Contracts` roster's typed keys for team,
   championship and player identities. Add negative compiler probes for new ID pairs.
 - Match project folders to project names. Use `SealVector.*` for libraries, analyzers and benchmarks
-  and `Playground.*` for demonstration hosts and their adapters.
+  and `Playground.*` for the demonstration projects. Place demo values and validation in
+  `Playground.Models` and seed, replay, experiment and reporting interfaces in `Playground.Abstractions`.
+  Reuse shared sports identities from `SealVector.Resolution.Contracts`. Keep CLI flags, JSON records,
+  filesystem access and output formatting in the hosts or adapters.
 - Check [ProjectBoundaryTests](src/SealVector.Tests/Architecture/ProjectBoundaryTests.cs) before
   adding a dependency. Update the dependency table, tests and rationale together when a boundary changes.
 - Parse external input once at the boundary. Use `CollectionName`, `RecordId` and `VectorSpace`

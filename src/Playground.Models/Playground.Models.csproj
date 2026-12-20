@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Playground.Abstractions" />
+    <InternalsVisibleTo Include="Playground" />
+    <InternalsVisibleTo Include="Playground.Sports" />
+    <InternalsVisibleTo Include="Playground.Infrastructure" />
+    <InternalsVisibleTo Include="SealVector.Tests" />
+    <InternalsVisibleTo Include="Playground.Sports.Tests" />
+    <InternalsVisibleTo Include="Playground.Infrastructure.Tests" />
+    <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
+    <ProjectReference Include="../SealVector.Resolution.Contracts/SealVector.Resolution.Contracts.csproj" />
+  </ItemGroup>
+</Project>

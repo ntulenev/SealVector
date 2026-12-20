@@ -1,4 +1,4 @@
-using Playground.Infrastructure.Fixtures;
+using Playground.Abstractions.Fixtures;
 
 using SealVector.Models.Embeddings;
 

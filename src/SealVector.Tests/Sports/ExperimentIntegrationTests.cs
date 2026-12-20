@@ -3,7 +3,9 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-using Playground.Sports.Experiments;
+using Playground.Abstractions.Experiments;
+using Playground.Models.Experiments;
+using Playground.Sports;
 using Playground.Sports.Matching;
 
 using SealVector.Abstractions.Embeddings;
@@ -20,9 +22,10 @@ public sealed class ExperimentIntegrationTests : IDisposable
     [Fact]
     public async Task LiveHostCannotSilentlyChangeToAnOfflinePlanAsync()
     {
-        await using var container = Build(ExperimentPlan.Parse(["--live"]), out var provider);
+        await using var container = Build(ExperimentArguments.Parse(["--live"]), out var provider);
         var runner = container.GetRequiredService<IExperimentRunner>();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => runner.RunAsync(ExperimentPlan.Parse([]), default));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            runner.RunAsync(ExperimentArguments.Parse([]), default));
         Assert.Null(provider.Last);
         Assert.Empty(_folder.GetFiles());
     }
@@ -30,7 +33,7 @@ public sealed class ExperimentIntegrationTests : IDisposable
     [Fact]
     public async Task LiveComparisonPersistsEachSpaceWithTheOriginalRosterOrderAsync()
     {
-        var plan = ExperimentPlan.Parse(["--live", "--compare"]);
+        var plan = ExperimentArguments.Parse(["--live", "--compare"]);
         await using var container = Build(plan, out var provider);
         var store = container.GetRequiredService<ISportsStore>();
         var labels = (await store.LoadCorpusAsync(default)).Labels();
@@ -51,7 +54,7 @@ public sealed class ExperimentIntegrationTests : IDisposable
     [Fact]
     public async Task StudyReplaysBaseVectorsAndKeepsPrivateTranslationsOutOfTheExtraCacheAsync()
     {
-        var plan = ExperimentPlan.Parse(["--study", "--refresh-extra"]);
+        var plan = ExperimentArguments.Parse(["--study", "--refresh-extra"]);
         await using var container = Build(plan, out var provider);
         var store = container.GetRequiredService<ISportsStore>();
         var corpus = await store.LoadCorpusAsync(default);
@@ -75,7 +78,7 @@ public sealed class ExperimentIntegrationTests : IDisposable
     [InlineData(false)]
     public async Task InvalidTranslationsStopLiveStudyBeforeAnyProviderCallAsync(bool missing)
     {
-        var plan = ExperimentPlan.Parse(["--live", "--study", "--refresh-extra"]);
+        var plan = ExperimentArguments.Parse(["--live", "--study", "--refresh-extra"]);
         await using var container = Build(plan, out var provider);
         var store = container.GetRequiredService<ISportsStore>();
         var corpus = await store.LoadCorpusAsync(default);
@@ -92,7 +95,7 @@ public sealed class ExperimentIntegrationTests : IDisposable
     [Fact]
     public async Task CanceledLiveStudySkipsTranslationFileAndProviderAsync()
     {
-        var plan = ExperimentPlan.Parse(["--live", "--study", "--refresh-extra"]);
+        var plan = ExperimentArguments.Parse(["--live", "--study", "--refresh-extra"]);
         await using var container = Build(plan, out var provider);
         var runner = container.GetRequiredService<IExperimentRunner>();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>

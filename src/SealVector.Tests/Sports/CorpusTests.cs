@@ -1,4 +1,4 @@
-using Playground.Sports.Roster;
+using Playground.Models.Roster;
 using Playground.Sports.Storage;
 
 using SealVector.Resolution.Contracts.Roster;

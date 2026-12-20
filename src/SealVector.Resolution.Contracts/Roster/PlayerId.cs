@@ -1,4 +1,4 @@
-namespace SealVector.Resolution.Roster;
+namespace SealVector.Resolution.Contracts.Roster;
 
 /// <summary>
 /// Ordinal player identity within the sports corpus.

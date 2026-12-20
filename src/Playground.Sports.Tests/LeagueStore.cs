@@ -1,15 +1,15 @@
-using Playground.Sports.Experiments;
-using Playground.Sports.Matching;
-using Playground.Sports.Roster;
+using Playground.Abstractions.Experiments;
+using Playground.Models.Experiments;
+using Playground.Models.Matching;
+using Playground.Models.Roster;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Models.Embeddings;
 using SealVector.Models.Search;
-using SealVector.Resolution.Competitions;
+using SealVector.Resolution.Contracts.Competitions;
 using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;
 using SealVector.Resolution.Matching;
-using SealVector.Resolution.Roster;
 
 namespace Playground.Sports.Tests;
 

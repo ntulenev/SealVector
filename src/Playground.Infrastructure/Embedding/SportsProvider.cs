@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-using Playground.Infrastructure.Fixtures;
+using Playground.Abstractions.Fixtures;
 
 using SealVector.Abstractions.Embeddings;
 using SealVector.Models.Embeddings;

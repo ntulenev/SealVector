@@ -1,4 +1,4 @@
-using Playground.Sports.Experiments;
+using Playground.Models.Experiments;
 
 using SealVector.Models.Embeddings;
 using SealVector.Tests.Hosting;

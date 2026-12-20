@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-using Playground.Sports.Experiments;
+using Playground.Abstractions.Experiments;
 
 namespace Playground.Sports.Tests;
 
@@ -24,7 +24,7 @@ public sealed class HostLifetimeTests
                 lifetime.StopApplication();
             }
         });
-        var plan = ExperimentPlan.Parse([]);
+        var plan = ExperimentArguments.Parse([]);
         if (shutdown)
         {
             await Program.RunAsync(host, plan);

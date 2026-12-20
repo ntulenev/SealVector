@@ -10,6 +10,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../SealVector.Resolution/SealVector.Resolution.csproj" />
+    <ProjectReference Include="../Playground.Models/Playground.Models.csproj" />
+    <ProjectReference Include="../Playground.Abstractions/Playground.Abstractions.csproj" />
     <ProjectReference Include="../SealVector.Models/SealVector.Models.csproj" />
     <ProjectReference Include="../SealVector.Abstractions/SealVector.Abstractions.csproj" />
     <ProjectReference Include="../SealVector.Logic/SealVector.Logic.csproj" />

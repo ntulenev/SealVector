@@ -112,12 +112,14 @@ Namespaces follow the project name and relative folder path. See the [2.0 migrat
 | SealVector | Models, Abstractions, Logic, Persistence | Embedded API, in-memory catalog and snapshot entry points |
 | Client | Models, Transport | Typed HTTP operations |
 | Embeddings | Models, Abstractions | OpenAI transport and indexed response decoding |
-| Resolution.Contracts | Models | Team identity, resolution inputs, decisions and service interface |
-| Resolution | Models, Abstractions, Embeddings, Resolution.Contracts | Eligibility, matching, roster and chat adapter |
+| Resolution.Contracts | Models | Player, championship and team identities, resolution inputs, decisions and service interface |
+| Resolution | Models, Abstractions, Embeddings, Resolution.Contracts | Eligibility, matching and chat adapter |
+| Playground.Models | Models, Resolution.Contracts | Sports corpus, experiment values, embedding settings, translation validation and evaluation results |
+| Playground.Abstractions | Playground.Models, Models, Abstractions, Resolution.Contracts | Replay lookup, catalog seed, store, runner and reporting contracts |
 | Playground.Routing | Models, Abstractions, Transport, Resolution.Contracts | HTTP endpoints and payload mapping |
-| Playground.Infrastructure | Models, Abstractions, Embeddings | Seed data, replay and provider adapters |
-| Playground | SealVector, Models, Abstractions, Logic, Playground.Routing, Playground.Infrastructure, Embeddings, Resolution, Resolution.Contracts | Web composition, telemetry and UI |
-| Playground.Sports | Models, Abstractions, Embeddings, Resolution, Resolution.Contracts | Corpus, evaluation and replay studies |
+| Playground.Infrastructure | Playground.Models, Playground.Abstractions, Models, Abstractions, Embeddings | Seed data, replay and provider adapters |
+| Playground | Playground.Models, Playground.Abstractions, SealVector, Models, Abstractions, Logic, Playground.Routing, Playground.Infrastructure, Embeddings, Resolution, Resolution.Contracts | Web composition, telemetry and UI |
+| Playground.Sports | Playground.Models, Playground.Abstractions, Models, Abstractions, Embeddings, Resolution, Resolution.Contracts | Corpus, evaluation and replay studies |
 | SealVector.Benchmarks | Models | BenchmarkDotNet harness |
 | SealVector.Rules | None | Private compiler analyzer attached through shared build targets |
 | SealVector.Tests | Runtime projects | Facade, integration, architecture and cross-project tests |
@@ -159,6 +161,11 @@ concurrent removal. The embedded string-based API translates keys at entry. The 
 `CollectionName` and `RecordId` into the domain.
 
 ```csharp
+using SealVector.Abstractions.Collections;
+using SealVector.Collections;
+using SealVector.Models.Collections;
+using SealVector.Models.Embeddings;
+
 IVectorCatalog catalog = new VectorDatabase();
 var name = new CollectionName("teams");
 var teams = catalog.Create(name, new CollectionSpec(new VectorSpace("sports", 2)));
@@ -170,9 +177,23 @@ teams.Delete(key);
 Console.WriteLine(saved.Single().Text); // Manchester United
 ```
 
-The two hosts share the vector engine. Sports-specific identity stays in the shared resolution contracts and the Playground.Sports runner.
+### Playground domain
+
+The web host and sports CLI share the vector engine. The two shared Playground projects sit under
+`Playground/Domain` in Solution Explorer. [Playground.Models](../src/Playground.Models) references
+only the library's domain values and shared sports contracts. [Playground.Abstractions](../src/Playground.Abstractions)
+defines the five interfaces used to connect the hosts to those values.
+
+* The web host connects `ICatalogSeed` and `ICapturedEmbeddings` to the fixture adapters.
+  Required seed labels must have vectors. An optional lookup allows new search labels to use a live provider.
+* The CLI parses switches into an `ExperimentPlan` and invokes `IExperimentRunner`.
+  The runner reads through `ISportsStore` and passes evaluation results to `IExperimentReport`.
+  The storage adapter owns file formats. The report adapter owns console formatting.
+* Team, player and championship identities belong to `SealVector.Resolution.Contracts`.
+  This lets the demo verify references without depending on the matching implementation.
+
 [CorpusFile](../src/Playground.Sports/Storage/CorpusFile.cs) resolves a player's team name to exactly one
-`TeamId` when reading the original JSON. [Corpus](../src/Playground.Sports/Roster/Corpus.cs) checks uniqueness,
+`TeamId` when reading the original JSON. [Corpus](../src/Playground.Models/Roster/Corpus.cs) checks uniqueness,
 complete canonical squads and references. Players, teams and championships have distinct keys.
 An incomplete incoming `Squad` can still be ranked but cannot confirm a match. Only a
 `TeamLabel` enters matching or chat review. The expected `TeamId` stays in the evaluation case.
@@ -278,14 +299,14 @@ state and validate graph topology or partition membership before accepting it. T
 See [the API guide](api.md) for the file format and recovery limits.
 
 The runner passes a vector space, public labels and an embedding batch to
-[ISportsStore](../src/Playground.Sports/Experiments/ISportsStore.cs).
+[ISportsStore](../src/Playground.Abstractions/Experiments/ISportsStore.cs).
 [SportsStore](../src/Playground.Sports/Storage/SportsStore.cs) owns the replay file representation
 and snapshots labels and coordinates before writing. A local cache takes precedence over bundled compressed
 fixtures. A mismatched cache fails explicitly. Reads verify the model, width, ordered labels and
 batch shape. Translated labels stay private, so the extra replay checks their count and dimensions.
 Refresh it when translations change. A temporary file protects the previous cache during writes.
 
-For `--study --refresh-extra`, the runner checks for one nonblank translation per team before
+For `--study --refresh-extra`, `TeamTranslations` checks for one nonblank translation per team before
 submitting any labels, even when `--live` also refreshes the base roster. The translations
 go to the embedding provider along with the context labels. Only the context labels and the
 resulting vectors and token count go into the extra replay.
@@ -344,7 +365,7 @@ excluded. Compiler XML checks complement the handwritten declaration rules.
 | SV015 | Name repeated JSON fields and shared protocol values |
 | SV016 | Allow partial types with a generated companion |
 | SV017 | Construct registered services in composition or factories, including the sports replay store in tests |
-| SV018 | Isolate I/O and binary codecs and reject JSON serialization attributes in domain assemblies |
+| SV018 | Isolate I/O and binary codecs and reject JSON serialization attributes in domain assemblies, including Playground.Models and Playground.Abstractions |
 | SV019 | Name application diagnostic codes |
 | SV020 | Isolate infrastructure, DI, storage records, console output and provider options from workflows |
 | SV021 | Cancel a supported asynchronous text read directly |

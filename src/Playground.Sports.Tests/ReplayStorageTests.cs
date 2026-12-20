@@ -2,7 +2,8 @@ using System.IO.Abstractions.TestingHelpers;
 using System.IO.Compression;
 using System.Text.Json;
 
-using Playground.Sports.Experiments;
+using Playground.Abstractions.Experiments;
+using Playground.Models.Experiments;
 using Playground.Sports.Storage;
 
 using SealVector.Models.Embeddings;

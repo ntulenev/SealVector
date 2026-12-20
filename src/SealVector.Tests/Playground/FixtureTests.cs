@@ -3,6 +3,7 @@ using System.Text.Json;
 
 using Microsoft.Extensions.DependencyInjection;
 
+using Playground.Abstractions.Fixtures;
 using Playground.Infrastructure.Fixtures;
 
 using SealVector.Abstractions.Collections;

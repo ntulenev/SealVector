@@ -3,6 +3,9 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Playground.Models" />
+    <InternalsVisibleTo Include="Playground.Abstractions" />
+    <InternalsVisibleTo Include="Playground.Models.Tests" />
     <InternalsVisibleTo Include="SealVector.Resolution" />
     <InternalsVisibleTo Include="Playground.Sports" />
     <InternalsVisibleTo Include="Playground" />

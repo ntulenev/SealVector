@@ -1,10 +1,9 @@
-using Playground.Sports.Matching;
-using Playground.Sports.Roster;
+using Playground.Models.Matching;
+using Playground.Models.Roster;
 
-using SealVector.Resolution.Competitions;
+using SealVector.Resolution.Contracts.Competitions;
 using SealVector.Resolution.Contracts.Matching;
 using SealVector.Resolution.Contracts.Roster;
-using SealVector.Resolution.Roster;
 
 namespace Playground.Sports.Storage;
 
